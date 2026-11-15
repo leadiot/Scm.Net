@@ -22,7 +22,7 @@
 </p>
 
 <p align="center">
-  <b>Enterprise-Grade Admin Rapid Development Framework</b> — Built on .NET 11.0 + Vue 3.0 with a front-end/back-end separation architecture.
+  <b>Enterprise-Grade Admin Rapid Development Framework</b> — Built on .NET 11.0 + Vue 3.5 with a front-end/back-end separation architecture.
 </p>
 
 <p align="center">

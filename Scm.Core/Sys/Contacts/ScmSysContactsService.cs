@@ -70,31 +70,6 @@ namespace Com.Scm.Sys.Contacts
             return dvoList;
         }
 
-        private void Prepare(List<ScmSysContactsDvo> list)
-        {
-            foreach (var item in list)
-            {
-                var terminalDao = _ResHolder.GetRes<ScmUrTerminalDao>(item.terminal_id);
-                item.terminal_name = terminalDao?.names;
-            }
-        }
-
-        /// <summary>
-        /// 根据主键查询
-        /// </summary>
-        /// <param name="id"></param>
-        /// <returns></returns>
-        [HttpGet("{id}")]
-        public async Task<ScmSysContactsDvo> GetAsync(long id)
-        {
-            var dvo = await _SqlClient.Queryable<ScmSysContactsDao>()
-                .Where(a => a.id == id)
-                .Select<ScmSysContactsDvo>()
-                .FirstAsync();
-
-            return dvo;
-        }
-
         /// <summary>
         /// 编辑读取
         /// </summary>
@@ -103,10 +78,11 @@ namespace Com.Scm.Sys.Contacts
         [HttpGet("{id}")]
         public async Task<ScmSysContactsDto> GetEditAsync(long id)
         {
-            return await _SqlClient.Queryable<ScmSysContactsDao>()
+            var dao = await _SqlClient.Queryable<ScmSysContactsDao>()
                 .Where(a => a.id == id)
-                .Select<ScmSysContactsDto>()
                 .FirstAsync();
+
+            return dao.Clone<ScmSysContactsDto>();
         }
 
         /// <summary>
@@ -117,10 +93,11 @@ namespace Com.Scm.Sys.Contacts
         [HttpGet("{id}")]
         public async Task<ScmSysContactsDvo> GetViewAsync(long id)
         {
-            return await _SqlClient.Queryable<ScmSysContactsDao>()
+            var dao = await _SqlClient.Queryable<ScmSysContactsDao>()
                 .Where(a => a.id == id)
-                .Select<ScmSysContactsDvo>()
                 .FirstAsync();
+
+            return dao.Clone<ScmSysContactsDvo>();
         }
 
         /// <summary>

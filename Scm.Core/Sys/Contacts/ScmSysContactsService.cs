@@ -87,10 +87,9 @@ namespace Com.Scm.Sys.Contacts
         [HttpGet("{id}")]
         public async Task<ScmSysContactsDvo> GetAsync(long id)
         {
-            var dvo = new ScmSysContactsDvo();
-
-            var dao = await _SqlClient.Queryable<ScmSysContactsDao>()
+            var dvo = await _SqlClient.Queryable<ScmSysContactsDao>()
                 .Where(a => a.id == id)
+                .Select<ScmSysContactsDvo>()
                 .FirstAsync();
 
             return dvo;
@@ -105,8 +104,9 @@ namespace Com.Scm.Sys.Contacts
         public async Task<ScmSysContactsDto> GetEditAsync(long id)
         {
             return await _SqlClient.Queryable<ScmSysContactsDao>()
+                .Where(a => a.id == id)
                 .Select<ScmSysContactsDto>()
-                .FirstAsync(m => m.id == id);
+                .FirstAsync();
         }
 
         /// <summary>
@@ -118,8 +118,9 @@ namespace Com.Scm.Sys.Contacts
         public async Task<ScmSysContactsDvo> GetViewAsync(long id)
         {
             return await _SqlClient.Queryable<ScmSysContactsDao>()
+                .Where(a => a.id == id)
                 .Select<ScmSysContactsDvo>()
-                .FirstAsync(m => m.id == id);
+                .FirstAsync();
         }
 
         /// <summary>

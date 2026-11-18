@@ -59,13 +59,18 @@ namespace Com.Scm.Sys.Contacts
         /// <returns></returns>
         public async Task<List<ScmSysContactsBasicDvo>> GetListAsync(ContactsSearchRequest request)
         {
-            var dvoList = await _SqlClient.Queryable<ScmSysContactsDao>()
+            var daoList = await _SqlClient.Queryable<ScmSysContactsDao>()
                 .Where(a => a.row_delete == ScmRowDeleteEnum.No)
                 .Where(a => a.row_status == ScmRowStatusEnum.Enabled)
                 .WhereIF(!string.IsNullOrEmpty(request.key), a => a.title.Contains(request.key))
                 .OrderBy(m => m.id, SqlSugar.OrderByType.Desc)
-                .Select<ScmSysContactsBasicDvo>()
                 .ToListAsync();
+
+            var dvoList = new List<ScmSysContactsBasicDvo>();
+            foreach (var dao in daoList)
+            {
+                dvoList.Add(dao.Clone<ScmSysContactsBasicDvo>());
+            }
 
             return dvoList;
         }

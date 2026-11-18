@@ -3,7 +3,7 @@
     /// <summary>
     /// 
     /// </summary>
-    public class NoteUploadResponse
+    public class NotesUploadResponse
     {
         /// <summary>
         /// 

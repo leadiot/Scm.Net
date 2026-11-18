@@ -3,7 +3,7 @@
     /// <summary>
     /// 
     /// </summary>
-    public class NoteSaveResponse : ScmUpdateResponse<long>
+    public class NotesSaveResponse : ScmUpdateResponse<long>
     {
     }
 }

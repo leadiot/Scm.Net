@@ -39,7 +39,7 @@ namespace Com.Scm.Sys.Contacts
         /// </summary>
         /// <param name="request"></param>
         /// <returns></returns>
-        public async Task<ScmSearchPageResponse<ScmSysContactsDvo>> GetPagesAsync(ContactSearchRequest request)
+        public async Task<ScmSearchPageResponse<ScmSysContactsDvo>> GetPagesAsync(ContactsSearchRequest request)
         {
             var result = await _SqlClient.Queryable<ScmSysContactsDao>()
                 .Where(a => a.row_delete == ScmRowDeleteEnum.No)
@@ -57,20 +57,15 @@ namespace Com.Scm.Sys.Contacts
         /// </summary>
         /// <param name="request"></param>
         /// <returns></returns>
-        public async Task<List<ScmSysContactsDvo>> GetListAsync(ContactSearchRequest request)
+        public async Task<List<ScmSysContactsBasicDvo>> GetListAsync(ContactsSearchRequest request)
         {
-            var daoList = await _SqlClient.Queryable<ScmSysContactsDao>()
+            var dvoList = await _SqlClient.Queryable<ScmSysContactsDao>()
                 .Where(a => a.row_delete == ScmRowDeleteEnum.No)
                 .Where(a => a.row_status == ScmRowStatusEnum.Enabled)
                 .WhereIF(!string.IsNullOrEmpty(request.key), a => a.title.Contains(request.key))
                 .OrderBy(m => m.id, SqlSugar.OrderByType.Desc)
+                .Select<ScmSysContactsBasicDvo>()
                 .ToListAsync();
-
-            var dvoList = new List<ScmSysContactsDvo>();
-            foreach (var dao in daoList)
-            {
-                dvoList.Add(dao.Clone<ScmSysContactsDvo>());
-            }
 
             return dvoList;
         }
@@ -249,9 +244,9 @@ namespace Com.Scm.Sys.Contacts
         /// <param name="request"></param>
         /// <returns></returns>
         [HttpPost, NoJsonResult]
-        public async Task<ContactUploadResponse> UploadAsync([FromForm] ScmUploadRequest request)
+        public async Task<ContactsUploadResponse> UploadAsync([FromForm] ScmUploadRequest request)
         {
-            var response = new ContactUploadResponse();
+            var response = new ContactsUploadResponse();
 
             //判断是否上传了文件内容
             if (request.file == null)

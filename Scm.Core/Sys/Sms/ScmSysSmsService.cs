@@ -75,14 +75,14 @@ namespace Com.Scm.Sys.Sms
         /// </summary>
         /// <param name="request"></param>
         /// <returns></returns>
-        public async Task<List<ScmSysSmsDvo>> GetListAsync(SmsSearchRequest request)
+        public async Task<List<ScmSysSmsBasicDvo>> GetListAsync(SmsSearchRequest request)
         {
             var result = await _SqlClient.Queryable<ScmSysSmsDao>()
                 .Where(a => a.row_status == ScmRowStatusEnum.Enabled && a.row_delete == ScmRowDeleteEnum.No)
                 .WhereIF(IsValidId(request.id), a => a.thread_id == request.id)
                 .WhereIF(!string.IsNullOrEmpty(request.key), a => a.address.Contains(request.key))
                 .OrderBy(m => m.id, SqlSugar.OrderByType.Asc)
-                .Select<ScmSysSmsDvo>()
+                .Select<ScmSysSmsBasicDvo>()
                 .ToListAsync();
 
             //Prepare(result);

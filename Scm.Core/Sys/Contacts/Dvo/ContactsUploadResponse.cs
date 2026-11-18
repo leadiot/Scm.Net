@@ -3,7 +3,7 @@
     /// <summary>
     /// 
     /// </summary>
-    public class ContactUploadResponse
+    public class ContactsUploadResponse
     {
         /// <summary>
         /// 

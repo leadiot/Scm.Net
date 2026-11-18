@@ -5,7 +5,7 @@ namespace Com.Scm.Sys.Notes.Dvo
     /// <summary>
     /// 
     /// </summary>
-    public class NoteBasicDvo : ScmDataDvo
+    public class NotesBasicDvo : ScmDataDvo
     {
         /// <summary>
         /// 分类
@@ -26,5 +26,10 @@ namespace Com.Scm.Sys.Notes.Dvo
         /// 文章内容
         /// </summary>
         public string summary { get; set; }
+
+        /// <summary>
+        /// 修改时间
+        /// </summary>
+        public long modify_time { get; set; }
     }
 }

@@ -3,7 +3,7 @@
     /// <summary>
     /// 
     /// </summary>
-    public class ContactSearchRequest : ScmSearchPageRequest
+    public class ContactsSaveResponse : ScmUpdateResponse<long>
     {
     }
 }

@@ -5,7 +5,7 @@ namespace Com.Scm.Sys.Notes.Dvo
     /// <summary>
     /// 
     /// </summary>
-    public class NoteSearchRequest : ScmSearchPageRequest
+    public class NotesSearchRequest : ScmSearchPageRequest
     {
         /// <summary>
         /// 

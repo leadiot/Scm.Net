@@ -41,7 +41,7 @@ namespace Com.Scm.Sys.Notes
         /// </summary>
         /// <param name="request"></param>
         /// <returns></returns>
-        public async Task<ScmSearchPageResponse<NoteBasicDvo>> GetPagesAsync(NoteSearchRequest request)
+        public async Task<ScmSearchPageResponse<NotesBasicDvo>> GetPagesAsync(NotesSearchRequest request)
         {
             var result = await _SqlClient.Queryable<ScmSysNotesDao>()
                 .Where(a => a.row_delete == ScmRowDeleteEnum.No)
@@ -50,7 +50,7 @@ namespace Com.Scm.Sys.Notes
                 .WhereIF(!string.IsNullOrEmpty(request.key), a => a.title.Contains(request.key))
                 .WhereIF(request.types != ScmNotesTypeEnum.None, a => a.types == request.types)
                 .OrderBy(m => m.id)
-                .Select<NoteBasicDvo>()
+                .Select<NotesBasicDvo>()
                 .ToPageAsync(request.page, request.limit);
 
             Prepare(result.Items);
@@ -62,7 +62,7 @@ namespace Com.Scm.Sys.Notes
         /// </summary>
         /// <param name="request"></param>
         /// <returns></returns>
-        public async Task<List<NoteBasicDvo>> GetListAsync(NoteSearchRequest request)
+        public async Task<List<NotesBasicDvo>> GetListAsync(NotesSearchRequest request)
         {
             var result = await _SqlClient.Queryable<ScmSysNotesDao>()
                 .Where(a => a.row_delete == ScmRowDeleteEnum.No)
@@ -71,7 +71,7 @@ namespace Com.Scm.Sys.Notes
                 .WhereIF(!string.IsNullOrEmpty(request.key), a => a.title.Contains(request.key))
                 .WhereIF(request.types != ScmNotesTypeEnum.None, a => a.types == request.types)
                 .OrderBy(m => m.id, SqlSugar.OrderByType.Desc)
-                .Select<NoteBasicDvo>()
+                .Select<NotesBasicDvo>()
                 .ToListAsync();
 
             //Prepare(result);
@@ -84,9 +84,9 @@ namespace Com.Scm.Sys.Notes
         /// <param name="id"></param>
         /// <returns></returns>
         [HttpGet("{id}")]
-        public async Task<NotesDvo> GetAsync(long id)
+        public async Task<ScmSysNotesDvo> GetAsync(long id)
         {
-            var dvo = new NotesDvo();
+            var dvo = new ScmSysNotesDvo();
 
             var dao = await _SqlClient.Queryable<ScmSysNotesDao>()
                 .Where(a => a.id == id)
@@ -124,10 +124,10 @@ namespace Com.Scm.Sys.Notes
         /// <param name="id"></param>
         /// <returns></returns>
         [HttpGet("{id}")]
-        public async Task<NotesDvo> GetViewAsync(long id)
+        public async Task<ScmSysNotesDvo> GetViewAsync(long id)
         {
             return await _SqlClient.Queryable<ScmSysNotesDao>()
-                .Select<NotesDvo>()
+                .Select<ScmSysNotesDvo>()
                 .FirstAsync(m => m.id == id);
         }
 
@@ -136,7 +136,7 @@ namespace Com.Scm.Sys.Notes
         /// </summary>
         /// <param name="model"></param>
         /// <returns></returns>
-        public async Task<NotesDvo> AddAsync(NotesDto model)
+        public async Task<ScmSysNotesDvo> AddAsync(NotesDto model)
         {
             var dao = model.Adapt<ScmSysNotesDao>();
             if (!IsValidId(dao.cat_id))
@@ -154,7 +154,7 @@ namespace Com.Scm.Sys.Notes
 
             SaveFile(dao, model);
 
-            return dao.Clone<NotesDvo>();
+            return dao.Clone<ScmSysNotesDvo>();
         }
 
         /// <summary>
@@ -274,9 +274,9 @@ namespace Com.Scm.Sys.Notes
         /// <param name="request"></param>
         /// <returns></returns>
         [HttpPost, AllowAnonymous, NoJsonResult]
-        public async Task<NoteUploadResponse> UploadAsync([FromForm] ScmUploadRequest request)
+        public async Task<NotesUploadResponse> UploadAsync([FromForm] ScmUploadRequest request)
         {
-            var response = new NoteUploadResponse();
+            var response = new NotesUploadResponse();
 
             //判断是否上传了文件内容
             if (request.file == null)

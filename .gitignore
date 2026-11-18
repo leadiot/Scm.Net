@@ -49,3 +49,4 @@ logs/
 *.temp
 *.bak
 /Scm.Net/dev
+/docs/blogs/

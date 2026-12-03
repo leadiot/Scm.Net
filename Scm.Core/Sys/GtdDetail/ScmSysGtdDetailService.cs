@@ -107,7 +107,8 @@ namespace Com.Scm.Sys.GtdDetail
 
             var dao = model.Adapt<GtdDetailDao>();
             dao.handle = ScmGtdHandleEnum.Todo;
-            dao.priority = ScmGtdPriorityEnum.Level4;
+            dao.criticality = ScmGtdCriticalityEnum.Level4;
+            dao.priority = ScmGtdPriorityEnum.Medium;
 
             return await _thisRepository.InsertAsync(dao);
         }

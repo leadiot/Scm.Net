@@ -4,7 +4,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Com.Scm.Sys.Gtd
 {
-    public class GtdDetailDto:ScmDataDto
+    public class GtdDetailDto : ScmDataDto
     {
         /// <summary>
         /// 
@@ -32,6 +32,11 @@ namespace Com.Scm.Sys.Gtd
         /// </summary>
         [StringLength(1024)]
         public string remark { get; set; }
+
+        /// <summary>
+        /// 紧要性
+        /// </summary>
+        public ScmGtdCriticalityEnum criticality { get; set; }
 
         /// <summary>
         /// 优先级

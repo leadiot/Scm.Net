@@ -1,9 +1,9 @@
 ﻿namespace Com.Scm.Sys.Enums
 {
     /// <summary>
-    /// 优先级
+    /// 紧要性
     /// </summary>
-    public enum ScmGtdPriorityEnum
+    public enum ScmGtdCriticalityEnum
     {
         /// <summary>
         /// 无
@@ -25,6 +25,26 @@
         /// 不重要不紧急
         /// </summary>
         Level4 = 4,
+    }
+
+    /// <summary>
+    /// 优先级
+    /// </summary>
+    public enum ScmGtdPriorityEnum
+    {
+        None,
+        /// <summary>
+        /// 低
+        /// </summary>
+        Low,
+        /// <summary>
+        /// 中
+        /// </summary>
+        Medium,
+        /// <summary>
+        /// 高
+        /// </summary>
+        High
     }
 
     /// <summary>

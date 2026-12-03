@@ -35,6 +35,11 @@ namespace Com.Scm.Sys.Gtd
         public string remark { get; set; }
 
         /// <summary>
+        /// 紧要性
+        /// </summary>
+        public ScmGtdCriticalityEnum criticality { get; set; }
+
+        /// <summary>
         /// 优先级
         /// </summary>
         public ScmGtdPriorityEnum priority { get; set; }

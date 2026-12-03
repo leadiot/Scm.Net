@@ -368,3 +368,16 @@ ALTER TABLE [scm_sys_notes_terminal] RENAME COLUMN [modify_time] TO [sync_time];
 
 ALTER TABLE [scm_sys_sms] ADD COLUMN [sync_time] bigint NOT NULL DEFAULT 0;
 UPDATE [scm_sys_sms] set [sync_time] = [update_time];
+
+
+/*
+ * Ver:11
+ * Date: 2026-12-04
+ */
+ALTER TABLE [scm_gtd_header] RENAME COLUMN [priority] TO [criticality];
+ALTER TABLE [scm_gtd_header] ADD COLUMN [priority] tinyint NOT NULL DEFAULT 0;
+UPDATE [scm_gtd_header] set [priority] = 2;
+
+ALTER TABLE [scm_gtd_detail] RENAME COLUMN [priority] TO [criticality];
+ALTER TABLE [scm_gtd_detail] ADD COLUMN [priority] tinyint NOT NULL DEFAULT 0;
+UPDATE [scm_gtd_detail] set [priority] = 2;

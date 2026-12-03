@@ -108,7 +108,8 @@ namespace Com.Scm.Sys.GtdHeader
 
             var dao = model.Adapt<GtdHeaderDao>();
             dao.handle = ScmGtdHandleEnum.Todo;
-            dao.priority = ScmGtdPriorityEnum.Level4;
+            dao.criticality = ScmGtdCriticalityEnum.Level4;
+            dao.priority = ScmGtdPriorityEnum.Medium;
             dao.terminal_id = ScmUrTerminalDto.DEFAULT_ID;
             dao.modify_time = TimeUtils.GetUnixTime();
 

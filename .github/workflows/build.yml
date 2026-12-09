@@ -116,16 +116,56 @@ jobs:
           echo "版本：$VERSION  Tag：$TAG  预发布：$PRERELEASE"
 
   # -------------------------------------------------------------------------
-  # 打包：矩阵同时产出 win-x64 / linux-x64 自包含包
+  # 打包：一次发版产出 9 个包
+  #   - 自包含 win-x64 / linux-x64 / osx-x64 / osx-arm64（自带运行时，零依赖）
+  #   - 依赖框架同上四平台（带 apphost，不含运行时）
+  #   - 跨平台通用 portable（纯 IL，装了 .NET 11 的任意平台均可运行）
+  # macOS 的 apphost 为无扩展名 Mach-O 文件，脚本会写入 Unix 0755 执行位。
   # -------------------------------------------------------------------------
   package:
-    name: 打包 (${{ matrix.rid }})
+    name: 打包 (${{ matrix.label }})
     needs: prepare
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        rid: [ win-x64, linux-x64 ]
+        include:
+          - rid: win-x64
+            mode: self-contained
+            label: win-x64 自包含
+            flags: ''
+          - rid: linux-x64
+            mode: self-contained
+            label: linux-x64 自包含
+            flags: ''
+          - rid: osx-x64
+            mode: self-contained
+            label: osx-x64 自包含
+            flags: ''
+          - rid: osx-arm64
+            mode: self-contained
+            label: osx-arm64 自包含
+            flags: ''
+          - rid: win-x64
+            mode: framework-dependent
+            label: win-x64 依赖框架
+            flags: '-FrameworkDependent'
+          - rid: linux-x64
+            mode: framework-dependent
+            label: linux-x64 依赖框架
+            flags: '-FrameworkDependent'
+          - rid: osx-x64
+            mode: framework-dependent
+            label: osx-x64 依赖框架
+            flags: '-FrameworkDependent'
+          - rid: osx-arm64
+            mode: framework-dependent
+            label: osx-arm64 依赖框架
+            flags: '-FrameworkDependent'
+          - rid: portable
+            mode: portable
+            label: portable 通用
+            flags: '-Portable'
     steps:
       - uses: actions/checkout@v4
 
@@ -144,19 +184,26 @@ jobs:
       - name: 还原 NuGet 依赖
         run: dotnet restore Scm.Net/Scm.Net.csproj
 
-      - name: 打包 ${{ matrix.rid }}
+      - name: 打包 ${{ matrix.label }}
         shell: pwsh
         env:
           PKG_VERSION: ${{ needs.prepare.outputs.version }}
           PKG_TAG: ${{ needs.prepare.outputs.tag }}
         run: |
           $base = "https://github.com/$env:GITHUB_REPOSITORY/releases/download/$env:PKG_TAG"
-          ./scripts/pack.ps1 -Runtime '${{ matrix.rid }}' -Version $env:PKG_VERSION -DownloadBaseUrl $base
+          $params = @(
+            '-Runtime', '${{ matrix.rid }}',
+            '-Version', $env:PKG_VERSION,
+            '-DownloadBaseUrl', $base
+          )
+          $flags = '${{ matrix.flags }}'
+          if ($flags) { $params += $flags }
+          ./scripts/pack.ps1 @params
 
       - name: 上传构建产物
         uses: actions/upload-artifact@v4
         with:
-          name: scm-${{ matrix.rid }}
+          name: scm-${{ matrix.rid }}-${{ matrix.mode }}
           path: |
             artifacts/*.zip
             artifacts/*.zip.sha256
@@ -194,7 +241,21 @@ jobs:
           {
             echo "## Scm.Net $VERSION"
             echo
-            echo "自包含（self-contained）发布包，目标机器无需安装 .NET 运行时。"
+            echo "### 发布包说明"
+            echo
+            echo "| 文件后缀 | 形态 | 目标机要求 |"
+            echo "| --- | --- | --- |"
+            echo "| \`-win-x64.zip\` / \`-linux-x64.zip\` | 自包含，自带 .NET 运行时 | 无需安装 .NET |"
+            echo "| \`-osx-x64.zip\` | 自包含，Intel Mac（10.15+） | 无需安装 .NET |"
+            echo "| \`-osx-arm64.zip\` | 自包含，Apple Silicon（M1+，11.0+） | 无需安装 .NET |"
+            echo "| \`-win-x64-fdd.zip\` / \`-linux-x64-fdd.zip\` | 依赖框架，带原生启动器 | 需安装 .NET 11 运行时 |"
+            echo "| \`-osx-x64-fdd.zip\` / \`-osx-arm64-fdd.zip\` | 依赖框架，Mac 原生启动器 | 需安装 .NET 11 运行时 |"
+            echo "| \`-portable.zip\` | 跨平台通用，纯 IL dll | 需安装 .NET 11 运行时，Win/Linux/macOS 均可 |"
+            echo
+            echo "所有包解压后顶层均为 \`Scm.Web/\`，可直接用于升级器。"
+            echo "macOS / Linux 的依赖框架与自包含包内，无扩展名的 \`Scm.Net\` 已带可执行权限（0755）；"
+            echo "如从浏览器下载被系统拦截，可执行 \`xattr -d com.apple.quarantine Scm.Net\`。"
+            echo "也可用 \`dotnet Scm.Net.dll\` 启动，避开原生启动器的系统校验。"
             echo
             echo "### 变更记录"
             echo

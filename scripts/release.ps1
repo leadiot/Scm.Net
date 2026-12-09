@@ -6,12 +6,12 @@
     版本号格式：MAJOR.MINOR.PATCH.BUILD（四段），与 Scm.Net/ScmServerEnv.cs 中的常量一一对应。
     不传 -Version 时，沿用源码当前前三段，仅将 BUILD + 1。
     推送后由 .github/workflows/build.yml 的 on.push.tags: ['v*'] 触发构建与 Release：
-    自动产出 win-x64 / linux-x64 两个自包含包并上传到 GitHub Release。
+    自动产出 5 个包（win-x64 / linux-x64 自包含、同平台 -fdd 依赖框架包、
+    以及一份 portable 跨平台通用包）并上传到 GitHub Release。
 
     前置条件：
     - 存在名为 github 的 remote（git remote add github https://github.com/leadiot/Scm.Net.git）
     - 本地 git 已配置可向 GitHub 推送的凭据（本机凭据，不能用 GITHUB_TOKEN）
-    - 本地分支须跟踪 github remote 的同名分支（git push 不带参数时才有明确目标）
     - PowerShell 5.1 或 7.x 均可
 
 .EXAMPLE
@@ -149,6 +149,6 @@ Invoke-Git push github $tag
 
 Write-Host ""
 Write-Host "完成。分支 $branch 与 tag $tag 均已推送到 GitHub。"
-Write-Host "GitHub Actions 将自动构建 win-x64 / linux-x64 发布包并创建 Release。"
+Write-Host "GitHub Actions 将自动构建 5 个发布包（自包含 x2 / 依赖框架 x2 / 通用 x1）并创建 Release。"
 Write-Host "可通过以下命令查看状态：gh run list --limit 3"
 Write-Host "Release 地址：https://github.com/leadiot/Scm.Net/releases/tag/$tag"

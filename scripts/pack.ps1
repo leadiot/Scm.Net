@@ -5,16 +5,30 @@
 .DESCRIPTION
     完成以下工作：
       1. 从 Scm.Net/ScmServerEnv.cs 读取版本号（MAJOR.MINOR.PATCH.BUILD）及发行日期/代号；
-      2. 按指定 RID 执行自包含（self-contained）发布，目标机无需安装 .NET 运行时；
+      2. 按指定发布形态执行 dotnet publish（默认自包含，另支持依赖框架与跨平台通用包）；
       3. 将运行时所需的 data/ 与 init/ 目录并入发布目录；
       4. 按升级器约定的 Scm.Web/ 目录结构打成 zip（解压后UpgradeController 会把 Scm.Web 移动到安装目录）；
       5. 生成 SHA256 校验文件与 ScmVerInfo 兼容的 version.json 版本清单。
+
+    三种发布形态（互不重叠，按参数选择）：
+      - 默认                      : self-contained，按 RID 发布，自带 .NET 运行时，目标机零依赖；
+      - -FrameworkDependent       : 按 RID 发布，带原生 apphost 启动器但不含运行时，目标机需装 .NET 11；
+      - -Portable                 : 跨平台通用包，不指定 RID、无 apphost，仅有 IL dll，
+                                    装了 .NET 11 的 Win/Linux/macOS 都能用（与升级器
+                                    `dotnet Scm.Net.dll` 启动方式契合），体积最小。
 
     版本号优先级：-Version 参数 > 源码常量。CI 中由 workflow 从 tag 解析后显式传入，
     以保证「tag 版本」与「包内版本」严格一致。
 
 .PARAMETER Runtime
-    目标运行时标识，支持 win-x64 / linux-x64（可传其他合法 RID）。默认 win-x64。
+    目标运行时标识。CI 使用的四个 RID：
+      win-x64     Windows x64
+      linux-x64   Linux x64
+      osx-x64     macOS Intel（10.15+）
+      osx-arm64   macOS Apple Silicon（M1/M2/M3，11.0+）
+    也可传其他合法 RID。默认 win-x64。
+    macOS/Linux 包内 apphost 为无扩展名的原生可执行文件，打包时已写入 Unix 0755
+    权限，解压后可直接 ./Scm.Net；若习惯 dotnet Scm.Net.dll 启动，可用 portable 通用包。
 
 .PARAMETER Configuration
     构建配置，默认 Release。
@@ -32,11 +46,26 @@
 .PARAMETER NoZip
     仅发布到目录，不打 zip（调试用）。
 
+.PARAMETER FrameworkDependent
+    发布为「依赖框架」包：指定 RID 并生成原生 apphost（Scm.Net.exe / Scm.Net），
+    但不打包 .NET 运行时，目标机须安装 .NET 11 运行时。与 -Portable 互斥。
+
+.PARAMETER Portable
+    发布为「跨平台通用」包：不指定 RID、不生成 apphost（UseAppHost=false），
+    仅含 IL dll，装了 .NET 11 运行时的任意平台均可运行。隐含依赖框架。
+
 .EXAMPLE
     .\scripts\pack.ps1 -Runtime win-x64
 
 .EXAMPLE
-    .\scripts\pack.ps1 -Runtime linux-x64 -Version 11.0.1.102 `
+    .\scripts\pack.ps1 -Runtime win-x64 -FrameworkDependent
+
+.EXAMPLE
+    .\scripts\pack.ps1 -Runtime osx-arm64
+    # Apple Silicon Mac 自包含包
+
+.EXAMPLE
+    .\scripts\pack.ps1 -Portable -Version 11.0.1.102 `
         -DownloadBaseUrl https://github.com/leadiot/Scm.Net/releases/download/v11.0.1.102
 #>
 [CmdletBinding()]
@@ -46,7 +75,9 @@ param(
     [string]$Version,
     [string]$OutputDir,
     [string]$DownloadBaseUrl,
-    [switch]$NoZip
+    [switch]$NoZip,
+    [switch]$FrameworkDependent,
+    [switch]$Portable
 )
 
 $ErrorActionPreference = 'Stop'
@@ -105,14 +136,35 @@ if (-not [string]::IsNullOrWhiteSpace($Version)) {
 $version = "$major.$minor.$patch.$build"
 
 # ---------------------------------------------------------------------------
+# 发布形态：self-contained / framework-dependent / portable
+# ---------------------------------------------------------------------------
+if ($FrameworkDependent -and $Portable) {
+    throw '-FrameworkDependent 与 -Portable 不能同时使用（-Portable 已隐含依赖框架）'
+}
+$isPortable = $Portable.IsPresent
+$isSelfContained = -not ($FrameworkDependent.IsPresent -or $isPortable)
+
+if ($isPortable) {
+    $publishMode = 'portable'
+    $safeRid = 'portable'
+    $pkgId = 'portable'
+    $suffix = '-portable'
+} else {
+    $publishMode = $(if ($isSelfContained) { 'self-contained' } else { 'framework-dependent' })
+    $safeRid = $Runtime -replace '[^\w-]', '_'
+    $suffix = $(if ($isSelfContained) { '' } else { '-fdd' })
+    $pkgId = $safeRid + $suffix
+}
+
+# ---------------------------------------------------------------------------
 # 准备目录
 # ---------------------------------------------------------------------------
 if ([string]::IsNullOrWhiteSpace($OutputDir)) { $OutputDir = Join-Path $repoRoot 'artifacts' }
 $OutputDir = [System.IO.Path]::GetFullPath($OutputDir)
 New-Item -ItemType Directory -Path $OutputDir -Force | Out-Null
 
-$safeRid = $Runtime -replace '[^\w-]', '_'
-$workDir = Join-Path $OutputDir ('.work-' + $safeRid)
+# 工作目录带上形态，避免本地连续打多种包时互相覆盖
+$workDir = Join-Path $OutputDir ('.work-' + $pkgId)
 $staging = Join-Path $workDir 'Scm.Web'          # 升级器约定的顶层目录名
 $publishDir = Join-Path $workDir 'publish'
 if (Test-Path $workDir) { [System.IO.Directory]::Delete($workDir, $true) }
@@ -120,7 +172,8 @@ New-Item -ItemType Directory -Path $staging -Force | Out-Null
 
 Write-Host "=== Scm.Net 打包 ==="
 Write-Host "  版本    : $version"
-Write-Host "  运行时  : $Runtime (self-contained)"
+Write-Host "  形态    : $publishMode"
+Write-Host "  运行时  : $(if ($isPortable) { 'any（跨平台通用）' } else { $Runtime })"
 Write-Host "  配置    : $Configuration"
 Write-Host "  产物目录: $OutputDir"
 Write-Host ""
@@ -128,17 +181,27 @@ Write-Host ""
 # ---------------------------------------------------------------------------
 # 发布
 # ---------------------------------------------------------------------------
-Write-Host "[1/4] dotnet publish ..."
+Write-Host "[1/4] dotnet publish ($publishMode) ..."
 $publishArgs = @(
     'publish', $project,
     '-c', $Configuration,
-    '-r', $Runtime,
-    '--self-contained', 'true',
     '-p:PublishSingleFile=false',
     '-p:EnableCompressionInSingleFile=false',
     '-o', $publishDir,
     '--nologo'
 )
+if ($isPortable) {
+    # 不指定 RID、禁用 apphost：纯 IL 产物，任何 .NET 11 平台都能运行
+    $publishArgs += '-p:UseAppHost=false'
+} else {
+    $publishArgs += @('-r', $Runtime)
+    if ($isSelfContained) {
+        $publishArgs += @('--self-contained', 'true')
+    } else {
+        # 指定 RID 生成原生 apphost，但不携带运行时
+        $publishArgs += @('--self-contained', 'false')
+    }
+}
 & dotnet @publishArgs
 if ($LASTEXITCODE -ne 0) { throw "dotnet publish 失败，退出码 $LASTEXITCODE" }
 
@@ -163,9 +226,11 @@ foreach ($dirName in @('data', 'init')) {
 Copy-Item -Path (Join-Path $publishDir '*') -Destination $staging -Recurse -Force
 
 # 写入版本标记文件，便于部署后核对
+$buildRuntime = $(if ($isPortable) { 'any' } else { $Runtime })
 $buildInfo = @"
 version=$version
-runtime=$Runtime
+runtime=$buildRuntime
+publish_mode=$publishMode
 ver_code=$verCode
 ver_date=$verDate
 built=$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')
@@ -175,9 +240,9 @@ Set-Content -Path (Join-Path $staging 'BUILD_INFO.txt') -Value $buildInfo -Encod
 # ---------------------------------------------------------------------------
 # 压缩与校验
 # ---------------------------------------------------------------------------
-$zipName = "Scm.Net-$version-$safeRid.zip"
+$zipName = "Scm.Net-$version-$pkgId.zip"
 $zipPath = Join-Path $OutputDir $zipName
-$jsonName = "Scm.Net-$version-$safeRid.version.json"
+$jsonName = "Scm.Net-$version-$pkgId.version.json"
 $jsonPath = Join-Path $OutputDir $jsonName
 
 if ($NoZip) {
@@ -188,12 +253,28 @@ if ($NoZip) {
 } else {
     Write-Host "[3/4] 压缩为 $zipName ..."
     if (Test-Path $zipPath) { [System.IO.File]::Delete($zipPath) }
+    Add-Type -AssemblyName System.IO.Compression -ErrorAction SilentlyContinue
     Add-Type -AssemblyName System.IO.Compression.FileSystem -ErrorAction SilentlyContinue
     # includeBaseDirectory=$true：让 zip 顶层为 Scm.Web/，与升级器
     # UpgradeController 中 MoveDirStep(temp/Scm.Web) 的约定保持一致
     [System.IO.Compression.ZipFile]::CreateFromDirectory(
         $staging, $zipPath,
         [System.IO.Compression.CompressionLevel]::Optimal, $true)
+
+    # macOS/Linux apphost 是无扩展名的原生可执行文件。Windows 上创建 zip 时
+    # 不会写入 Unix 权限位，解压后仍是 0644，直接 ./Scm.Net 会 permission denied。
+    # 这里补写 0755（高 16 位存 Unix mode）。portable 包无 apphost，跳过。
+    # 注意 Windows PowerShell 5.1 用反斜杠作条目名，pwsh 7 用正斜杠，需两者兼容。
+    if (($Runtime -like 'osx-*' -or $Runtime -like 'linux-*') -and -not $isPortable) {
+        $zip = [System.IO.Compression.ZipFile]::Open($zipPath, [System.IO.Compression.ZipArchiveMode]::Update)
+        try {
+            $entry = $zip.GetEntry('Scm.Web/Scm.Net')
+            if ($null -eq $entry) { $entry = $zip.GetEntry('Scm.Web\Scm.Net') }
+            if ($null -ne $entry) {
+                $entry.ExternalAttributes = [int](0x81ED0000)   # 0100755 << 16
+            }
+        } finally { $zip.Dispose() }
+    }
 
     $hash = (Get-FileHash -Path $zipPath -Algorithm SHA256).Hash.ToLowerInvariant()
     $size = (Get-Item $zipPath).Length
@@ -210,6 +291,7 @@ if (-not [string]::IsNullOrWhiteSpace($DownloadBaseUrl)) {
     $base = $DownloadBaseUrl.TrimEnd('/')
     $downloadUrl = "$base/$zipName"
 }
+$remarkId = $(if ($pkgId -eq $publishMode) { $pkgId } else { "$pkgId, $publishMode" })
 $verInfo = [ordered]@{
     major    = $major
     minor    = $minor
@@ -224,7 +306,7 @@ $verInfo = [ordered]@{
     phase    = 0
     forced   = $false
     current  = $true
-    remark   = "Scm.Net $version ($Runtime)"
+    remark   = "Scm.Net $version ($remarkId)"
 }
 $verInfo | ConvertTo-Json -Depth 4 | Set-Content -Path $jsonPath -Encoding UTF8
 
@@ -234,16 +316,19 @@ if (Test-Path $workDir) { [System.IO.Directory]::Delete($workDir, $true) }
 Write-Host ""
 Write-Host "=== 打包完成 ==="
 Write-Host "  版本    : $version"
+Write-Host "  形态    : $publishMode"
 if ($zipPath) { Write-Host "  压缩包  : $zipPath" }
 Write-Host "  版本清单: $jsonPath"
 Write-Host "  SHA256  : $hash"
 Write-Host ""
 
 Write-GithubOutput @{
-    version   = $version
-    rid       = $safeRid
-    zip_name  = $zipName
-    json_name = $jsonName
-    sha256    = $hash
-    size      = $size
+    version      = $version
+    rid          = $safeRid
+    pkg_id       = $pkgId
+    publish_mode = $publishMode
+    zip_name     = $zipName
+    json_name    = $jsonName
+    sha256       = $hash
+    size         = $size
 }

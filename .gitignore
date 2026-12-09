@@ -6,7 +6,8 @@
 .git/
 .gitcode/
 .gitee/
-.github/
+# .github/ 必须纳入版本控制：workflows/build.yml 是打包发布的核心配置，切勿忽略
+!.github/
 .qoder/
 .vs/
 .vscode/
@@ -43,6 +44,9 @@ images/
 
 # 日志目录
 logs/
+
+# 打包产物（scripts/pack.ps1 默认输出目录，含自包含运行时，体积较大）
+artifacts/
 
 # 临时文件
 *.tmp

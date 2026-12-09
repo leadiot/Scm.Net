@@ -1,0 +1,230 @@
+name: Build & Release
+
+# 触发方式：
+#   - push v* tag  -> 打包并发布 Release（与 scripts/release.ps1 配套）
+#   - 手动触发     -> 打包并发布 Release，可指定版本号
+#   - PR / 普通 push -> 仅做构建校验，不发布
+on:
+  push:
+    branches: [ '**' ]
+    tags: [ 'v*' ]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: '版本号（四段，如 11.0.1.102）。留空则使用源码中的版本'
+        required: false
+        type: string
+      prerelease:
+        description: '是否标记为预发布（Pre-release）'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write       # 创建 Release 与上传产物需要
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false   # 发版任务不可取消，避免残留半截 Release
+
+env:
+  DOTNET_VERSION: '11.0.x'
+  DOTNET_NOLOGO: '1'
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: '1'
+  NUGET_PACKAGES: ${{ github.workspace }}/.nuget/packages
+
+jobs:
+  # -------------------------------------------------------------------------
+  # 构建校验：PR 与普通分支 push 走这里，快速发现编译问题
+  # -------------------------------------------------------------------------
+  verify:
+    name: 构建校验
+    if: github.event_name == 'pull_request' || (github.event_name == 'push' && startsWith(github.ref, 'refs/heads/'))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 安装 .NET ${{ env.DOTNET_VERSION }}
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: 还原 NuGet 依赖
+        run: dotnet restore Scm.Net.sln
+
+      - name: 编译解决方案
+        run: dotnet build Scm.Net.sln -c Release --no-restore --nologo
+
+  # -------------------------------------------------------------------------
+  # 准备版本信息：统一解析版本号、tag、预发布标记，供后续 job 复用
+  # -------------------------------------------------------------------------
+  prepare:
+    name: 准备版本信息
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+      tag: ${{ steps.meta.outputs.tag }}
+      prerelease: ${{ steps.meta.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 解析版本与 tag
+        id: meta
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="${{ inputs.version }}"
+
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            TAG="${GITHUB_REF#refs/tags/}"
+            VERSION="${TAG#v}"
+            PRERELEASE="false"
+          else
+            if [ -z "$VERSION" ]; then
+              # 未提供版本号时读取源码中的四段版本
+              ENV_FILE="Scm.Net/ScmServerEnv.cs"
+              MAJOR=$(grep -oP 'const\s+int\s+MAJOR\s*=\s*\K\d+' "$ENV_FILE")
+              MINOR=$(grep -oP 'const\s+int\s+MINOR\s*=\s*\K\d+' "$ENV_FILE")
+              PATCH=$(grep -oP 'const\s+int\s+PATCH\s*=\s*\K\d+' "$ENV_FILE")
+              BUILD=$(grep -oP 'const\s+int\s+BUILD\s*=\s*\K\d+' "$ENV_FILE")
+              VERSION="${MAJOR}.${MINOR}.${PATCH}.${BUILD}"
+            fi
+            TAG="v${VERSION}"
+            PRERELEASE="${{ inputs.prerelease }}"
+          fi
+
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::版本号格式应为四段整数，收到：$VERSION"
+            exit 1
+          fi
+
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "prerelease=$PRERELEASE" >> "$GITHUB_OUTPUT"
+          echo "版本：$VERSION  Tag：$TAG  预发布：$PRERELEASE"
+
+  # -------------------------------------------------------------------------
+  # 打包：矩阵同时产出 win-x64 / linux-x64 自包含包
+  # -------------------------------------------------------------------------
+  package:
+    name: 打包 (${{ matrix.rid }})
+    needs: prepare
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        rid: [ win-x64, linux-x64 ]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 安装 .NET ${{ env.DOTNET_VERSION }}
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: 缓存 NuGet 依赖
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.NUGET_PACKAGES }}
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/Directory.Packages.props', '**/*.csproj') }}
+          restore-keys: ${{ runner.os }}-nuget-
+
+      - name: 还原 NuGet 依赖
+        run: dotnet restore Scm.Net.sln
+
+      - name: 打包 ${{ matrix.rid }}
+        shell: pwsh
+        env:
+          PKG_VERSION: ${{ needs.prepare.outputs.version }}
+          PKG_TAG: ${{ needs.prepare.outputs.tag }}
+        run: |
+          $base = "https://github.com/$env:GITHUB_REPOSITORY/releases/download/$env:PKG_TAG"
+          ./scripts/pack.ps1 -Runtime '${{ matrix.rid }}' -Version $env:PKG_VERSION -DownloadBaseUrl $base
+
+      - name: 上传构建产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: scm-${{ matrix.rid }}
+          path: |
+            artifacts/*.zip
+            artifacts/*.zip.sha256
+            artifacts/*.version.json
+          if-no-files-found: error
+          retention-days: 7
+
+  # -------------------------------------------------------------------------
+  # 发布：汇总所有平台的产物，生成 Release Notes 并上传到 GitHub Release
+  # -------------------------------------------------------------------------
+  release:
+    name: 发布 Release
+    needs: [ prepare, package ]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # 需要完整历史生成 changelog
+
+      - name: 下载所有构建产物
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: 生成 Release Notes 与版本清单
+        id: notes
+        shell: bash
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+        run: |
+          set -euo pipefail
+          NOTES_FILE="$RUNNER_TEMP/release_notes.md"
+          {
+            echo "## Scm.Net $VERSION"
+            echo
+            echo "自包含（self-contained）发布包，目标机器无需安装 .NET 运行时。"
+            echo
+            echo "### 变更记录"
+            echo
+            PREV_TAG=$(git describe --tags --abbrev=0 "${TAG}^" 2>/dev/null || true)
+            if [ -n "$PREV_TAG" ]; then
+              git log --pretty=format:'- %s（%h）' "$PREV_TAG..$TAG" | head -100
+            else
+              echo "- 首个发布版本"
+            fi
+            echo
+            echo
+            echo "### 校验"
+            echo
+            echo "每个压缩包均附带 \`.sha256\` 文件，可使用 \`sha256sum -c\` 校验。"
+          } > "$NOTES_FILE"
+          echo "notes_file=$NOTES_FILE" >> "$GITHUB_OUTPUT"
+
+      - name: 创建 GitHub Release 并上传产物
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+          PRERELEASE: ${{ needs.prepare.outputs.prerelease }}
+          NOTES_FILE: ${{ steps.notes.outputs.notes_file }}
+        run: |
+          set -euo pipefail
+          FLAGS=()
+          if [ "$PRERELEASE" = "true" ]; then FLAGS+=(--prerelease); fi
+
+          # 若 Release 已存在（例如手动重跑），仅覆盖上传产物
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" artifacts/* --clobber
+            echo "已更新 Release $TAG 的构建产物"
+          else
+            gh release create "$TAG" \
+              --title "Scm.Net $VERSION" \
+              --notes-file "$NOTES_FILE" \
+              "${FLAGS[@]}" \
+              artifacts/*
+            echo "已创建 Release $TAG"
+          fi

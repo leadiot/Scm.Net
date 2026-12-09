@@ -95,19 +95,19 @@ namespace Com.Scm.Terminal
                 .FirstAsync();
             if (terminalDao == null)
             {
-                throw new BusinessException("无效的终端信息！");
+                throw new UnauthorizedException("无效的终端信息！");
             }
 
             if (terminalDao.access_token != request.access_token ||
                 terminalDao.refresh_token != request.refresh_token ||
                 terminalDao.binded != ScmBoolEnum.True)
             {
-                throw new BusinessException("无效的授权信息！");
+                throw new UnauthorizedException("无效的授权信息！");
             }
 
             if (terminalDao.IsExpired())
             {
-                throw new BusinessException("无效的授权信息！");
+                throw new UnauthorizedException("无效的授权信息！");
             }
 
             GenToken(terminalDao, token);

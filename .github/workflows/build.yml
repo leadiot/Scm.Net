@@ -125,11 +125,13 @@ jobs:
           echo "版本：$VERSION  Tag：$TAG  预发布：$PRERELEASE"
 
   # -------------------------------------------------------------------------
-  # 打包：一次发版产出 9 个包
-  #   - 自包含 win-x64 / linux-x64 / osx-x64 / osx-arm64（自带运行时，零依赖）
-  #   - 依赖框架同上四平台（带 apphost，不含运行时）
-  #   - 跨平台通用 portable（纯 IL，装了 .NET 11 的任意平台均可运行）
-  # macOS 的 apphost 为无扩展名 Mach-O 文件，脚本会写入 Unix 0755 执行位。
+  # 打包：一次发版产出 9 个包，命名为
+  #   Scm.Net-<版本>-<平台>-<架构>-<分发形式>.zip
+  #   - 自包含 self-contained：win-x64 / linux-x64 / osx-x64 / osx-arm64（零依赖）
+  #   - 依赖框架 framework-dependent：同上四平台（带 apphost，不含运行时）
+  #   - 跨平台通用 portable：any-any（纯 IL，装了 .NET 11 的任意平台均可运行）
+  # 每个包内含 Scm.Web/ 及与之平级的 readme.txt、install-scm-* 安装脚本；
+  # macOS/Linux 的 apphost 与 .sh 脚本由 pack.ps1 写入 Unix 0755 执行位。
   # -------------------------------------------------------------------------
   package:
     name: 打包 (${{ matrix.label }})
@@ -168,6 +170,22 @@ jobs:
             label: portable 通用
     steps:
       - uses: actions/checkout@v4
+
+      # 随包分发的说明与安装脚本必须已提交到仓库；checkout 拿不到未提交文件，
+      # 与其打出缺文件的包，不如在此明确失败并提示。
+      - name: 校验随包文件
+        shell: bash
+        run: |
+          set -euo pipefail
+          missing=0
+          for f in readme.txt install-scm-linux.sh install-scm-macos.sh install-scm-windows.ps1; do
+            if [ ! -f "$f" ]; then
+              echo "::error::缺少随包文件 $f，请确认已提交到仓库（git add $f）"
+              missing=1
+            fi
+          done
+          [ "$missing" -eq 0 ] || exit 1
+          echo "随包文件齐全：readme.txt + 3 个安装脚本"
 
       - name: 安装 .NET ${{ env.DOTNET_VERSION }}
         uses: actions/setup-dotnet@v4
@@ -246,17 +264,23 @@ jobs:
             echo
             echo "### 发布包说明"
             echo
-            echo "| 文件后缀 | 形态 | 目标机要求 |"
-            echo "| --- | --- | --- |"
-            echo "| \`-win-x64.zip\` / \`-linux-x64.zip\` | 自包含，自带 .NET 运行时 | 无需安装 .NET |"
-            echo "| \`-osx-x64.zip\` | 自包含，Intel Mac（10.15+） | 无需安装 .NET |"
-            echo "| \`-osx-arm64.zip\` | 自包含，Apple Silicon（M1+，11.0+） | 无需安装 .NET |"
-            echo "| \`-win-x64-fdd.zip\` / \`-linux-x64-fdd.zip\` | 依赖框架，带原生启动器 | 需安装 .NET 11 运行时 |"
-            echo "| \`-osx-x64-fdd.zip\` / \`-osx-arm64-fdd.zip\` | 依赖框架，Mac 原生启动器 | 需安装 .NET 11 运行时 |"
-            echo "| \`-portable.zip\` | 跨平台通用，纯 IL dll | 需安装 .NET 11 运行时，Win/Linux/macOS 均可 |"
+            echo "命名格式：\`Scm.Net-<版本>-<平台>-<架构>-<分发形式>.zip\`"
             echo
-            echo "所有包解压后顶层均为 \`Scm.Web/\`，可直接用于升级器。"
-            echo "macOS / Linux 的依赖框架与自包含包内，无扩展名的 \`Scm.Net\` 已带可执行权限（0755）；"
+            echo "| 分发形式 | 平台-架构 | 目标机要求 |"
+            echo "| --- | --- | --- |"
+            echo "| \`self-contained\` | \`win-x64\` / \`linux-x64\` / \`osx-x64\` / \`osx-arm64\` | 自带 .NET 运行时，无需安装 |"
+            echo "| \`framework-dependent\` | 同上四组 | 需安装 .NET 11 运行时，带原生启动器 |"
+            echo "| \`portable\` | \`any-any\` | 需安装 .NET 11 运行时，Win/Linux/macOS 通用，纯 IL dll |"
+            echo
+            echo "例如 \`Scm.Net-$VERSION-osx-arm64-self-contained.zip\` 为 Apple Silicon Mac 自包含包。"
+            echo
+            echo "### 压缩包结构"
+            echo
+            echo "解压后顶层为 \`Scm.Web/\`（应用本体），以及与之平级的 \`readme.txt\` 与"
+            echo "\`install-scm-linux.sh\` / \`install-scm-macos.sh\` / \`install-scm-windows.ps1\`。"
+            echo "自动升级只使用 \`Scm.Web/\`；全新安装请参考 readme，并在 \`Scm.Web/\` 目录内"
+            echo "执行对应平台的安装脚本（或设置 \`APP_DIR=Scm.Web\`）。"
+            echo "macOS / Linux 包内无扩展名的 \`Scm.Net\` 与 \`install-scm-*.sh\` 已带可执行权限（0755）；"
             echo "如从浏览器下载被系统拦截，可执行 \`xattr -d com.apple.quarantine Scm.Net\`。"
             echo "也可用 \`dotnet Scm.Net.dll\` 启动，避开原生启动器的系统校验。"
             echo

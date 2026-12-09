@@ -3,6 +3,8 @@
 	<PropertyGroup>
 		<OutputType>WinExe</OutputType>
 		<TargetFramework>net11.0-windows</TargetFramework>
+		<!-- 允许在非 Windows（如 Linux CI）上交叉编译 Windows 目标项目，避免 NETSDK1100 -->
+		<EnableWindowsTargeting>true</EnableWindowsTargeting>
 		<Nullable>disable</Nullable>
 		<UseWindowsForms>true</UseWindowsForms>
 		<ImplicitUsings>enable</ImplicitUsings>

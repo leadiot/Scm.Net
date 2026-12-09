@@ -121,12 +121,16 @@ Write-Host "  VER_DATE：$today"
 Write-Host "  VER_CODE：$verCode"
 Write-Host ""
 
+# commit message 带 [bump release] 标记，workflow 中 verify job 据此跳过该次分支 push，
+# 避免发版时「分支 push + tag push」触发两次流水线（tag push 才是唯一的发布入口）。
+$commitMessage = "chore: bump version to $version [bump release]"
+
 if (-not $Force) {
     Write-Host "即将执行以下操作："
-    Write-Host "  git commit -m `"chore: bump version to $version`""
+    Write-Host "  git commit -m `"$commitMessage`""
     Write-Host "  git tag -a $tag -m `"Release $version`""
-    Write-Host "  git push github HEAD:refs/heads/$branch"
-    Write-Host "  git push github $tag"
+    Write-Host "  git push github HEAD:refs/heads/$branch   （携带版本号，不触发 CI）"
+    Write-Host "  git push github $tag                     （唯一触发打包发布的入口）"
     $answer = Read-Host "确认继续？[y/N]"
     if ($answer -notmatch '^[Yy]$') {
         git checkout -- $envFile
@@ -136,7 +140,7 @@ if (-not $Force) {
 }
 
 Invoke-Git add $envFile
-Invoke-Git commit -m "chore: bump version to $version"
+Invoke-Git commit -m $commitMessage
 Invoke-Git tag -a $tag -m "Release $version" --no-sign
 
 Write-Host "推送分支与 tag 到 GitHub..."

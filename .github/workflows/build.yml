@@ -38,10 +38,17 @@ env:
 jobs:
   # -------------------------------------------------------------------------
   # 构建校验：PR 与普通分支 push 走这里，快速发现编译问题
+  # 注意：release.ps1 发版时会「先推分支（版本 bump）再推 tag」，若不加排除，
+  #       一次发版会触发两次流水线。带 [bump release] 标记的提交是纯粹的版本号
+  #       变更，随后推送的 tag 才是唯一发布入口，故此处跳过，避免重复构建。
   # -------------------------------------------------------------------------
   verify:
     name: 构建校验
-    if: github.event_name == 'pull_request' || (github.event_name == 'push' && startsWith(github.ref, 'refs/heads/'))
+    if: >-
+      github.event_name == 'pull_request' ||
+      (github.event_name == 'push' &&
+       startsWith(github.ref, 'refs/heads/') &&
+       !contains(github.event.head_commit.message, '[bump release]'))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -51,11 +58,13 @@ jobs:
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
 
+      # 只构建发布目标 Scm.Net 及其依赖链。WinForm 是 net11.0-windows 测试客户端，
+      # 不在发布链中，且在 Linux runner 上构建会触发 NETSDK1100，故不纳入。
       - name: 还原 NuGet 依赖
-        run: dotnet restore Scm.Net.sln
+        run: dotnet restore Scm.Net/Scm.Net.csproj
 
-      - name: 编译解决方案
-        run: dotnet build Scm.Net.sln -c Release --no-restore --nologo
+      - name: 编译发布目标
+        run: dotnet build Scm.Net/Scm.Net.csproj -c Release --no-restore --nologo
 
   # -------------------------------------------------------------------------
   # 准备版本信息：统一解析版本号、tag、预发布标记，供后续 job 复用
@@ -133,7 +142,7 @@ jobs:
           restore-keys: ${{ runner.os }}-nuget-
 
       - name: 还原 NuGet 依赖
-        run: dotnet restore Scm.Net.sln
+        run: dotnet restore Scm.Net/Scm.Net.csproj
 
       - name: 打包 ${{ matrix.rid }}
         shell: pwsh

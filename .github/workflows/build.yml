@@ -1,23 +1,26 @@
 name: Build & Release
 
-# 触发方式：
-#   - push v* tag  -> 打包并发布 Release（与 scripts/release.ps1 配套）
-#   - 手动触发     -> 打包并发布 Release，可指定版本号
-#   - PR / 普通 push -> 仅做构建校验，不发布
+# 触发矩阵：
+#   - 分支 push / PR -> 仅 verify（编译校验），不打包、不发布
+#   - push v* tag    -> prepare / package / release，打包并发布 Release
+#   - 手动触发       -> 打包并发布 Release，可指定版本号与预发布标记
 #
-# 为什么 paths-ignore 只列版本文件：
-#   release.ps1 发版时先推「版本 bump commit」再推 tag。bump commit 只改
-#   Scm.Net/ScmServerEnv.cs，用 paths-ignore 让这次分支 push 连 run 都不创建；
-#   而 GitHub 对 tag push 不评估 paths 过滤器，发布照常触发。二者结合，
-#   一次发版在 Actions 里只出现一条 run。verify 中的 [bump release] 判断
-#   是第二层保险，处理 bump 与其它提交被一起推送的边缘情况。
+# 发布入口只有 tag（与手动触发）：分支 push 永远不会触发打包发布，
+# 因为 prepare / release 的 if 都限定 refs/tags/v* 或 workflow_dispatch
+# （package 依赖 prepare，prepare 不跑它也不会跑）。
+#
+# 防双跑：release.ps1 发版时先推「版本 bump commit」再推 tag。bump commit 只改
+#   Scm.Net/ScmServerEnv.cs，paths-ignore 让这次分支 push 连 run 都不创建；
+#   GitHub 对 tag push 不评估 paths 过滤器，发布照常触发。verify 中的
+#   [bump release] 判断是第二层保险，处理 bump 与其它提交被一起推送的边缘情况。
 on:
   push:
-    branches: [ '**' ]
+    branches: [master]
     tags: [ 'v*' ]
     paths-ignore:
       - 'Scm.Net/ScmServerEnv.cs'
   pull_request:
+    branches: [master]
   workflow_dispatch:
     inputs:
       version:
@@ -46,10 +49,7 @@ env:
 
 jobs:
   # -------------------------------------------------------------------------
-  # 构建校验：PR 与普通分支 push 走这里，快速发现编译问题
-  # 注意：release.ps1 发版时会「先推分支（版本 bump）再推 tag」，若不加排除，
-  #       一次发版会触发两次流水线。带 [bump release] 标记的提交是纯粹的版本号
-  #       变更，随后推送的 tag 才是唯一发布入口，故此处跳过，避免重复构建。
+  # 构建校验：PR 与普通分支 push 走这里，快速发现编译问题；不参与打包发布
   # -------------------------------------------------------------------------
   verify:
     name: 构建校验
@@ -238,6 +238,7 @@ jobs:
   release:
     name: 发布 Release
     needs: [ prepare, package ]
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

@@ -1,0 +1,24 @@
+# ---------------------------------------------------------------------------
+# 统一换行符：仓库内文本文件一律按 LF 存储，工作区按下列规则检出。
+#
+# 背景：本机 PortableGit 的系统级 etc/gitconfig 设了 core.autocrlf=true，
+# 在没有 .gitattributes 时 checkout 会把文本文件写成 CRLF，git add 又会提示
+# "LF will be replaced by CRLF"。更麻烦的是 install-*.sh / gradlew 这类脚本
+# 会被 pack.ps1 原样打进发布包，CRLF 会让 Linux 上报 "^M: bad interpreter"。
+# eol 属性优先级高于 core.autocrlf，可根治该问题。
+# ---------------------------------------------------------------------------
+
+* text=auto eol=lf
+
+# Windows 批处理必须用 CRLF，cmd.exe 用 LF 解析 label / 多行块会出错
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Android 的 gradlew 没有扩展名，是 shell 脚本，必须保持 LF
+gradlew text eol=lf
+
+# 二进制不按扩展名声明，交给 text=auto 按内容（NUL 字节）自动识别：
+# data/uid-origin.db 扩展名是 .db 但内容其实是 JSON 文本，若按扩展名标 binary，
+# 工作区的 CRLF 就会原样入库，产生无意义的内容改动。
+# 关键脚本再显式强调一次 LF，避免将来修改全局规则时被覆盖：
+*.sh    text eol=lf

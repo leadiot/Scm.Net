@@ -21,6 +21,7 @@
 
     注意：自动升级流程（UpgradeController）只把 Scm.Web/ 移动到安装目录，
     平级的 readme 与安装脚本仅供全新安装 / 手工部署使用，升级后不会出现在安装目录。
+    安装脚本会自动探测 Scm.Web/，无需先进入应用目录。
 
     三种发布形态（互不重叠，按参数选择）：
       - 默认                      : self-contained，按 RID 发布，自带 .NET 运行时，目标机零依赖；
@@ -384,8 +385,8 @@ $verInfo = [ordered]@{
 }
 $verInfo | ConvertTo-Json -Depth 4 | Set-Content -Path $jsonPath -Encoding UTF8
 
-# 清理中间目录
-if (Test-Path $workDir) { [System.IO.Directory]::Delete($workDir, $true) }
+# 清理中间目录；-NoZip 是调试模式，保留 payload 供人工检查
+if (-not $NoZip -and (Test-Path $workDir)) { [System.IO.Directory]::Delete($workDir, $true) }
 
 Write-Host ""
 Write-Host "=== 打包完成 ==="

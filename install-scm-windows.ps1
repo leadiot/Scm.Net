@@ -12,9 +12,12 @@
 #   powershell -NoProfile -ExecutionPolicy Bypass -File .\install-scm-windows.ps1
 #
 # 可选环境变量：
-#   APP_DIR  发布文件目录（需包含 Scm.Net.dll），默认当前目录
+#   APP_DIR  应用目录（需包含 Scm.Net.dll）。不设置时脚本会自动探测：
+#            当前目录 -> 脚本旁的 Scm.Web/ -> 当前目录下的 Scm.Web/
 #
-# 说明：服务以 LocalSystem 身份运行，崩溃后自动重启；服务名与 Program.cs 中
+# 说明：发布包里安装脚本与 Scm.Web/ 平级，因此不能假设当前目录就是应用目录；
+#       脚本会自动定位，可在解压根目录直接运行。
+#       服务以 LocalSystem 身份运行，崩溃后自动重启；服务名与 Program.cs 中
 #       AddWindowsService 的 ServiceName（Scm.Net）一致。
 #       其他平台：Linux 用 install-scm-linux.sh，macOS 用 install-scm-macos.sh。
 
@@ -43,14 +46,31 @@ if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administra
 }
 
 try {
-    $AppDir = if ($env:APP_DIR) { $env:APP_DIR } else { (Get-Location).Path }
+    # ---------- 定位应用目录 ----------
+    # 发布包结构：<解压根>\Scm.Web\Scm.Net.dll，安装脚本与 Scm.Web\ 平级。
+    # 按以下顺序探测第一个含 Scm.Net.dll 的目录：
+    #   1) 显式 APP_DIR；2) 当前目录（兼容已 cd 进 Scm.Web 的用法）；
+    #   3) 脚本所在目录\Scm.Web；4) 当前目录\Scm.Web。
+    $scriptDir = if ($PSCommandPath) { Split-Path -Parent $PSCommandPath } else { (Get-Location).Path }
+    if ($env:APP_DIR) {
+        $candidates = @($env:APP_DIR)
+    } else {
+        $cwd = (Get-Location).Path
+        $candidates = @($cwd, (Join-Path $scriptDir 'Scm.Web'),
+                        (Join-Path $cwd 'Scm.Web'))
+    }
+    $AppDir = $null
+    foreach ($candidate in $candidates) {
+        if (Test-Path (Join-Path $candidate 'Scm.Net.dll')) { $AppDir = $candidate; break }
+    }
+    if (-not $AppDir) {
+        throw "未找到 Scm.Net.dll：请进入 Scm.Web\ 目录后重试，或用环境变量 APP_DIR 显式指定应用目录"
+    }
     $AppDir = [IO.Path]::GetFullPath($AppDir)
+    Write-Info "应用目录：$AppDir"
 
     # ---------- 应用文件检查 ----------
     $dllPath = Join-Path $AppDir 'Scm.Net.dll'
-    if (-not (Test-Path $dllPath)) {
-        throw "未找到 $dllPath，请在发布目录下运行本脚本，或通过环境变量 APP_DIR 指定目录"
-    }
 
     # ---------- dotnet / 运行时检测 ----------
     $dotnetExe = $null

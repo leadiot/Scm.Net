@@ -278,8 +278,8 @@ jobs:
             echo
             echo "解压后顶层为 \`Scm.Web/\`（应用本体），以及与之平级的 \`readme.txt\` 与"
             echo "\`install-scm-linux.sh\` / \`install-scm-macos.sh\` / \`install-scm-windows.ps1\`。"
-            echo "自动升级只使用 \`Scm.Web/\`；全新安装请参考 readme，并在 \`Scm.Web/\` 目录内"
-            echo "执行对应平台的安装脚本（或设置 \`APP_DIR=Scm.Web\`）。"
+            echo "自动升级只使用 \`Scm.Web/\`；全新安装可直接在解压根目录运行安装脚本，"
+            echo "脚本会自动定位 \`Scm.Web/\`（也可用 \`APP_DIR\` 显式指定）。"
             echo "macOS / Linux 包内无扩展名的 \`Scm.Net\` 与 \`install-scm-*.sh\` 已带可执行权限（0755）；"
             echo "如从浏览器下载被系统拦截，可执行 \`xattr -d com.apple.quarantine Scm.Net\`。"
             echo "也可用 \`dotnet Scm.Net.dll\` 启动，避开原生启动器的系统校验。"

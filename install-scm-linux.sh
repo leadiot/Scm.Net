@@ -12,22 +12,46 @@
 #   sudo ./install-scm-linux.sh
 #
 # 可选环境变量：
-#   APP_DIR  发布文件目录（需包含 Scm.Net.dll），默认当前目录
+#   APP_DIR  应用目录（需包含 Scm.Net.dll）。不设置时脚本会自动探测：
+#            当前目录 -> 脚本旁的 Scm.Web/ -> 当前目录下的 Scm.Web/
 #
-# 说明：服务以 root 身份运行，崩溃后自动重启；unit 文件由脚本生成，
+# 说明：发布包里安装脚本与 Scm.Web/ 平级，因此不能假设当前目录就是应用目录；
+#       脚本会自动定位，可在解压根目录直接运行。
+#       服务以 root 身份运行，崩溃后自动重启；unit 文件由脚本生成，
 #       重复执行会覆盖 /etc/systemd/system/scm.service。
 #       其他平台：macOS 用 install-scm-macos.sh，Windows 用 install-scm-windows.ps1。
 
 set -euo pipefail
 
-APP_DIR="${APP_DIR:-$(pwd)}"
-SERVICE_NAME="scm"
-SERVICE_PATH="/etc/systemd/system/${SERVICE_NAME}.service"
-DOTNET_MAJOR=11
-
 info() { printf '\033[32m[信息]\033[0m %s\n' "$*"; }
 warn() { printf '\033[33m[警告]\033[0m %s\n' "$*"; }
 fail() { printf '\033[31m[错误]\033[0m %s\n' "$*" >&2; exit 1; }
+
+# ---------- 定位应用目录 ----------
+# 发布包结构：<解压根>/Scm.Web/Scm.Net.dll，安装脚本与 Scm.Web/ 平级，
+# 因此不能假设「当前工作目录就是应用目录」。按以下顺序探测：
+#   1) 显式 APP_DIR 环境变量；2) 当前工作目录（兼容已 cd 进 Scm.Web 的用法）；
+#   3) 脚本所在目录/Scm.Web；4) 当前工作目录/Scm.Web。
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+resolve_app_dir() {
+    local candidates=() d
+    if [ -n "${APP_DIR:-}" ]; then
+        candidates+=("${APP_DIR}")
+    else
+        candidates+=("$(pwd)" "${SCRIPT_DIR}/Scm.Web" "$(pwd)/Scm.Web")
+    fi
+    for d in "${candidates[@]}"; do
+        if [ -f "${d}/Scm.Net.dll" ]; then printf '%s\n' "$d"; return 0; fi
+    done
+    return 1
+}
+if ! APP_DIR="$(resolve_app_dir)"; then
+    fail "未找到 Scm.Net.dll：请进入 Scm.Web/ 目录后重试，或用 APP_DIR=/path/to/Scm.Web 显式指定应用目录"
+fi
+APP_DIR="$(cd "$APP_DIR" && pwd)"
+SERVICE_NAME="scm"
+SERVICE_PATH="/etc/systemd/system/${SERVICE_NAME}.service"
+DOTNET_MAJOR=11
 
 # ---------- 前置检查 ----------
 if [ "$(id -u)" -eq 0 ]; then
@@ -41,8 +65,7 @@ fi
 command -v systemctl >/dev/null 2>&1 || fail "未找到 systemctl：当前系统不支持 systemd 服务"
 [ -d /run/systemd/system ] || fail "systemd 未运行（如容器/WSL 环境），无法注册系统服务"
 
-[ -f "${APP_DIR}/Scm.Net.dll" ] ||
-    fail "未找到 ${APP_DIR}/Scm.Net.dll，请在发布目录下运行本脚本，或通过 APP_DIR=/path/to/app 指定"
+info "应用目录：${APP_DIR}"
 
 # ---------- .NET 运行时检测 ----------
 if command -v dotnet >/dev/null 2>&1; then

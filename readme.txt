@@ -46,18 +46,19 @@
        （使用微软官方 dotnet-install 脚本）。
        注意：脚本一律用 dotnet 启动，因此即使下载的是「自包含包」也会做这项检查。
        若不想安装运行时，请改用上面的「快速启动」直接运行 ./Scm.Net / Scm.Net.exe。
-    3、脚本以「当前工作目录」为应用目录，要求该目录下存在 Scm.Net.dll。
-       应用本体在 Scm.Web/ 内，因此必须先进入该目录再执行脚本：
-         cd /opt/scm/Scm.Web
-         sudo ../install-scm-linux.sh
+    3、三个安装脚本与 Scm.Web/ 平级，脚本会自动定位应用目录，无需先 cd 进去：
+       优先使用显式 APP_DIR；否则依次探测「当前目录 / 脚本旁的 Scm.Web/
+       / 当前目录下的 Scm.Web/」，取第一个含 Scm.Net.dll 的目录。
+       因此可在解压根目录直接执行：
+         sudo ./install-scm-linux.sh
        也可以显式指定应用目录（推荐写绝对路径）：
          sudo APP_DIR=/opt/scm/Scm.Web ./install-scm-linux.sh
     4、请先把 Scm.Web 放到最终安装位置再注册服务。系统自动升级是「原地替换
        Scm.Web 内的文件」，只要目录路径不变，服务就不会失效。
 
   ■ Linux（systemd）
-       cd /opt/scm/Scm.Web
-       sudo ../install-scm-linux.sh
+       在解压根目录（install-scm-linux.sh 所在目录）直接执行：
+       sudo ./install-scm-linux.sh
      服务名：scm      配置文件：/etc/systemd/system/scm.service      运行身份：root
      适用：带 systemd 的物理机 / 虚拟机；容器、WSL 环境不支持（脚本会报错退出）。
      常用命令：
@@ -72,8 +73,8 @@
      脚本会自动建立 /usr/bin/dotnet 软链接，避免 "dotnet: command not found"。
 
   ■ macOS（launchd）
-       cd /opt/scm/Scm.Web
-       sudo ../install-scm-macos.sh
+       在解压根目录（install-scm-macos.sh 所在目录）直接执行：
+       sudo ./install-scm-macos.sh
      服务标识：com.scm      配置文件：/Library/LaunchDaemons/com.scm.plist
      日志：<应用目录>/logs/scm.out.log 与 scm.err.log（脚本自动创建 logs 目录）
      常用命令：
@@ -82,16 +83,15 @@
        sudo launchctl bootout system/com.scm         # 停止并卸载
        tail -f ./logs/scm.err.log
      从浏览器下载的脚本若被 Gatekeeper 拦截，先执行：
-       xattr -d com.apple.quarantine ../install-scm-macos.sh
+       xattr -d com.apple.quarantine ./install-scm-macos.sh
      卸载（bootout 后删除 plist）：
        sudo launchctl bootout system/com.scm
        sudo rm /Library/LaunchDaemons/com.scm.plist
 
   ■ Windows（服务）
-     在管理员 PowerShell 中执行（普通权限运行会自动 UAC 提权）：
-       cd C:\scm\Scm.Web
-       powershell -NoProfile -ExecutionPolicy Bypass -File ..\install-scm-windows.ps1
-     或显式指定应用目录：
+     在解压根目录打开 PowerShell 直接执行（普通权限运行会自动 UAC 提权）：
+       powershell -NoProfile -ExecutionPolicy Bypass -File .\install-scm-windows.ps1
+     或先显式指定应用目录再执行：
        $env:APP_DIR = 'C:\scm\Scm.Web'
        powershell -NoProfile -ExecutionPolicy Bypass -File .\install-scm-windows.ps1
      服务名：Scm.Net      启动类型：自动      运行身份：LocalSystem
@@ -114,12 +114,20 @@
 【常见问题】
   1、访问不到 9999 端口：确认 appsettings.json 的端口配置、防火墙放行，
      以及服务是否处于 running 状态（见各平台的 status / print 命令）。
-  2、Linux 提示 "dotnet: command not found"：安装脚本已自动创建 /usr/bin/dotnet
+  2、服务起不来：先看日志（journalctl / logs/*.log / 事件查看器），并确认应用
+     目录内存在 Scm.Net.dll、appsettings.json、data/、init/。
+  3、Linux 提示 "dotnet: command not found"：安装脚本已自动创建 /usr/bin/dotnet
      软链接；如仍缺失，可手工建立：
        sudo ln -s <dotnet 实际路径> /usr/bin/dotnet
-  3、macOS 运行 ./Scm.Net 报权限错误或被拦截：
+  4、macOS 运行 ./Scm.Net 报权限错误或被拦截：
        chmod +x Scm.Net
        xattr -d com.apple.quarantine Scm.Net
      也可改用 dotnet Scm.Net.dll 启动，绕开原生启动器的系统校验。
-  4、服务起不来：先看日志（journalctl / logs/*.log / 事件查看器），并确认应用
-     目录内存在 Scm.Net.dll、appsettings.json、data/、init/。
+  5、Windows 执行 .\install-scm-windows.ps1 报「未对文件进行数字签名 / 无法加载
+     文件 / UnauthorizedAccess」：这是 PowerShell 执行策略拦截了从网络下载且未
+     签名的脚本，不是脚本错误（常见有效策略为 RemoteSigned）。任选一种处理：
+       a) 临时放行启动（推荐，不改系统设置）：
+            powershell -NoProfile -ExecutionPolicy Bypass -File .\install-scm-windows.ps1
+       b) 解除脚本的「来自网络」标记，之后即可直接运行：
+            Unblock-File .\install-scm-windows.ps1
+      也可先对 zip 执行 Unblock-File 再解压，避免包内文件都带上该标记。

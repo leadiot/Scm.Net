@@ -34,7 +34,7 @@ xml_escape() {
 }
 
 # ---------- 前置检查 ----------
-[ "$(uname -s)" = "Darwin" ] || fail "本脚本仅适用于 macOS，Linux 请使用 install-scm.sh"
+[ "$(uname -s)" = "Darwin" ] || fail "本脚本仅适用于 macOS，Linux 请使用 install-scm-linux.sh"
 
 if [ "$(id -u)" -eq 0 ]; then
     SUDO=""

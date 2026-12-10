@@ -127,7 +127,7 @@ info "生成并注册系统服务 ${SERVICE_NAME}.service ..."
 
 cat <<EOF | $SUDO tee "$SERVICE_PATH" >/dev/null
 [Unit]
-Description=Nas.Net Web Application
+Description=Scm.Net Web Application
 After=network.target
 
 [Service]

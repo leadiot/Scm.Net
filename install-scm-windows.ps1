@@ -119,7 +119,7 @@ try {
 
     $binPath = '"{0}" "{1}"' -f $dotnetExe, $dllPath
     New-Service -Name $ServiceName -BinaryPathName $binPath -DisplayName $ServiceName -StartupType Automatic | Out-Null
-    $null = sc.exe description $ServiceName 'Nas.Net Web Application'
+    $null = sc.exe description $ServiceName 'Scm.Net Web Application'
     $null = sc.exe failure $ServiceName 'reset=' 86400 'actions=' 'restart/5000/restart/5000/restart/5000'
     $null = sc.exe failureflag $ServiceName 1
 

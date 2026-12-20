@@ -24,5 +24,11 @@
         /// 将要过期的时长，单位：秒
         /// </summary>
         public long expires { get; set; }
+
+        /// <summary>
+        /// 服务端稳定标识（UUID），供客户端识别是否为同一台服务端。
+        /// 读取失败时留空，不阻断绑定/刷新主流程。
+        /// </summary>
+        public string server_id { get; set; }
     }
 }

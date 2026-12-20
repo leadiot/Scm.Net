@@ -15,11 +15,11 @@ namespace Com.Scm.Helper
         /// <summary>
         /// 数据版本
         /// </summary>
-        private const int VER = 12;
+        private const int VER = 13;
         /// <summary>
         /// 发行日期
         /// </summary>
-        private const string DATE = "2026-12-18";
+        private const string DATE = "2026-12-20";
 
         #region 版本信息
         protected override string GetKey()

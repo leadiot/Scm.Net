@@ -76,6 +76,7 @@ namespace Com.Scm.Terminal
                 token.avatar = userDao.avatar;
             }
 
+            token.server_id = ServerUtils.GetServerDao(_SqlClient).server_id;
             return token;
         }
 
@@ -113,6 +114,7 @@ namespace Com.Scm.Terminal
             GenToken(terminalDao, token);
             await _SqlClient.UpdateAsync(terminalDao);
 
+            token.server_id = ServerUtils.GetServerDao(_SqlClient).server_id;
             return token;
         }
 

@@ -1,6 +1,9 @@
-﻿using Com.Scm.Response;
+﻿using Com.Scm.Adm.Server;
+using Com.Scm.Response;
 using Microsoft.AspNetCore.Http;
+using SqlSugar;
 using System.Net;
+using System.Text.RegularExpressions;
 
 namespace Com.Scm.Utils
 {
@@ -90,6 +93,45 @@ namespace Com.Scm.Utils
             return browserAgent;
         }
         #endregion
+
+        private static ScmServerDao _ServerDao;
+
+        public static ScmServerDao GetServerDao(ISqlSugarClient sqlClient)
+        {
+            if (_ServerDao != null)
+            {
+                return _ServerDao;
+            }
+
+            var dao = sqlClient.Queryable<ScmServerDao>().First(a => a.id == ScmEnv.DEFAULT_ID);
+            if (dao == null)
+            {
+                dao = new ScmServerDao();
+                dao.id = ScmEnv.DEFAULT_ID;
+                dao.server_id = GetServerId();
+                sqlClient.Insertable(dao).ExecuteCommand();
+            }
+
+            if (!IsServerId(dao.server_id))
+            {
+                dao.server_id = GetServerId();
+                sqlClient.Updateable(dao).ExecuteCommand();
+            }
+
+            _ServerDao = dao;
+            return _ServerDao;
+        }
+
+        public static string GetServerId()
+        {
+            var bytes = Guid.NewGuid().ToByteArray();
+            return TextUtils.ToHexString(bytes);
+        }
+
+        public static bool IsServerId(string serverId)
+        {
+            return serverId != null && Regex.IsMatch(serverId, @"[\da-fA-F]{32}");
+        }
 
         public static ScmApiResponse Error()
         {

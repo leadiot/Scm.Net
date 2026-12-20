@@ -381,3 +381,19 @@ UPDATE [scm_gtd_header] set [priority] = 2;
 ALTER TABLE [scm_gtd_detail] RENAME COLUMN [priority] TO [criticality];
 ALTER TABLE [scm_gtd_detail] ADD COLUMN [priority] tinyint NOT NULL DEFAULT 0;
 UPDATE [scm_gtd_detail] set [priority] = 2;
+
+/*
+ * Ver:13
+ * Date: 2026-12-20
+ */
+/** 服务端实例标识：单例行，server_id 由启动时 C# 生成回填 */
+CREATE TABLE [scm_server] (
+  [id] INTEGER NOT NULL PRIMARY KEY,
+  [server_id] varchar(32) NULL,
+  [row_status] INTEGER NOT NULL,
+  [create_time] INTEGER NOT NULL,
+  [create_user] INTEGER NOT NULL,
+  [update_time] INTEGER NOT NULL,
+  [update_user] INTEGER NOT NULL
+);
+INSERT INTO [scm_server] ([id],[server_id],[row_status],[create_time],[create_user],[update_time],[update_user]) VALUES (1,'',1,0,0,0,0);

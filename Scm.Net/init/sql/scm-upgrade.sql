@@ -396,4 +396,3 @@ CREATE TABLE [scm_server] (
   [update_time] INTEGER NOT NULL,
   [update_user] INTEGER NOT NULL
 );
-INSERT INTO [scm_server] ([id],[server_id],[row_status],[create_time],[create_user],[update_time],[update_user]) VALUES (1,'',1,0,0,0,0);

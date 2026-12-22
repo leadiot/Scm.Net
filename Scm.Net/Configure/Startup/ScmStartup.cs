@@ -48,7 +48,7 @@ namespace Com.Scm.Configure.Startup
             // 环境变量
             LogUtils.Info("正在进行环境配置...");
             var envConfig = AppUtils.GetConfig<EnvConfig>(EnvConfig.NAME) ?? new EnvConfig();
-            envConfig.Prepare(builder);
+            envConfig.Prepare(builder.Environment.ContentRootPath);
             services.AddSingleton(envConfig);
 
             // 单位配置

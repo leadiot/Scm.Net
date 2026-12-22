@@ -1,5 +1,4 @@
 ﻿using Com.Scm.Utils;
-using Microsoft.AspNetCore.Builder;
 
 namespace Com.Scm.Config
 {
@@ -93,9 +92,9 @@ namespace Com.Scm.Config
         /// </summary>
         public string UpgradeJsonPath { get; set; }
 
-        public virtual void Prepare(WebApplicationBuilder builder)
+        public virtual void Prepare(string rootDir)
         {
-            RootDir = builder.Environment.ContentRootPath;
+            RootDir = rootDir;
 
             InitDir = Path.Combine(RootDir, "init");
 
@@ -252,23 +251,44 @@ namespace Com.Scm.Config
         }
 
         #region 文件相关
+        /// <summary>
+        /// 保存文件到用户指定路径
+        /// </summary>
+        /// <param name="path"></param>
+        /// <param name="name"></param>
+        /// <param name="content"></param>
         public void SaveFile(string path, string name, string content)
         {
-            var tmp = GetDataPath(path);
-            if (!Directory.Exists(tmp))
+            if (!Directory.Exists(path))
             {
-                Directory.CreateDirectory(tmp);
+                Directory.CreateDirectory(path);
             }
 
-            var file = Path.Combine(tmp, name);
-            using (var writer = new StreamWriter(file))
+            // 先写临时文件
+            var tmpFile = Path.Combine(path, Guid.NewGuid().ToString() + ".tmp");
+            using (var writer = new StreamWriter(tmpFile))
             {
                 writer.Write(content);
             }
+
+            // 再更名文件
+            var file = Path.Combine(path, name);
+            File.Move(tmpFile, file, true);
         }
 
         /// <summary>
-        /// 
+        /// 保存文件到Data目录下的路径
+        /// </summary>
+        /// <param name="path">相对于Data的路径</param>
+        /// <param name="name"></param>
+        /// <param name="content"></param>
+        public void SaveDataFile(string path, string name, string content)
+        {
+            SaveFile(GetDataPath(path), name, content);
+        }
+
+        /// <summary>
+        /// 保存文件到用户指定路径
         /// </summary>
         /// <param name="path">相对于Data目录的路径</param>
         /// <param name="name">文件名称</param>
@@ -282,26 +302,38 @@ namespace Com.Scm.Config
                 Directory.CreateDirectory(tmp);
             }
 
-            var file = Path.Combine(tmp, name);
-            using (var writer = new StreamWriter(file))
+            // 先写临时文件
+            var tmpFile = Path.Combine(path, Guid.NewGuid().ToString() + ".tmp");
+            using (var writer = new StreamWriter(tmpFile))
             {
                 await writer.WriteAsync(content);
             }
+
+            // 再更名文件
+            var file = Path.Combine(path, name);
+            File.Move(tmpFile, file, true);
         }
 
+        /// <summary>
+        /// 保存文件到Data目录下的路径
+        /// </summary>
+        /// <param name="path">相对于Data目录的路径</param>
+        /// <param name="name">文件名称</param>
+        /// <param name="content">文件内容</param>
+        /// <returns></returns>
+        public async Task SaveDataFileAsync(string path, string name, string content)
+        {
+            await SaveFileAsync(GetDataPath(path), name, content);
+        }
+
+        /// <summary>
+        /// 读取绝对路径下的文件
+        /// </summary>
+        /// <param name="file"></param>
+        /// <returns></returns>
         public string ReadFile(string path, string name)
         {
-            var tmp = GetDataPath(path);
-            if (!Directory.Exists(tmp))
-            {
-                return null;
-            }
-
-            return ReadFile(Path.Combine(tmp, name));
-        }
-
-        public string ReadFile(string file)
-        {
+            var file = Path.Combine(path, name);
             if (!File.Exists(file))
             {
                 return null;
@@ -313,19 +345,25 @@ namespace Com.Scm.Config
             }
         }
 
-        public async Task<string> ReadFileAsync(string path, string name)
+        /// <summary>
+        /// 读取Data目录下文件
+        /// </summary>
+        /// <param name="path">相对于Data目录的路径</param>
+        /// <param name="name"></param>
+        /// <returns></returns>
+        public string ReadDataFile(string path, string name)
         {
-            var tmp = GetDataPath(path);
-            if (!Directory.Exists(tmp))
-            {
-                return null;
-            }
-
-            return await ReadFileAsync(Path.Combine(tmp, name));
+            return ReadFile(GetDataPath(path), name);
         }
 
-        public async Task<string> ReadFileAsync(string file)
+        /// <summary>
+        /// 读取绝对路径下的文件
+        /// </summary>
+        /// <param name="file"></param>
+        /// <returns></returns>
+        public async Task<string> ReadFileAsync(string path, string name)
         {
+            var file = Path.Combine(path, name);
             if (!File.Exists(file))
             {
                 return null;
@@ -335,6 +373,17 @@ namespace Com.Scm.Config
             {
                 return await reader.ReadToEndAsync();
             }
+        }
+
+        /// <summary>
+        /// 读取Data目录下的文件
+        /// </summary>
+        /// <param name="path">相对于Data目录的路径</param>
+        /// <param name="name">文件名</param>
+        /// <returns></returns>
+        public async Task<string> ReadDataFileAsync(string path, string name)
+        {
+            return await ReadFileAsync(GetDataPath(path), name);
         }
         #endregion
 

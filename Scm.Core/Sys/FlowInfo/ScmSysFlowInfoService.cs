@@ -158,7 +158,7 @@ namespace Com.Scm.Sys.FlowInfo
         [HttpGet]
         public async Task<string> ReadFlowAsync(long id)
         {
-            return await _EnvConfig.ReadFileAsync("flow", id + ".json");
+            return await _EnvConfig.ReadDataFileAsync("flow", id + ".json");
             //if (string.IsNullOrEmpty(json))
             //{
             //    return null;
@@ -181,7 +181,7 @@ namespace Com.Scm.Sys.FlowInfo
             CheckNode(config.nodeConfig);
 
             var json = config.ToJsonString(false, true);
-            await _EnvConfig.SaveFileAsync("flow", config.id + ".json", json);
+            await _EnvConfig.SaveDataFileAsync("flow", config.id + ".json", json);
             return true;
         }
 

@@ -70,17 +70,20 @@ namespace Com.Scm.Sys.App
                 section = "index";
             }
 
-            var file = _EnvConfig.GetDataPath($"About/{code}/{section}.txt");
+            var name = section + ".txt";
+            var path = _EnvConfig.GetDataPath($"about/{code}");
+            var file = Path.Combine(path, name);
             if (!System.IO.File.Exists(file))
             {
-                file = _EnvConfig.GetDataPath($"About/{section}.txt");
+                path = _EnvConfig.GetDataPath($"about");
+                file = Path.Combine(path, name);
                 if (!System.IO.File.Exists(file))
                 {
-                    file = _EnvConfig.GetDataPath($"About/default.txt");
+                    name = "default.txt";
                 }
             }
 
-            return await _EnvConfig.ReadFileAsync(file);
+            return await _EnvConfig.ReadFileAsync(path, name);
         }
     }
 }

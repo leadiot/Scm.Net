@@ -240,7 +240,7 @@ namespace Com.Scm.Service
         /// <returns></returns>
         protected async Task<FlowInfoDto> GetFlowinfoAsync(long id)
         {
-            var json = await _EnvConfig.ReadFileAsync("flow", id + ".json");
+            var json = await _EnvConfig.ReadDataFileAsync("flow", id + ".json");
             if (string.IsNullOrEmpty(json))
             {
                 return null;

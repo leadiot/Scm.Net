@@ -310,7 +310,7 @@ namespace Com.Scm.Sys.Notes
                 return;
             }
 
-            var content = _EnvConfig.ReadFile(ScmSysNotesDao.FOLDER_NAME, dao.GetFileName());
+            var content = _EnvConfig.ReadDataFile(ScmSysNotesDao.FOLDER_NAME, dao.GetFileName());
             if (!string.IsNullOrWhiteSpace(content))
             {
                 dao.content = content;
@@ -324,7 +324,7 @@ namespace Com.Scm.Sys.Notes
                 return;
             }
 
-            _EnvConfig.SaveFile(ScmSysNotesDao.FOLDER_NAME, dao.GetFileName(), dto.content ?? "");
+            _EnvConfig.SaveDataFile(ScmSysNotesDao.FOLDER_NAME, dao.GetFileName(), dto.content ?? "");
         }
 
         private void UpdateSyncTime(ScmSysNotesDao dao)

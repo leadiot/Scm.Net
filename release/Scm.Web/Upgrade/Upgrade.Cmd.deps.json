@@ -1,0 +1,53 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v10.0",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v10.0": {
+      "Upgrade.Cmd/1.0.0": {
+        "dependencies": {
+          "Com.Scm.Upgrade": "1.1.2",
+          "Upgrade.Net": "1.1.2.0"
+        },
+        "runtime": {
+          "Upgrade.Cmd.dll": {}
+        }
+      },
+      "Com.Scm.Upgrade/1.1.2": {
+        "runtime": {
+          "Upgrade.Net.dll": {
+            "assemblyVersion": "1.1.2.0",
+            "fileVersion": "1.1.2.0"
+          }
+        }
+      },
+      "Upgrade.Net/1.1.2.0": {
+        "runtime": {
+          "Upgrade.Net.dll": {
+            "assemblyVersion": "1.1.2.0",
+            "fileVersion": "1.1.2.0"
+          }
+        }
+      }
+    }
+  },
+  "libraries": {
+    "Upgrade.Cmd/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Com.Scm.Upgrade/1.1.2": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Upgrade.Net/1.1.2.0": {
+      "type": "reference",
+      "serviceable": false,
+      "sha512": ""
+    }
+  }
+}

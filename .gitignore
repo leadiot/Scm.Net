@@ -45,12 +45,17 @@ images/
 # 日志目录
 logs/
 
-# 打包产物（scripts/pack.ps1 默认输出目录，含自包含运行时，体积较大）
-artifacts/
-
 # 临时文件
 *.tmp
 *.temp
 *.bak
 /Scm.Net/dev
 /docs/blogs/
+
+# 打包产物（scripts/pack.ps1 默认输出目录，含自包含运行时，体积较大）
+artifacts/
+
+# 本地打包产物
+release/Scm.Net/Scm.Web/
+release/Scm.Web/wwwroot/static/
+release/Scm.Web_*.zip

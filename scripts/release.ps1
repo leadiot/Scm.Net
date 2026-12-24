@@ -1,155 +1,280 @@
 ﻿<#
 .SYNOPSIS
-    Scm.Net 发版脚本：更新版本号 -> 提交并推送 -> 打 tag 并推送 -> 触发 GitHub Actions 打包发布。
+    Scm.Net 本地发布脚本：更新版本号、发布程序并生成 ZIP。
 
 .DESCRIPTION
-    版本号格式：MAJOR.MINOR.PATCH.BUILD（四段），与 Scm.Net/ScmServerEnv.cs 中的常量一一对应。
-    不传 -Version 时，沿用源码当前前三段，仅将 BUILD + 1。
-    推送后由 .github/workflows/build.yml 的 on.push.tags: ['v*'] 触发构建与 Release：
-    自动产出 9 个包（win-x64 / linux-x64 / osx-x64 / osx-arm64 四个平台的
-    自包含与依赖框架包，外加一份 portable 跨平台通用包）并上传到 GitHub Release。
-    产物命名为 Scm.Net-<版本>-<平台>-<架构>-<分发形式>.zip。
+    执行流程：
+      1. 更新 Scm.Net/ScmServerEnv.cs 中的 VER_DATE、VER_CODE、BUILD、PATCH；
+      2. 提交版本文件到 Git，并创建 v{MAJOR.MINOR.PATCH} 格式的附注 TAG；
+      3. 执行 dotnet publish，输出到 release/Scm.Net/Scm.Web/；
+      4. dotnet publish 成功后，将 release/Scm.Web/ 下的静态资源（data/init/Upgrade/wwwroot）
+         复制到 release/Scm.Net/Scm.Web/；
+      5. 删除 .pdb、.xml、.mdb 等调试/文档文件及 appsettings.Development.json；
+      6. 复制 Scm.Net/init/sql 初始化脚本到 release/Scm.Net/Scm.Web/init/sql/；
+      7. 将 release/Scm.Net 目录打包为 Scm.Web_{MAJOR.MINOR.PATCH}.zip，
+         压缩包顶层为 Scm.Net/，其下为 Scm.Web/、安装脚本与 readme.txt。
 
-    前置条件：
-    - 存在名为 github 的 remote（git remote add github https://github.com/leadiot/Scm.Net.git）
-    - 本地 git 已配置可向 GitHub 推送的凭据（本机凭据，不能用 GITHUB_TOKEN）
-    - PowerShell 5.1 或 7.x 均可
+    VER_CODE 使用“当前日期 + 递增后的 BUILD”，BUILD 固定保留四位数字。
+    例如 BUILD=152 时 VER_CODE=202612240152。
+
+.PARAMETER Configuration
+    构建配置，默认 Release。
+
+.PARAMETER ScmInitSqlDir
+    Scm.Net 的 init/sql 目录。默认：<仓库根目录>\Scm.Net\init\sql。
 
 .EXAMPLE
     .\scripts\release.ps1
-    # 自动 BUILD + 1，例如 1.9.45.95 -> 1.9.45.96
 
 .EXAMPLE
-    .\scripts\release.ps1 -Version 2.0.0.1
-    # 显式指定版本号
-
-.EXAMPLE
-    .\scripts\release.ps1 -Version 1.9.45.96 -Force
-    # 跳过交互确认
+    .\scripts\release.ps1 -Configuration Debug
 #>
 [CmdletBinding()]
 param(
-    [string]$Version,
-    [switch]$Force
+    [ValidateSet('Debug', 'Release')]
+    [string]$Configuration = 'Release',
+
+    [string]$ScmInitSqlDir
 )
 
 $ErrorActionPreference = 'Stop'
+Set-StrictMode -Version Latest
+
+function Get-Const {
+    param(
+        [string]$Text,
+        [string]$Name,
+        [switch]$AsString
+    )
+
+    if ($AsString) {
+        $pattern = 'public\s+const\s+string\s+' + $Name + '\s*=\s*"([^"]*)"'
+    }
+    else {
+        $pattern = 'public\s+const\s+int\s+' + $Name + '\s*=\s*(\d+)'
+    }
+
+    $match = [regex]::Match($Text, $pattern)
+    if (-not $match.Success) {
+        throw "无法从 ScmServerEnv.cs 读取常量 $Name"
+    }
+
+    return $match.Groups[1].Value
+}
+
+function Set-Const {
+    param(
+        [string]$Text,
+        [string]$Name,
+        [string]$Value,
+        [switch]$AsString
+    )
+
+    if ($AsString) {
+        $pattern = 'public\s+const\s+string\s+' + $Name + '\s*=\s*"[^"]*"'
+        $replacement = "public const string $Name = `"$Value`""
+    }
+    else {
+        $pattern = 'public\s+const\s+int\s+' + $Name + '\s*=\s*\d+'
+        $replacement = "public const int $Name = $Value"
+    }
+
+    return [regex]::Replace($Text, $pattern, $replacement)
+}
+
+function New-ReleaseZip {
+    param(
+        [string]$SourceRoot,
+        [string]$DestinationPath
+    )
+
+    # 直接压缩目录本身，使压缩包顶层为 Scm.Net/，其下包含 Scm.Web/、安装脚本与 readme.txt。
+    if (@(Get-ChildItem -LiteralPath $SourceRoot -Force).Count -eq 0) {
+        throw "发布目录为空，无法打包：$SourceRoot"
+    }
+
+    Compress-Archive -LiteralPath $SourceRoot -DestinationPath $DestinationPath -CompressionLevel Optimal -Force
+}
 
 function Invoke-Git {
-    param([Parameter(ValueFromRemainingArguments = $true)][string[]]$GitArgs)
-    & git @GitArgs
+    param(
+        [string]$RepoRoot,
+        [string[]]$Arguments
+    )
+
+    & git -C $RepoRoot @Arguments
     if ($LASTEXITCODE -ne 0) {
-        throw "git $($GitArgs -join ' ') 执行失败，退出码 $LASTEXITCODE"
+        throw "git $($Arguments -join ' ') 执行失败，退出码 $LASTEXITCODE"
     }
 }
 
-function Get-IntConst {
-    param([string]$Text, [string]$Name)
-    $match = [regex]::Match($Text, "public\s+const\s+int\s+$Name\s*=\s*(\d+)")
-    if (-not $match.Success) { throw "无法从 ScmServerEnv.cs 读取常量 $Name" }
-    return [int]$match.Groups[1].Value
-}
-
-# 定位仓库根目录（脚本位于 scripts/ 下）
+# 定位仓库根目录（脚本位于 scripts/ 下）。
 $repoRoot = Split-Path -Parent $PSScriptRoot
-Set-Location $repoRoot
-
+$project = Join-Path $repoRoot 'Scm.Net/Scm.Net.csproj'
 $envFile = Join-Path $repoRoot 'Scm.Net/ScmServerEnv.cs'
-if (-not (Test-Path $envFile)) { throw "找不到 $envFile，请确认脚本位于仓库的 scripts/ 目录下" }
-
-$githubUrl = git remote get-url github 2>$null
-if (-not $githubUrl) {
-    throw "未找到名为 'github' 的 remote。请先执行：git remote add github https://github.com/leadiot/Scm.Net.git"
+$releaseDir = Join-Path $repoRoot 'release'
+# 打包内容根：Scm.Web/ 应用目录与平级的安装脚本、readme.txt
+$payloadDir = Join-Path $releaseDir 'Scm.Net'
+# dotnet publish 输出目录（最终应用目录）
+$publishDir = Join-Path $payloadDir 'Scm.Web'
+# 静态资源目录：data/init/Upgrade/wwwroot，publish 成功后并入 $publishDir
+$staticDir = Join-Path $releaseDir 'Scm.Web'
+$sqlTargetDir = Join-Path $publishDir 'init/sql'
+if ([string]::IsNullOrWhiteSpace($ScmInitSqlDir)) {
+    $ScmInitSqlDir = Join-Path $repoRoot 'Scm.Net/init/sql'
 }
 
-# 确定当前分支，推送时使用明确的 refspec，避免依赖 push.default 配置
-$branch = git rev-parse --abbrev-ref HEAD
-if ($LASTEXITCODE -ne 0 -or $branch -eq 'HEAD') {
-    throw "当前处于 detached HEAD 状态，无法发版。请先切换到 master 等业务分支。"
+# 所有校验均在修改版本文件之前完成。
+if (-not (Test-Path -LiteralPath $project -PathType Leaf)) {
+    throw "找不到项目文件：$project"
+}
+if (-not (Test-Path -LiteralPath $envFile -PathType Leaf)) {
+    throw "找不到版本文件：$envFile"
+}
+if (-not (Test-Path -LiteralPath $ScmInitSqlDir -PathType Container)) {
+    throw "找不到 Scm.Net SQL 目录：$ScmInitSqlDir"
+}
+if (-not (Test-Path -LiteralPath $payloadDir -PathType Container)) {
+    throw "找不到打包内容目录：$payloadDir"
+}
+if (-not (Test-Path -LiteralPath $staticDir -PathType Container)) {
+    throw "找不到静态资源目录：$staticDir"
+}
+if ($null -eq (Get-Command dotnet -ErrorAction SilentlyContinue)) {
+    throw '未找到 dotnet 命令，请先安装 .NET SDK 并将其加入 PATH。'
 }
 
-# 读取当前版本号
-$source = Get-Content $envFile -Raw
-$major = Get-IntConst -Text $source -Name 'MAJOR'
-$minor = Get-IntConst -Text $source -Name 'MINOR'
-$patch = Get-IntConst -Text $source -Name 'PATCH'
-$build = Get-IntConst -Text $source -Name 'BUILD'
-
-if ([string]::IsNullOrWhiteSpace($Version)) {
-    $build++
-} else {
-    if ($Version -notmatch '^\d+\.\d+\.\d+\.\d+$') {
-        throw "版本号格式应为 MAJOR.MINOR.PATCH.BUILD（四段整数），例如 1.9.45.96；收到：$Version"
-    }
-    $parts = $Version.Split('.')
-    $major = [int]$parts[0]
-    $minor = [int]$parts[1]
-    $patch = [int]$parts[2]
-    $build = [int]$parts[3]
-}
-
-$version = "$major.$minor.$patch.$build"
+$source = [IO.File]::ReadAllText($envFile)
+$major = [int](Get-Const -Text $source -Name 'MAJOR')
+$minor = [int](Get-Const -Text $source -Name 'MINOR')
+$build = [int](Get-Const -Text $source -Name 'BUILD') + 1
+$patch = [int](Get-Const -Text $source -Name 'PATCH') + 1
+$version = "$major.$minor.$patch"
+$verDate = Get-Date -Format 'yyyy-MM-dd'
+$dateCode = Get-Date -Format 'yyyyMMdd'
+$buildCode = $build.ToString('D4', [Globalization.CultureInfo]::InvariantCulture)
+$verCode = "$dateCode$buildCode"
 $tag = "v$version"
+$commitMessage = "chore: release $version [bump release]"
 
-# 前置校验：必须在改动源码之前完成
-$dirty = git status --porcelain
-if ($dirty) { throw "工作区有未提交改动，请先提交或暂存：`n$dirty" }
-
-if (git rev-parse -q --verify "refs/tags/$tag" 2>$null) {
-    throw "本地已存在 tag $tag。请勿删除后重推，以免重复打包。"
-}
-if (git ls-remote --exit-code --tags github "refs/tags/$tag" 2>$null) {
-    throw "远端已存在 tag $tag。"
+# Git 校验同样在修改版本文件之前完成，避免构建后才发现无法提交或 TAG 已存在。
+& git -C $repoRoot rev-parse --is-inside-work-tree | Out-Null
+if ($LASTEXITCODE -ne 0) {
+    throw '当前目录不是 Git 仓库，无法提交版本文件或创建 TAG。'
 }
 
-$today = Get-Date -Format 'yyyy-MM-dd'
-$verCode = (Get-Date -Format 'yyyyMMdd') + '01'
+$gitUserName = & git -C $repoRoot config user.name
+if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($gitUserName)) {
+    throw 'Git user.name 未配置，请先执行 git config user.name "你的名字"。'
+}
+$gitUserEmail = & git -C $repoRoot config user.email
+if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($gitUserEmail)) {
+    throw 'Git user.email 未配置，请先执行 git config user.email "你的邮箱"。'
+}
 
-# 更新版本号常量（显式写入 UTF-8 BOM，与仓库文件现有编码保持一致）
-$source = $source -replace 'public\s+const\s+int\s+MAJOR\s*=\s*\d+', "public const int MAJOR = $major"
-$source = $source -replace 'public\s+const\s+int\s+MINOR\s*=\s*\d+', "public const int MINOR = $minor"
-$source = $source -replace 'public\s+const\s+int\s+PATCH\s*=\s*\d+', "public const int PATCH = $patch"
-$source = $source -replace 'public\s+const\s+int\s+BUILD\s*=\s*\d+', "public const int BUILD = $build"
-$source = $source -replace 'public\s+const\s+string\s+VER_DATE\s*=\s*"[^"]*"', "public const string VER_DATE = `"$today`""
-$source = $source -replace 'public\s+const\s+string\s+VER_CODE\s*=\s*"[^"]*"', "public const string VER_CODE = `"$verCode`""
+& git -C $repoRoot rev-parse --verify --quiet "refs/tags/$tag" | Out-Null
+$tagCheckExitCode = $LASTEXITCODE
+if ($tagCheckExitCode -eq 0) {
+    throw "本地已存在 TAG $tag，请使用新的版本号或处理已有 TAG。"
+}
+if ($tagCheckExitCode -gt 1) {
+    throw "检查 TAG $tag 失败，退出码 $tagCheckExitCode。"
+}
 
-$encoding = New-Object -TypeName System.Text.UTF8Encoding -ArgumentList $true
-[System.IO.File]::WriteAllText($envFile, $source, $encoding)
+$source = Set-Const -Text $source -Name 'VER_DATE' -Value $verDate -AsString
+$source = Set-Const -Text $source -Name 'VER_CODE' -Value $verCode -AsString
+$source = Set-Const -Text $source -Name 'BUILD' -Value $build.ToString([Globalization.CultureInfo]::InvariantCulture)
+$source = Set-Const -Text $source -Name 'PATCH' -Value $patch.ToString([Globalization.CultureInfo]::InvariantCulture)
 
-Write-Host "版本号已更新：$version"
-Write-Host "  文件：$envFile"
-Write-Host "  VER_DATE：$today"
-Write-Host "  VER_CODE：$verCode"
-Write-Host ""
+Write-Host '[1/7] 更新版本号 ...'
+# .gitattributes 要求该文件使用 LF；统一行尾，避免 git add/commit 反复提示 CRLF 转换。
+$source = $source.Replace("`r`n", "`n")
+$utf8Bom = New-Object -TypeName System.Text.UTF8Encoding -ArgumentList $true
+[IO.File]::WriteAllText($envFile, $source, $utf8Bom)
 
-# commit message 带 [bump release] 标记，workflow 中 verify job 据此跳过该次分支 push，
-# 避免发版时「分支 push + tag push」触发两次流水线（tag push 才是唯一的发布入口）。
-$commitMessage = "chore: bump version to $version [bump release]"
+Write-Host '[2/7] 提交 Git 并创建 TAG ...'
+Invoke-Git -RepoRoot $repoRoot -Arguments @('add', '--', $envFile)
+Invoke-Git -RepoRoot $repoRoot -Arguments @('commit', '-m', $commitMessage, '--', $envFile)
+Invoke-Git -RepoRoot $repoRoot -Arguments @('tag', '-a', $tag, '-m', "Release $version", '--no-sign')
+$commitHash = & git -C $repoRoot rev-parse --short HEAD
+if ($LASTEXITCODE -ne 0) {
+    throw "读取 Git 提交号失败，退出码 $LASTEXITCODE"
+}
 
-if (-not $Force) {
-    Write-Host "即将执行以下操作："
-    Write-Host "  git commit -m `"$commitMessage`""
-    Write-Host "  git tag -a $tag -m `"Release $version`""
-    Write-Host "  git push github HEAD:refs/heads/$branch   （携带版本号，不触发 CI）"
-    Write-Host "  git push github $tag                     （唯一触发打包发布的入口）"
-    $answer = Read-Host "确认继续？[y/N]"
-    if ($answer -notmatch '^[Yy]$') {
-        git checkout -- $envFile
-        Write-Host "已取消，源码已还原。"
-        exit 0
+Write-Host '=== Scm.Net 本地发布 ==='
+Write-Host "  版本号  : $version"
+Write-Host "  VER_DATE: $verDate"
+Write-Host "  VER_CODE: $verCode"
+Write-Host "  Git提交 : $commitHash"
+Write-Host "  TAG     : $tag"
+Write-Host "  构建配置: $Configuration"
+Write-Host "  发布目录: $publishDir"
+Write-Host ''
+
+# 清理上次发布产物，避免残留文件进入新包。
+New-Item -ItemType Directory -Path $releaseDir -Force | Out-Null
+if (Test-Path -LiteralPath $publishDir) {
+    [IO.Directory]::Delete($publishDir, $true)
+}
+New-Item -ItemType Directory -Path $publishDir -Force | Out-Null
+
+Write-Host '[3/7] 执行 dotnet publish ...'
+$publishArgs = @(
+    'publish',
+    $project,
+    '--configuration', $Configuration,
+    '--output', $publishDir,
+    '--nologo'
+)
+& dotnet @publishArgs
+if ($LASTEXITCODE -ne 0) {
+    throw "dotnet publish 失败，退出码 $LASTEXITCODE"
+}
+
+Write-Host '[4/7] 将 release/Scm.Web 静态资源复制到发布目录 ...'
+Copy-Item -Path (Join-Path $staticDir '*') -Destination $publishDir -Recurse -Force
+
+Write-Host '[5/7] 清理调试文件和开发环境配置 ...'
+Get-ChildItem -LiteralPath $publishDir -File -Recurse -Force |
+    Where-Object {
+        $_.Extension -in @('.pdb', '.xml', '.mdb') -or
+        $_.Name -eq 'appsettings.Development.json'
+    } |
+    ForEach-Object {
+        Write-Host "  删除 $($_.FullName.Substring($publishDir.Length).TrimStart('\', '/'))"
+        [IO.File]::Delete($_.FullName)
+    }
+
+Write-Host '[6/7] 复制 Scm.Net SQL 初始化脚本 ...'
+New-Item -ItemType Directory -Path $sqlTargetDir -Force | Out-Null
+Copy-Item -Path (Join-Path $ScmInitSqlDir '*') -Destination $sqlTargetDir -Recurse -Force
+
+Write-Host '[7/7] 打包 release/Scm.Net 目录 ...'
+$zipName = "Scm.Web_$version.zip"
+$zipPath = Join-Path $releaseDir $zipName
+# 临时 ZIP 放在 release 同目录，避免跨盘复制；位于打包内容根之外，不会被打入自身。
+$tempZipPath = Join-Path $releaseDir ("Scm.Web_" + [guid]::NewGuid().ToString('N') + '.zip')
+
+try {
+    New-ReleaseZip -SourceRoot $payloadDir -DestinationPath $tempZipPath
+
+    # 仅覆盖本次生成的同名发布包；其他历史发布包保留在 release 目录中。
+    if (Test-Path -LiteralPath $zipPath) {
+        [IO.File]::Delete($zipPath)
+    }
+    Move-Item -LiteralPath $tempZipPath -Destination $zipPath -Force
+}
+finally {
+    if (Test-Path -LiteralPath $tempZipPath) {
+        [IO.File]::Delete($tempZipPath)
     }
 }
 
-Invoke-Git add $envFile
-Invoke-Git commit -m $commitMessage
-Invoke-Git tag -a $tag -m "Release $version" --no-sign
-
-Write-Host "推送分支与 tag 到 GitHub..."
-Invoke-Git push github "HEAD:refs/heads/$branch"
-Invoke-Git push github $tag
-
-Write-Host ""
-Write-Host "完成。分支 $branch 与 tag $tag 均已推送到 GitHub。"
-Write-Host "GitHub Actions 将自动构建 9 个发布包（自包含 x4 / 依赖框架 x4 / 通用 x1）并创建 Release。"
-Write-Host "可通过以下命令查看状态：gh run list --limit 3"
-Write-Host "Release 地址：https://github.com/leadiot/Scm.Net/releases/tag/$tag"
+$zipSize = (Get-Item -LiteralPath $zipPath).Length
+Write-Host ''
+Write-Host '=== 发布完成 ==='
+Write-Host "  版本号: $version"
+Write-Host "  Git提交: $commitHash"
+Write-Host "  TAG    : $tag"
+Write-Host "  压缩包: $zipPath"
+Write-Host "  大小  : $([math]::Round($zipSize / 1MB, 2)) MB"

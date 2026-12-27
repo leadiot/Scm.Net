@@ -170,18 +170,66 @@ namespace Com.Scm.Res.Ext
         }
 
         /// <summary>
+        /// 允许维护的文件大类（排除目录、系统分类与未知类型）。
+        /// </summary>
+        private static readonly HashSet<Enums.ScmFileKindEnum> FileKinds = new()
+        {
+            Enums.ScmFileKindEnum.Byte,
+            Enums.ScmFileKindEnum.Exe,
+            Enums.ScmFileKindEnum.Dll,
+            Enums.ScmFileKindEnum.Font,
+            Enums.ScmFileKindEnum.Text,
+            Enums.ScmFileKindEnum.Logs,
+            Enums.ScmFileKindEnum.Code,
+            Enums.ScmFileKindEnum.Media,
+            Enums.ScmFileKindEnum.Image,
+            Enums.ScmFileKindEnum.Audio,
+            Enums.ScmFileKindEnum.Video,
+            Enums.ScmFileKindEnum.Office,
+            Enums.ScmFileKindEnum.Archive
+        };
+
+        /// <summary>
+        /// 规范化后缀代码：去首尾空格、去前导点、转小写，并校验长度。
+        /// </summary>
+        private static string NormalizeCodec(string codec)
+        {
+            var value = (codec ?? "").Trim().TrimStart('.').Trim().ToLowerInvariant();
+            if (string.IsNullOrEmpty(value) || value.Length > 32)
+            {
+                throw new BusinessException("后缀代码必须为 1~32 位！");
+            }
+            return value;
+        }
+
+        /// <summary>
+        /// 只允许映射到已有文件大类，不能通过后缀表发明新大类。
+        /// </summary>
+        private static void ValidateKind(Enums.ScmFileKindEnum kind)
+        {
+            if (!FileKinds.Contains(kind))
+            {
+                throw new BusinessException("无效的文件类型！");
+            }
+        }
+
+        /// <summary>
         /// 添加
         /// </summary>
         /// <param name="model"></param>
         /// <returns></returns>
         public async Task<bool> AddAsync(ScmResExtDto model)
         {
-            var dao = await _thisRepository.GetFirstAsync(a => a.codec == model.codec);
+            var codec = NormalizeCodec(model.codec);
+            ValidateKind(model.kind);
+
+            var dao = await _thisRepository.GetFirstAsync(a => a.codec == codec);
             if (dao != null)
             {
                 throw new BusinessException("已存在相同编码的后缀！");
             }
 
+            model.codec = codec;
             dao = model.Adapt<ScmResExtDao>();
             return await _thisRepository.InsertAsync(dao);
         }
@@ -193,7 +241,10 @@ namespace Com.Scm.Res.Ext
         /// <returns></returns>
         public async Task<bool> UpdateAsync(ScmResExtDto model)
         {
-            var dao = await _thisRepository.GetFirstAsync(a => a.codec == model.codec && a.id != model.id);
+            var codec = NormalizeCodec(model.codec);
+            ValidateKind(model.kind);
+
+            var dao = await _thisRepository.GetFirstAsync(a => a.codec == codec && a.id != model.id);
             if (dao != null)
             {
                 throw new BusinessException("已存在相同编码的后缀！");
@@ -205,6 +256,7 @@ namespace Com.Scm.Res.Ext
                 throw new BusinessException("无效的后缀！");
             }
 
+            model.codec = codec;
             dao = model.Adapt(dao);
             return await _thisRepository.UpdateAsync(dao);
         }

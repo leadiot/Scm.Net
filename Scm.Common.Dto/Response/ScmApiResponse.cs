@@ -18,6 +18,11 @@
         public string Message { get { return _rm; } set { _rm = value; } }
 
         /// <summary>
+        /// 机器可读的业务状态键（多语言场景优先使用，避免返回本地化文本）
+        /// </summary>
+        public string State { get; set; }
+
+        /// <summary>
         /// 请求路径
         /// </summary>
         public string Path { get; set; }

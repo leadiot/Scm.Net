@@ -207,7 +207,9 @@ namespace Com.Scm.Configure.Filters
             if (context.Exception is BusinessException e)
             {
                 result.Code = e.Code;
-                result.Message = e.Message;
+                result.State = e.State;
+                // 状态异常只下发状态键，不下发中文文本；中文异常保持原样兼容旧客户端
+                result.Message = e.State ?? e.Message;
             }
             else
             {

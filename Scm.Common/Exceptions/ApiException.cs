@@ -31,16 +31,33 @@ namespace Com.Scm.Exceptions
     }
 
     /// <summary>
-    /// 业务异常
+    /// 业务异常。code 只表达业务成功/失败（200 成功，默认 1000 失败），
+    /// 具体业务结果由机器可读状态键承载：message 以 api.state. 开头时视为状态键，
+    /// 自动填充 State，响应不下发中文文本，由客户端按语种渲染。
     /// </summary>
     public class BusinessException : ApiException
     {
+        private const string StatePrefix = "api.state.";
+
+        /// <summary>机器可读业务状态键（如 api.state.photo.album.duplicate）；普通中文异常为 null。</summary>
+        public string State { get; }
+
         public BusinessException(string message) : base(message, ResultCodeEnum.BusinessError)
         {
+            State = ExtractState(message);
         }
 
         public BusinessException(string message, int code) : base(message, code)
         {
+            State = ExtractState(message);
+        }
+
+        private static string ExtractState(string message)
+        {
+            var text = message?.Trim();
+            return !string.IsNullOrEmpty(text) && text.StartsWith(StatePrefix, StringComparison.Ordinal)
+                ? text.Split(' ')[0]
+                : null;
         }
     }
 

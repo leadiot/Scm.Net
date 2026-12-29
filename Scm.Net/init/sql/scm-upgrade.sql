@@ -396,3 +396,30 @@ CREATE TABLE [scm_server] (
   [update_time] INTEGER NOT NULL,
   [update_user] INTEGER NOT NULL
 );
+/*
+ * Ver:14
+ * Date: 2026-12-29
+ */
+/** 便签目录主档：归属 Scm.Net 框架，跨设备同步目录名与颜色 */
+CREATE TABLE IF NOT EXISTS [scm_sys_notes_cat] (
+  [id] INTEGER NOT NULL PRIMARY KEY,
+  [row_status] INTEGER NOT NULL DEFAULT 1,
+  [create_time] INTEGER NOT NULL DEFAULT 0,
+  [create_user] INTEGER NOT NULL DEFAULT 0,
+  [update_time] INTEGER NOT NULL DEFAULT 0,
+  [update_user] INTEGER NOT NULL DEFAULT 0,
+  [namec] varchar(64) NOT NULL DEFAULT '',
+  [color] varchar(16) NULL,
+  [od] INTEGER NOT NULL DEFAULT 0,
+  [modify_time] bigint NOT NULL DEFAULT 0,
+  [terminal_id] BIGINT NOT NULL DEFAULT 0,
+  [row_delete] INTEGER NOT NULL DEFAULT 0,
+  [sync_time] bigint NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS [IDX_scm_sys_notes_cat_sync_time] ON [scm_sys_notes_cat] ([sync_time]);
+CREATE INDEX IF NOT EXISTS [IDX_scm_sys_notes_cat_id] ON [scm_sys_notes] ([cat_id]);
+
+/** 来源系统真实 ID 统一命名为 source_id（与客户端 sourceId 对齐） */
+ALTER TABLE [scm_sys_notes_terminal] RENAME COLUMN [res_id] TO [source_id];
+ALTER TABLE [scm_sys_contacts_terminal] RENAME COLUMN [res_id] TO [source_id];
+ALTER TABLE [scm_sys_sms] RENAME COLUMN [res_id] TO [source_id];

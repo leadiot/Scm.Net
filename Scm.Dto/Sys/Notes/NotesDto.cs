@@ -109,7 +109,7 @@ namespace Com.Scm.Sys.Notes
         public List<string> tags { get; set; }
 
         /// <summary>
-        /// 来源应用
+        /// 来源品牌代码（nas / xiaomi / oppo 等，默认 nas）
         /// </summary>
         public string source { get; set; }
 

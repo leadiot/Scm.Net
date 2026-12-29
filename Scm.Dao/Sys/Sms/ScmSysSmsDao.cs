@@ -92,7 +92,7 @@ namespace Com.Scm.Sys.Sms
         public long contacts_id { get; set; }
 
         /// <summary>
-        /// 来源应用
+        /// 来源品牌代码（nas / xiaomi / oppo 等，直接创建为 nas）
         /// </summary>
         [SugarColumn(Length = 16, IsNullable = true)]
         public string source { get; set; }
@@ -103,10 +103,10 @@ namespace Com.Scm.Sys.Sms
         public long terminal_id { get; set; }
 
         /// <summary>
-        /// 来源应用ID
+        /// 来源系统真实 ID（配合 source 用于恢复时更新指定系统记录）
         /// </summary>
         [SugarColumn(Length = 64, IsNullable = true)]
-        public string res_id { get; set; }
+        public string source_id { get; set; }
 
         /// <summary>
         /// 修改时间

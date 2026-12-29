@@ -20,7 +20,7 @@ namespace Com.Scm.Sys.Contacts
         public const string SOURCE_WEB = "Nas.Web";
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         /// <param name="thisRepository"></param>
         /// <param name="resHolder"></param>

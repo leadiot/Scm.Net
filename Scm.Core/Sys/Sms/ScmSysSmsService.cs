@@ -20,7 +20,7 @@ namespace Com.Scm.Sys.Sms
         public const string SOURCE_WEB = "Nas.Web";
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         /// <param name="sqlClient"></param>
         /// <param name="resHolder"></param>
@@ -189,8 +189,7 @@ namespace Com.Scm.Sys.Sms
             dao.terminal_id = ScmUrTerminalDto.DEFAULT_ID;
             dao.row_delete = ScmRowDeleteEnum.No;
 
-            dao.source = "web";
-            dao.res_id = "";
+            dao.source_id = "";
             dao.os_params = new Dictionary<string, string>();
 
             var qty = await _SqlClient.InsertAsync(dao);

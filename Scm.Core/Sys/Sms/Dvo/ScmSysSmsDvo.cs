@@ -86,7 +86,7 @@ namespace Com.Scm.Sys.Sms.Dvo
         public long modify_time { get; set; }
 
         /// <summary>
-        /// 来源应用
+        /// 来源品牌代码（nas / xiaomi / oppo 等，默认 nas）
         /// </summary>
         public string source { get; set; }
 

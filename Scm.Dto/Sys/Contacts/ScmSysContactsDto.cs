@@ -116,7 +116,7 @@ namespace Com.Scm.Sys.Contacts
         public string note { get; set; }
 
         /// <summary>
-        /// 来源应用
+        /// 来源品牌代码（nas / xiaomi / oppo 等，默认 nas）
         /// </summary>
         [StringLength(16)]
         public string source { get; set; }

@@ -16,10 +16,10 @@ namespace Com.Scm.Nas.App
         public long sys_id { get; set; }
 
         /// <summary>
-        /// 来源应用ID
+        /// 来源系统真实 ID（配合 source 用于恢复时更新指定系统记录）
         /// </summary>
         [SugarColumn(Length = 64, IsNullable = true)]
-        public string res_id { get; set; }
+        public string source_id { get; set; }
 
         /// <summary>
         /// 其它附加参数

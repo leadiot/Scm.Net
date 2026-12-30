@@ -49,9 +49,9 @@ public class WorkbenchService : IApiService
     /// <summary>
     /// 获取摘要信息
     /// </summary>
-    public HomeSummaryResponse GetSummaryAsync()
+    public HomeSummaryDvo GetSummaryAsync()
     {
-        var response = new HomeSummaryResponse();
+        var response = new HomeSummaryDvo();
 
         var summaries = new List<HomeSummary>();
         summaries.Add(CreateSummary("今日总单量", "今日进入系统的所有订单数量", 10000, 100));
@@ -83,9 +83,9 @@ public class WorkbenchService : IApiService
     /// <summary>
     /// 获取报表
     /// </summary>
-    public async Task<HomeReportResponse> GetReportAsync()
+    public async Task<HomeReportDvo> GetReportAsync()
     {
-        var response = new HomeReportResponse();
+        var response = new HomeReportDvo();
 
         response.Titles = new List<string>();
         response.Data1 = new List<float>();
@@ -162,9 +162,9 @@ public class WorkbenchService : IApiService
     /// <summary>
     /// 获取待办
     /// </summary>
-    public HomeTodoResponse GetTodoAsync()
+    public HomeTodoDvo GetTodoAsync()
     {
-        var response = new HomeTodoResponse();
+        var response = new HomeTodoDvo();
         var list = new List<HomeTodo>();
         list.Add(new HomeTodo());
         list.Add(new HomeTodo());

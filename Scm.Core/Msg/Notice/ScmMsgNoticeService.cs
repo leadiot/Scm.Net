@@ -285,7 +285,7 @@ public class ScmMsgNoticeService : ApiService
     /// <param name="id"></param>
     /// <returns></returns>
     [HttpGet("{id}")]
-    public async Task<ReadViewResponse> GetViewAsync(long id)
+    public async Task<ReadViewDvo> GetViewAsync(long id)
     {
         var userId = _jwtHolder.GetToken().user_id;
 
@@ -306,7 +306,7 @@ public class ScmMsgNoticeService : ApiService
         {
             return null;
         }
-        var dvo = noticeDao.Adapt<ReadViewResponse>();
+        var dvo = noticeDao.Adapt<ReadViewDvo>();
 
         // 获取发件人
         dvo.sender = await GetUserInfo(noticeDao.send_user);
@@ -347,7 +347,7 @@ public class ScmMsgNoticeService : ApiService
     /// <param name="id"></param>
     /// <returns></returns>
     [HttpGet("{id}")]
-    public async Task<ReadEditResponse> GetEditAsync(long id)
+    public async Task<ReadEditDvo> GetEditAsync(long id)
     {
         var userId = _jwtHolder.GetToken().user_id;
 
@@ -363,7 +363,7 @@ public class ScmMsgNoticeService : ApiService
         {
             return null;
         }
-        var dvo = noticeDao.Adapt<ReadEditResponse>();
+        var dvo = noticeDao.Adapt<ReadEditDvo>();
 
         // 获取收件人列表
         var recipients = await _recipientRepository.AsQueryable().Where(a => a.notice_id == noticeDao.id).Select<NoticeRecipientDvo>().ToListAsync();

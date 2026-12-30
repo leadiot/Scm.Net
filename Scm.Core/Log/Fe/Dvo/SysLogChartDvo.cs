@@ -1,9 +1,9 @@
-﻿namespace Com.Scm.Log.Api.Dvo;
+﻿namespace Com.Scm.Log.Fe.Dvo;
 
 /// <summary>
 /// 15日 图表
 /// </summary>
-public class SysLogChartResponse
+public class SysLogChartDvo
 {
     /// <summary>
     /// 日期

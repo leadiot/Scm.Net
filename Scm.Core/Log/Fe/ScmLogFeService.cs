@@ -64,7 +64,7 @@ namespace Com.Scm.Log.Fe
         /// </summary>
         /// <returns></returns>
         [HttpGet]
-        public async Task<SysLogChartResponse> GetChartAsync()
+        public async Task<SysLogChartDvo> GetChartAsync()
         {
             var btime = DateTime.Now.AddDays(-14);
             var list = await _thisRepository.Context.Queryable<LogFeDao>()
@@ -77,7 +77,7 @@ namespace Com.Scm.Log.Fe
                     Count = SqlFunc.AggregateCount(m.id)
                 })
                 .ToListAsync();
-            var res = new SysLogChartResponse();
+            var res = new SysLogChartDvo();
             var debug = new List<int>();
             var info = new List<int>();
             var warn = new List<int>();

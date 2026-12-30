@@ -71,7 +71,7 @@ namespace Com.Scm.Ai.Chat
         /// <param name="request"></param>
         /// <returns></returns>
         [HttpPost]
-        public async Task<AiChatResponse> ChatAsync(AiChatRequest request)
+        public async Task<AiChatDvo> ChatAsync(AiChatRequest request)
         {
             var messages = PrepareMessages(request);
 
@@ -81,7 +81,7 @@ namespace Com.Scm.Ai.Chat
 
             var result = await client.ChatAsync(messages, model, request.temperature);
 
-            return new AiChatResponse()
+            return new AiChatDvo()
             {
                 content = result.content,
                 provider = provider,
@@ -113,7 +113,7 @@ namespace Com.Scm.Ai.Chat
         /// <param name="request"></param>
         /// <returns></returns>
         [HttpPost]
-        public async Task<AiAskResponse> AskAsync(AiAskRequest request)
+        public async Task<AiAskDvo> AskAsync(AiAskRequest request)
         {
             if (string.IsNullOrWhiteSpace(request.question))
             {
@@ -139,7 +139,7 @@ namespace Com.Scm.Ai.Chat
             var messages = BuildAskMessages(request.question, sources);
             var result = await client.ChatAsync(messages, model, 0.3f);
 
-            return new AiAskResponse()
+            return new AiAskDvo()
             {
                 content = result.content,
                 provider = provider,

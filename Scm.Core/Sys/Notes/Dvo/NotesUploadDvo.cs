@@ -1,46 +1,26 @@
-﻿namespace Com.Scm.Sys.Sms.Dvo
+namespace Com.Scm.Sys.Notes.Dvo
 {
     /// <summary>
-    /// 
+    /// 文件上传结果
     /// </summary>
-    public class SmsUploadResponse
+    public class NotesUploadDvo
     {
         /// <summary>
-        /// 
+        /// 错误代码，0 表示成功
         /// </summary>
         public int errno { get; set; }
         /// <summary>
-        /// 
+        /// 错误信息
         /// </summary>
         public string message { get; set; }
         /// <summary>
-        /// 
+        /// 上传数据
         /// </summary>
         public NotesUploadData data { get; set; }
-
-        /// <summary>
-        /// 
-        /// </summary>
-        /// <param name="msg"></param>
-        public void SetFailure(string msg)
-        {
-            errno = 1;
-            this.message = msg;
-        }
-
-        /// <summary>
-        /// 
-        /// </summary>
-        /// <param name="file"></param>
-        public void SetSuccess(string file)
-        {
-            this.data = new NotesUploadData();
-            this.data.url = file;
-        }
     }
 
     /// <summary>
-    /// 
+    /// 上传数据
     /// </summary>
     public class NotesUploadData
     {

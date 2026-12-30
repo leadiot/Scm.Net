@@ -90,7 +90,7 @@ public class OperatorService : ApiService
     /// <param name="request"></param>
     /// <returns></returns>
     [AllowAnonymous]
-    public async Task<DateThemeResponse> GetDateThemeAsync(DateThemeRequest request)
+    public async Task<DateThemeDvo> GetDateThemeAsync(DateThemeRequest request)
     {
         var date = request.GetDate();
 
@@ -105,11 +105,11 @@ public class OperatorService : ApiService
 
             if (theme1Dao != null)
             {
-                var theme1 = theme1Dao.theme.AsJsonObject<DateThemeResponse>();
+                var theme1 = theme1Dao.theme.AsJsonObject<DateThemeDvo>();
                 return theme1;
             }
 
-            return new DateThemeResponse();
+            return new DateThemeDvo();
         }
 
         var listDao = await _SqlClient.Queryable<ThemeDao>()
@@ -117,7 +117,7 @@ public class OperatorService : ApiService
             .ToListAsync();
         if (listDao.Count < 1)
         {
-            return new DateThemeResponse();
+            return new DateThemeDvo();
         }
 
         var idx = new Random().Next(listDao.Count);
@@ -127,7 +127,7 @@ public class OperatorService : ApiService
         dateDao.theme_id = themeDao.id;
         await _SqlClient.Insertable(dateDao).ExecuteCommandAsync();
 
-        var theme2 = themeDao.theme.AsJsonObject<DateThemeResponse>();
+        var theme2 = themeDao.theme.AsJsonObject<DateThemeDvo>();
         return theme2;
     }
 
@@ -140,29 +140,28 @@ public class OperatorService : ApiService
     /// <param name="request"></param>
     /// <returns></returns>
     [AllowAnonymous]
-    public async Task<LoginResponse> SignInAsync(LoginRequest request)
+    public async Task<LoginDvo> SignInAsync(LoginRequest request)
     {
-        var response = new LoginResponse();
+        var response = new LoginDvo();
 
         UserDao userDao = null;
 
         if (request.mode == ScmLoginModeEnum.ByPass)
         {
-            userDao = await SignInByPwdAsync(request, response);
+            userDao = await SignInByPwdAsync(request);
         }
         else if (request.mode == ScmLoginModeEnum.ByPhone || request.mode == ScmLoginModeEnum.ByEmail)
         {
-            userDao = await SignInByOtpAsync(request, response);
+            userDao = await SignInByOtpAsync(request);
         }
         else if (request.mode == ScmLoginModeEnum.ByOauth)
         {
-            userDao = await SignInByOidcAsync(request, response);
+            userDao = await SignInByOidcAsync(request);
         }
         else
         {
             LogUtils.Info($"用户登录：无效的登录模式{request.mode}！");
-            response.SetFailure(LoginResponse.ERROR_01, $"无效的登录模式！");
-            return response;
+            throw new BusinessException($"无效的登录模式！", LoginErrorCode.ERROR_01);
         }
 
         if (userDao == null)
@@ -196,7 +195,6 @@ public class OperatorService : ApiService
 
         await LogUser(request, userDao, 0, "登录成功！");
 
-        response.SetSuccess();
         return response;
     }
 
@@ -224,7 +222,7 @@ public class OperatorService : ApiService
     /// <param name="response"></param>
     /// <returns></returns>
     [NonDynamicMethod]
-    private async Task<UserDao> SignInByPwdAsync(LoginRequest request, LoginResponse response)
+    private async Task<UserDao> SignInByPwdAsync(LoginRequest request)
     {
         var config = AppUtils.GetConfig<OperatorConfig>("Operator");
         if (config == null || !config.IgnoreCaptcha)
@@ -232,22 +230,19 @@ public class OperatorService : ApiService
             var code = _CacheService.GetCache(KeyUtils.CAPTCHACODE + request.key);
             if (!string.Equals(code, request.code, StringComparison.CurrentCultureIgnoreCase))
             {
-                response.SetFailure(LoginResponse.ERROR_11, "验证码输入错误！");
-                return null;
+                throw new BusinessException("验证码输入错误！", LoginErrorCode.ERROR_11);
             }
         }
 
         var user = request.user;
         if (!ScmUtils.IsValidUser(user))
         {
-            response.SetFailure(LoginResponse.ERROR_12, "无效的登录用户！");
-            return null;
+            throw new BusinessException("无效的登录用户！", LoginErrorCode.ERROR_12);
         }
         var pass = request.pass;
         if (!ScmUtils.IsValidPass(request.pass))
         {
-            response.SetFailure(LoginResponse.ERROR_13, "无效的登录密码！");
-            return null;
+            throw new BusinessException("无效的登录密码！", LoginErrorCode.ERROR_13);
         }
 
         var userDao = await _SqlClient.Queryable<UserDao>()
@@ -256,17 +251,15 @@ public class OperatorService : ApiService
         // 检测用户信息
         if (userDao == null)
         {
-            response.SetFailure(LoginResponse.ERROR_14, "账号密码输入错误！");
-            return null;
+            throw new BusinessException("账号密码输入错误！", LoginErrorCode.ERROR_14);
         }
 
         // 检测账户状态
         if (!userDao.IsEnabled())
         {
             var msg = "账号被冻结，请联系管理员！";
-            response.SetFailure(LoginResponse.ERROR_04, msg);
-            await LogUser(request, userDao, LoginResponse.ERROR_04, msg);
-            return null;
+            await LogUser(request, userDao, LoginErrorCode.ERROR_04, msg);
+            throw new BusinessException(msg, LoginErrorCode.ERROR_04);
         }
 
         var time = TimeUtils.GetUnixTime();
@@ -275,9 +268,8 @@ public class OperatorService : ApiService
         if (userDao.next_time > time)
         {
             var msg = $"请于 {TimeUtils.FormatDateTime(userDao.next_time)} 后重试！";
-            response.SetFailure(LoginResponse.ERROR_05, msg);
-            await LogUser(request, userDao, LoginResponse.ERROR_05, msg);
-            return null;
+            await LogUser(request, userDao, LoginErrorCode.ERROR_05, msg);
+            throw new BusinessException(msg, LoginErrorCode.ERROR_05);
         }
 
         userDao.DecodePass();
@@ -285,9 +277,8 @@ public class OperatorService : ApiService
         {
             await LoginPassError(userDao, time);
             var msg = "账号密码输入错误！";
-            response.SetFailure(LoginResponse.ERROR_14, msg);
-            await LogUser(request, userDao, LoginResponse.ERROR_14, msg);
-            return null;
+            await LogUser(request, userDao, LoginErrorCode.ERROR_14, msg);
+            throw new BusinessException(msg, LoginErrorCode.ERROR_14);
         }
 
         userDao.login_count += 1;
@@ -306,9 +297,8 @@ public class OperatorService : ApiService
     /// 验证码登录
     /// </summary>
     /// <param name="request"></param>
-    /// <param name="response"></param>
     /// <returns></returns>
-    private async Task<UserDao> SignInByOtpAsync(LoginRequest request, LoginResponse response)
+    private async Task<UserDao> SignInByOtpAsync(LoginRequest request)
     {
         var code = "";
         OtpAuth otpAuth;
@@ -316,8 +306,7 @@ public class OperatorService : ApiService
         {
             if (!TextUtils.IsCellphone(request.phone))
             {
-                response.SetFailure(LoginResponse.ERROR_21, "无效的手机号码！");
-                return null;
+                throw new BusinessException("无效的手机号码！", LoginErrorCode.ERROR_21);
             }
             code = request.phone;
             otpAuth = new PhoneAuth(_otpConfig, _SqlClient);
@@ -326,23 +315,20 @@ public class OperatorService : ApiService
         {
             if (!TextUtils.IsEmail(request.email))
             {
-                response.SetFailure(LoginResponse.ERROR_31, "无效的电子邮件！");
-                return null;
+                throw new BusinessException("无效的电子邮件！", LoginErrorCode.ERROR_31);
             }
             code = request.email;
             otpAuth = new EmailAuth(_otpConfig, _SqlClient);
         }
         else
         {
-            response.SetFailure(LoginResponse.ERROR_06, "不支持的登录方式！");
-            return null;
+            throw new BusinessException("不支持的登录方式！", LoginErrorCode.ERROR_06);
         }
 
         var result = await otpAuth.VerifyCodeAsync(request.key, request.code);
         if (!result.success)
         {
-            response.SetFailure(LoginResponse.ERROR_22, result.error_message);
-            return null;
+            throw new BusinessException(result.error_message, LoginErrorCode.ERROR_22);
         }
 
         var userDao = await _SqlClient.Queryable<UserDao>()
@@ -358,9 +344,8 @@ public class OperatorService : ApiService
             if (!userDao.IsEnabled())
             {
                 var msg = "账号被冻结，请联系管理员！";
-                response.SetFailure(LoginResponse.ERROR_04, msg);
-                await LogUser(request, userDao, LoginResponse.ERROR_04, msg);
-                return null;
+                await LogUser(request, userDao, LoginErrorCode.ERROR_04, msg);
+                throw new BusinessException(msg, LoginErrorCode.ERROR_04);
             }
 
             var time = TimeUtils.GetUnixTime();
@@ -369,9 +354,8 @@ public class OperatorService : ApiService
             if (userDao.next_time > time)
             {
                 var msg = $"请于 {TimeUtils.FormatDateTime(userDao.next_time)} 后重试！";
-                response.SetFailure(LoginResponse.ERROR_05, msg);
-                await LogUser(request, userDao, LoginResponse.ERROR_05, msg);
-                return null;
+                await LogUser(request, userDao, LoginErrorCode.ERROR_05, msg);
+                throw new BusinessException(msg, LoginErrorCode.ERROR_05);
             }
 
             userDao.login_count += 1;
@@ -388,8 +372,7 @@ public class OperatorService : ApiService
         if (!request.auto)
         {
             LogUtils.Info($"用户登录：无效的用户账户{request.user}！");
-            response.SetFailure(LoginResponse.ERROR_01, $"无效的用户账户{request.user}！");
-            return null;
+            throw new BusinessException($"无效的用户账户{request.user}！", LoginErrorCode.ERROR_01);
         }
 
         // 创建新用户
@@ -409,12 +392,11 @@ public class OperatorService : ApiService
         if (qty < 1)
         {
             LogUtils.Info($"用户注册：用户{userDao.codec}数据库插入异常！");
-            response.SetFailure(LoginResponse.ERROR_23, "用户注册失败，请重试！");
-            return null;
+            throw new BusinessException("用户注册失败，请重试！", LoginErrorCode.ERROR_23);
         }
 
-        await SaveUserRoleFromUser(userDao, response);
-        await SaveUserRoleFromRole(userDao, response);
+        await SaveUserRoleFromUser(userDao);
+        await SaveUserRoleFromRole(userDao);
 
         return userDao;
     }
@@ -423,20 +405,18 @@ public class OperatorService : ApiService
     /// OAuth登录
     /// </summary>
     /// <param name="request"></param>
-    /// <param name="response"></param>
     /// <returns></returns>
-    private async Task<UserDao> SignInByOidcAsync(LoginRequest request, LoginResponse response)
+    private async Task<UserDao> SignInByOidcAsync(LoginRequest request)
     {
         //var state = request.state?.ToLower();
         //if (state != "login")
         //{
-        //    response.SetFailure(LoginResponse.ERROR_41, "无效的联合登录信息！");
+        //    response.SetFailure(LoginErrorCode.ERROR_41, "无效的联合登录信息！");
         //    return null;
         //}
         if (string.IsNullOrWhiteSpace(request.code))
         {
-            response.SetFailure(LoginResponse.ERROR_42, "无效的联合登录信息！");
-            return null;
+            throw new BusinessException("无效的联合登录信息！", LoginErrorCode.ERROR_42);
         }
 
         OidcUserInfo oidcUser = null;
@@ -453,20 +433,17 @@ public class OperatorService : ApiService
             var oidcResponse = await HttpUtils.PostFormObjectAsync<OidcAccessTokenResponse>(_oidcConfig.token_uri, body);
             if (oidcResponse == null)
             {
-                response.SetFailure(LoginResponse.ERROR_41, "OIDC服务访问异常，请稍后重试！");
-                return null;
+                throw new BusinessException("OIDC服务访问异常，请稍后重试！", LoginErrorCode.ERROR_41);
             }
             if (!oidcResponse.IsSuccess())
             {
-                response.SetFailure(LoginResponse.ERROR_44, oidcResponse.GetMessage());
-                return null;
+                throw new BusinessException(oidcResponse.GetMessage(), LoginErrorCode.ERROR_44);
             }
 
             oidcUser = oidcResponse.User;
             if (oidcUser == null)
             {
-                response.SetFailure(LoginResponse.ERROR_42, "无效的联合登录信息！");
-                return null;
+                throw new BusinessException("无效的联合登录信息！", LoginErrorCode.ERROR_42);
             }
 
             var logOAuthDao = new LogOidcDao();
@@ -482,10 +459,13 @@ public class OperatorService : ApiService
             logOAuthDao.expires_in = oidcResponse.expires_in;
             await _SqlClient.Insertable(logOAuthDao).ExecuteCommandAsync();
         }
+        catch (BusinessException)
+        {
+            throw;
+        }
         catch (Exception exp)
         {
-            response.SetFailure(LoginResponse.ERROR_41, exp.Message);
-            return null;
+            throw new BusinessException(exp.Message, LoginErrorCode.ERROR_41);
         }
 
         var userOAuthListDao = await _SqlClient.Queryable<UserOAuthDao>()
@@ -494,13 +474,11 @@ public class OperatorService : ApiService
             .ToListAsync();
         if (userOAuthListDao == null || userOAuthListDao.Count < 1)
         {
-            response.SetFailure(LoginResponse.ERROR_45, "联合登录不存在关联账户！");
-            return null;
+            throw new BusinessException("联合登录不存在关联账户！", LoginErrorCode.ERROR_45);
         }
         if (userOAuthListDao.Count > 1)
         {
-            response.SetFailure(LoginResponse.ERROR_46, "联合登录存在多个关联账户！");
-            return null;
+            throw new BusinessException("联合登录存在多个关联账户！", LoginErrorCode.ERROR_46);
         }
 
         var userOAuthDao = userOAuthListDao[0];
@@ -514,9 +492,8 @@ public class OperatorService : ApiService
             if (!userDao.IsEnabled())
             {
                 var msg = "账号被冻结，请联系管理员！";
-                response.SetFailure(LoginResponse.ERROR_04, msg);
-                await LogUser(request, userDao, LoginResponse.ERROR_04, msg);
-                return null;
+                await LogUser(request, userDao, LoginErrorCode.ERROR_04, msg);
+                throw new BusinessException(msg, LoginErrorCode.ERROR_04);
             }
 
             var time = TimeUtils.GetUnixTime();
@@ -525,9 +502,8 @@ public class OperatorService : ApiService
             if (userDao.next_time > time)
             {
                 var msg = $"请于 {TimeUtils.FormatDateTime(userDao.next_time)} 后重试！";
-                response.SetFailure(LoginResponse.ERROR_05, msg);
-                await LogUser(request, userDao, LoginResponse.ERROR_05, msg);
-                return null;
+                await LogUser(request, userDao, LoginErrorCode.ERROR_05, msg);
+                throw new BusinessException(msg, LoginErrorCode.ERROR_05);
             }
 
             userDao.login_count += 1;
@@ -545,8 +521,7 @@ public class OperatorService : ApiService
 
         if (!request.auto)
         {
-            response.SetFailure(LoginResponse.ERROR_03, "不存在已注册账户！");
-            return null;
+            throw new BusinessException("不存在已注册账户！", LoginErrorCode.ERROR_03);
         }
 
         // TODO 自动注册
@@ -559,7 +534,7 @@ public class OperatorService : ApiService
     /// </summary>
     /// <returns></returns>
     [AllowAnonymous]
-    public async Task<LoginResponse> GetSwaggerAsync(string user, string pass)
+    public async Task<LoginDvo> GetSwaggerAsync(string user, string pass)
     {
         if (string.IsNullOrEmpty(user))
         {
@@ -617,9 +592,9 @@ public class OperatorService : ApiService
     /// </summary>
     /// <returns></returns>
     [HttpGet]
-    public OperatorUnitWorkResponse GetUnitWorkAsync()
+    public OperatorUnitWorkDvo GetUnitWorkAsync()
     {
-        OperatorUnitWorkResponse dvo = null;
+        OperatorUnitWorkDvo dvo = null;
 
         var file = _EnvConfig.GetDataPath("unit.json");
         if (File.Exists(file))
@@ -627,7 +602,7 @@ public class OperatorService : ApiService
             var json = FileUtils.ReadText(file);
             if (!string.IsNullOrEmpty(json))
             {
-                dvo = json.AsJsonObject<OperatorUnitWorkResponse>();
+                dvo = json.AsJsonObject<OperatorUnitWorkDvo>();
             }
         }
 
@@ -697,12 +672,12 @@ public class OperatorService : ApiService
     /// </summary>
     /// <returns></returns>
     [HttpGet]
-    public async Task<OperatorUserWorkResponse> GetUserWorkAsync()
+    public async Task<OperatorUserWorkDvo> GetUserWorkAsync()
     {
         var token = _jwtHolder.GetToken();
         if (token.IsEmpty())
         {
-            return new OperatorUserWorkResponse();
+            return new OperatorUserWorkDvo();
         }
 
         var userDao = await _SqlClient.Queryable<UserDao>().Where(a => a.id == token.user_id).FirstAsync();
@@ -724,7 +699,7 @@ public class OperatorService : ApiService
 
         var messageCount = await _SqlClient.Queryable<MessageDao>().CountAsync(m => true);
         var agencyCount = await _SqlClient.Queryable<MessageDao>().CountAsync(m => !m.isread);
-        return new OperatorUserWorkResponse()
+        return new OperatorUserWorkDvo()
         {
             id = userDao.id,
             codec = userDao.codec,
@@ -770,13 +745,13 @@ public class OperatorService : ApiService
     /// </summary>
     /// <returns></returns>
     [AllowAnonymous]
-    public async Task<SignonResponse> SignUpAsync(SignonRequest request)
+    public async Task<SignonDvo> SignUpAsync(SignonRequest request)
     {
-        var response = new SignonResponse();
+        var response = new SignonDvo();
 
         if (request.mode == ScmLoginModeEnum.ByPass)
         {
-            await SignUpByPwdAsync(request, response);
+            await SignUpByPwdAsync(request);
         }
         else if (request.mode == ScmLoginModeEnum.ByOauth)
         {
@@ -790,21 +765,19 @@ public class OperatorService : ApiService
     /// 口令注册
     /// </summary>
     /// <param name="request"></param>
-    /// <param name="response"></param>
     /// <returns></returns>
     /// <exception cref="BusinessException"></exception>
-    private async Task<bool> SignUpByPwdAsync(SignonRequest request, SignonResponse response)
+    private async Task<bool> SignUpByPwdAsync(SignonRequest request)
     {
-        return await SignUpByPwdAsUserAsync(request, response);
+        return await SignUpByPwdAsUserAsync(request);
     }
 
     /// <summary>
     /// 个人注册
     /// </summary>
     /// <param name="request"></param>
-    /// <param name="response"></param>
     /// <returns></returns>
-    private async Task<bool> SignUpByPwdAsUserAsync(SignonRequest request, SignonResponse response)
+    private async Task<bool> SignUpByPwdAsUserAsync(SignonRequest request)
     {
         var user = request.user;
         var userDao = await _SqlClient.Queryable<UserDao>()
@@ -813,8 +786,7 @@ public class OperatorService : ApiService
         if (userDao != null)
         {
             LogUtils.Info($"个人注册：已存在相同的用户{request.user}！");
-            response.SetFailure(SignonResponse.ERROR_13, $"已存在相同的用户{request.user}！");
-            return false;
+            throw new BusinessException($"已存在相同的用户{request.user}！", SignonErrorCode.ERROR_13);
         }
 
         userDao = new UserDao();
@@ -829,14 +801,12 @@ public class OperatorService : ApiService
         if (result < 1)
         {
             LogUtils.Info($"用户注册：用户{userDao.codec}数据库插入异常！");
-            response.SetFailure(SignonResponse.ERROR_15, "用户信息注册失败，请修改名称后重试！");
-            return false;
+            throw new BusinessException("用户信息注册失败，请修改名称后重试！", SignonErrorCode.ERROR_15);
         }
 
-        await SaveUserRoleFromUser(userDao, response);
-        await SaveUserRoleFromRole(userDao, response);
+        await SaveUserRoleFromUser(userDao);
+        await SaveUserRoleFromRole(userDao);
 
-        response.SetSuccess();
         return true;
     }
 
@@ -847,7 +817,7 @@ public class OperatorService : ApiService
     /// <param name="request"></param>
     /// <param name="response"></param>
     /// <returns></returns>
-    private async Task<bool> SignUpByOauthAsync(SignonRequest request, SignonResponse response)
+    private async Task<bool> SignUpByOauthAsync(SignonRequest request, SignonDvo response)
     {
         var time = TimeUtils.GetUnixTime();
 
@@ -855,14 +825,12 @@ public class OperatorService : ApiService
 
         if (logOAuthDao == null)
         {
-            response.SetFailure(SignonResponse.ERROR_41, "无效的联合登录信息！");
-            return false;
+            throw new BusinessException("无效的联合登录信息！", SignonErrorCode.ERROR_41);
         }
 
         if (logOAuthDao.expires_in <= time)
         {
-            response.SetFailure(SignonResponse.ERROR_42, "联合登录授权已过期，请重新授权！");
-            return false;
+            throw new BusinessException("联合登录授权已过期，请重新授权！", SignonErrorCode.ERROR_42);
         }
 
         // 直接创建
@@ -874,14 +842,12 @@ public class OperatorService : ApiService
         var user = request.user;
         if (!ScmUtils.IsValidUser(user))
         {
-            response.SetFailure(SignonResponse.ERROR_14, "无效的登录用户，请重新输入！");
-            return false;
+            throw new BusinessException("无效的登录用户，请重新输入！", SignonErrorCode.ERROR_14);
         }
         var pass = request.pass;
         if (!ScmUtils.IsValidPass(request.pass))
         {
-            response.SetFailure(SignonResponse.ERROR_16, "无效的登录密码，请重新输入！");
-            return false;
+            throw new BusinessException("无效的登录密码，请重新输入！", SignonErrorCode.ERROR_16);
         }
 
         var userDao = await _SqlClient.Queryable<UserDao>()
@@ -890,30 +856,26 @@ public class OperatorService : ApiService
         // 检测用户信息
         if (userDao == null)
         {
-            response.SetFailure(SignonResponse.ERROR_03, "账户或密码输入错误，请重试！");
-            return false;
+            throw new BusinessException("账户或密码输入错误，请重试！", SignonErrorCode.ERROR_03);
         }
 
         // 检测账户状态
         if (!userDao.IsEnabled())
         {
-            response.SetFailure(SignonResponse.ERROR_04, "账号被冻结，请联系管理员！");
-            return false;
+            throw new BusinessException("账号被冻结，请联系管理员！", SignonErrorCode.ERROR_04);
         }
 
         // 检测是否限制登录
         if (userDao.next_time > time)
         {
-            response.SetFailure(SignonResponse.ERROR_05, $"请于 {TimeUtils.FormatDateTime(userDao.next_time)} 后重试！");
-            return false;
+            throw new BusinessException($"请于 {TimeUtils.FormatDateTime(userDao.next_time)} 后重试！", SignonErrorCode.ERROR_05);
         }
 
         userDao.DecodePass();
         if (pass != userDao.pass)
         {
             await LoginPassError(userDao, time);
-            response.SetFailure(SignonResponse.ERROR_03, "账户或密码输入错误，请重试！");
-            return false;
+            throw new BusinessException("账户或密码输入错误，请重试！", SignonErrorCode.ERROR_03);
         }
 
         var userOauthDaoList = await _SqlClient.Queryable<UserOAuthDao>()
@@ -939,7 +901,6 @@ public class OperatorService : ApiService
         response.userInfo = GetUserInfo(userDao);
         response.userTheme = await GetTheme(userDao);
 
-        response.SetSuccess();
         return true;
     }
 
@@ -950,7 +911,7 @@ public class OperatorService : ApiService
     /// <param name="response"></param>
     /// <param name="logOAuthDao"></param>
     /// <returns></returns>
-    private async Task<bool> CreateUserWithOAuthAsync(SignonRequest request, SignonResponse response, LogOidcDao logOAuthDao)
+    private async Task<bool> CreateUserWithOAuthAsync(SignonRequest request, SignonDvo response, LogOidcDao logOAuthDao)
     {
         var userDao = new UserDao();
         userDao.codec = logOAuthDao.code;
@@ -965,18 +926,13 @@ public class OperatorService : ApiService
         await _SqlClient.Insertable(userDao).ExecuteCommandAsync();
 
         await CreateUserOAuthAsync(userDao.id, logOAuthDao);
-        var result = await SaveUserRoleFromUser(userDao, response);
-        result |= await SaveUserRoleFromRole(userDao, response);
-        if (!result)
-        {
-            return false;
-        }
+        await SaveUserRoleFromUser(userDao);
+        await SaveUserRoleFromRole(userDao);
 
         response.accessToken = GetToken(userDao, "");
         response.userInfo = GetUserInfo(userDao);
         response.userTheme = await GetTheme(userDao);
 
-        response.SetSuccess();
         return true;
     }
 
@@ -1011,20 +967,18 @@ public class OperatorService : ApiService
     /// <param name="userDao"></param>
     /// <param name="oldUserId"></param>
     /// <returns></returns>
-    private async Task<bool> SaveUserRoleFromUser(UserDao userDao, ScmApiResponse response)
+    private async Task<bool> SaveUserRoleFromUser(UserDao userDao)
     {
         var configDao = await GetConfig(CFG_TEMPLATE_USER);
         if (configDao == null)
         {
             LogUtils.Info($"用户注册：SaveUserRoleFromUser找不到对应的模板角色！");
-            response.SetFailure(SignonResponse.ERROR_01, "用户注册失败，请联系网站管理员！");
-            return false;
+            throw new BusinessException("用户注册失败，请联系网站管理员！", SignonErrorCode.ERROR_01);
         }
         if (!ScmUtils.IsValidId(configDao.value))
         {
             LogUtils.Info($"用户注册：SaveUserRoleFromUser模板角色数值异常！");
-            response.SetFailure(SignonResponse.ERROR_01, "用户注册失败，请联系网站管理员！");
-            return false;
+            throw new BusinessException("用户注册失败，请联系网站管理员！", SignonErrorCode.ERROR_01);
         }
 
         var templateUserId = long.Parse(configDao.value);
@@ -1034,8 +988,7 @@ public class OperatorService : ApiService
         if (templateUserDao == null)
         {
             LogUtils.Info($"用户注册：SaveUserRoleFromUser模板角色数值异常！");
-            response.SetFailure(SignonResponse.ERROR_01, "用户注册失败，请联系网站管理员！");
-            return false;
+            throw new BusinessException("用户注册失败，请联系网站管理员！", SignonErrorCode.ERROR_01);
         }
         userDao.data = templateUserDao.data;
         await _SqlClient.UpdateAsync(userDao);
@@ -1048,8 +1001,7 @@ public class OperatorService : ApiService
         if (roleDaoList.Count < 1)
         {
             LogUtils.Info($"用户注册：角色信息初始化为空！");
-            response.SetFailure(SignonResponse.ERROR_01, "用户注册失败，请联系网站管理员！");
-            return false;
+            throw new BusinessException("用户注册失败，请联系网站管理员！", SignonErrorCode.ERROR_01);
         }
 
         var daoList = new List<UserRoleDao>();
@@ -1072,28 +1024,25 @@ public class OperatorService : ApiService
     /// <param name="userDao"></param>
     /// <param name="oldUserId"></param>
     /// <returns></returns>
-    private async Task<bool> SaveUserRoleFromRole(UserDao userDao, ScmApiResponse response)
+    private async Task<bool> SaveUserRoleFromRole(UserDao userDao)
     {
         var configDao = await GetConfig(CFG_TEMPLATE_USER_ROLE);
         if (configDao == null)
         {
             LogUtils.Info($"用户注册：SaveUserRoleFromRole找不到对应的模板角色！");
-            response.SetFailure(SignonResponse.ERROR_01, "用户注册失败，请联系网站管理员！");
-            return false;
+            throw new BusinessException("用户注册失败，请联系网站管理员！", SignonErrorCode.ERROR_01);
         }
         if (string.IsNullOrEmpty(configDao.value))
         {
             LogUtils.Info($"用户注册：SaveUserRoleFromRole模板角色数值异常！");
-            response.SetFailure(SignonResponse.ERROR_01, "用户注册失败，请联系网站管理员！");
-            return false;
+            throw new BusinessException("用户注册失败，请联系网站管理员！", SignonErrorCode.ERROR_01);
         }
 
         var roleIdList = configDao.value.Split(',');
         if (roleIdList.Length < 1)
         {
             LogUtils.Info($"用户注册：SaveUserRoleFromRole模板角色数值异常！");
-            response.SetFailure(SignonResponse.ERROR_01, "用户注册失败，请联系网站管理员！");
-            return false;
+            throw new BusinessException("用户注册失败，请联系网站管理员！", SignonErrorCode.ERROR_01);
         }
 
         // 更新数据权限
@@ -1284,7 +1233,7 @@ public class OperatorService : ApiService
     /// <param name="request"></param>
     /// <returns></returns>
     [AllowAnonymous]
-    public async Task<SendSmsResponse> SendOtpAsync(SendSmsRequest request)
+    public async Task<SendSmsDvo> SendOtpAsync(SendSmsRequest request)
     {
         OtpAuth otpAuth;
         if (request.mode == ScmLoginModeEnum.ByPhone)
@@ -1318,9 +1267,8 @@ public class OperatorService : ApiService
             throw new BusinessException(result.error_message);
         }
 
-        var response = new SendSmsResponse();
+        var response = new SendSmsDvo();
         response.key = result.data;
-        response.SetSuccess();
         return response;
     }
     #endregion

@@ -204,9 +204,9 @@ namespace Com.Scm.Dev.Sql
         /// </summary>
         /// <param name="request"></param>
         /// <returns></returns>
-        public async Task<ExecuteResponse> PostExecuteAsync(ExecuteRequest request)
+        public async Task<ExecuteResultDto> PostExecuteAsync(ExecuteRequest request)
         {
-            var response = new ExecuteResponse();
+            var result = new ExecuteResultDto();
 
             try
             {
@@ -214,37 +214,35 @@ namespace Com.Scm.Dev.Sql
                 {
                     if (client == null)
                     {
-                        response.SetFailure("系统执行异常：无法建立连接！");
-                        return response;
+                        throw new BusinessException("系统执行异常：无法建立连接！");
                     }
 
                     client.Open();
-                    await DoExecute(client, request, response);
+                    await DoExecute(client, request, result);
                 }
             }
             catch (Exception ex)
             {
                 LogUtils.Error(ex);
-                response.SetFailure("系统执行异常：无法建立连接！");
+                throw new BusinessException("系统执行异常：无法建立连接！");
             }
 
-            return response;
+            return result;
         }
 
-        private async Task DoExecute(ISqlSugarClient client, ExecuteRequest request, ExecuteResponse response)
+        private async Task DoExecute(ISqlSugarClient client, ExecuteRequest request, ExecuteResultDto result)
         {
             var sql = request.sql;
             if (string.IsNullOrWhiteSpace(sql))
             {
-                response.SetFailure("待执行语句为空！");
-                return;
+                throw new BusinessException("待执行语句为空！");
             }
             sql = sql.Trim().TrimEnd(';');
 
             var lowerSql = sql.ToLower();
             if (lowerSql.StartsWith("select "))
             {
-                response.type = ExecuteTypeEnum.Select;
+                result.type = ExecuteTypeEnum.Select;
                 var qty = 1L;
                 if (lowerSql.IndexOf(" from ") > 0)
                 {
@@ -260,38 +258,33 @@ namespace Com.Scm.Dev.Sql
                     }
                 }
 
-                response.data = await client.Ado.GetDataTableAsync(sql);
-                response.qty = 1;
-                response.total_items = qty;
-                response.SetSuccess();
+                result.data = await client.Ado.GetDataTableAsync(sql);
+                result.qty = 1;
+                result.total_items = qty;
             }
             else if (lowerSql.StartsWith("insert "))
             {
-                response.type = ExecuteTypeEnum.Insert;
-                response.qty = await client.Ado.ExecuteCommandAsync(sql);
-                response.total_items = response.qty;
-                response.SetSuccess();
+                result.type = ExecuteTypeEnum.Insert;
+                result.qty = await client.Ado.ExecuteCommandAsync(sql);
+                result.total_items = result.qty;
             }
             else if (lowerSql.StartsWith("update "))
             {
-                response.type = ExecuteTypeEnum.Update;
-                response.qty = await client.Ado.ExecuteCommandAsync(sql);
-                response.total_items = response.qty;
-                response.SetSuccess();
+                result.type = ExecuteTypeEnum.Update;
+                result.qty = await client.Ado.ExecuteCommandAsync(sql);
+                result.total_items = result.qty;
             }
             else if (lowerSql.StartsWith("delete "))
             {
-                response.type = ExecuteTypeEnum.Delete;
-                response.qty = await client.Ado.ExecuteCommandAsync(sql);
-                response.total_items = response.qty;
-                response.SetSuccess();
+                result.type = ExecuteTypeEnum.Delete;
+                result.qty = await client.Ado.ExecuteCommandAsync(sql);
+                result.total_items = result.qty;
             }
             else
             {
-                response.type = ExecuteTypeEnum.Execute;
-                response.qty = await client.Ado.ExecuteCommandAsync(sql);
-                response.total_items = response.qty;
-                response.SetSuccess();
+                result.type = ExecuteTypeEnum.Execute;
+                result.qty = await client.Ado.ExecuteCommandAsync(sql);
+                result.total_items = result.qty;
             }
         }
 

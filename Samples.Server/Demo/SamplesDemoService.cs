@@ -1,6 +1,7 @@
 ﻿using Com.Scm.Config;
 using Com.Scm.Dsa;
 using Com.Scm.Enums;
+using Com.Scm.Exceptions;
 using Com.Scm.Samples.Demo.Dao;
 using Com.Scm.Samples.Demo.Dvo;
 using Com.Scm.Samples.Utils;
@@ -198,15 +199,12 @@ namespace Com.Scm.Samples.Demo
         /// <param name="request"></param>
         /// <returns></returns>
         [HttpPost]
-        public async Task<ImportResponse> ImportAsync([FromForm] ImportRequest request)
+        public async Task<ImportDvo> ImportAsync([FromForm] ImportRequest request)
         {
-            var response = new ImportResponse();
-
             //判断是否上传了文件内容
             if (request.file == null)
             {
-                response.SetFailure("上传内容为空！");
-                return response;
+                throw new BusinessException("上传内容为空！");
             }
 
             #region 数据导入
@@ -221,11 +219,9 @@ namespace Com.Scm.Samples.Demo
                 }
                 qty = list.Count();
             }
-            response.qty = qty;
-            response.SetSuccess("文件导入成功！");
             #endregion
 
-            return response;
+            return new ImportDvo { qty = qty };
         }
 
         /// <summary>

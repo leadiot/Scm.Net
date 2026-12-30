@@ -1,12 +1,11 @@
-﻿using Com.Scm.Response;
-using Com.Scm.Ur.User.Dvo;
+﻿using Com.Scm.Ur.User.Dvo;
 
 namespace Com.Scm.Msg.Notice.Dvo
 {
     /// <summary>
     /// 
     /// </summary>
-    public class ReadEditResponse : ScmApiResponse
+    public class ReadEditDvo
     {
         /// <summary>
         /// 

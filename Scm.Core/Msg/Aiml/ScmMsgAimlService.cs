@@ -43,7 +43,7 @@ namespace Com.Scm.Msg.Aiml
         /// <param name="request"></param>
         /// <returns></returns>
         [HttpPost]
-        public AimlChatResponse ChatAsync(AimlChatRequest request)
+        public AimlChatDvo ChatAsync(AimlChatRequest request)
         {
             var token = _jwtHolder.GetToken();
 
@@ -56,7 +56,7 @@ namespace Com.Scm.Msg.Aiml
             SetRobot(token, bot);
             SetHuman(token, man);
 
-            var response = new AimlChatResponse();
+            var response = new AimlChatDvo();
             response.content = aimlResponse.ToString();
 
             return response;

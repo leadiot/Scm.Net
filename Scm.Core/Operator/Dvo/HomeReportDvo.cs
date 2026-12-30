@@ -1,11 +1,9 @@
-﻿using Com.Scm.Response;
-
-namespace Com.Scm.Operator.Dvo
+﻿namespace Com.Scm.Operator.Dvo
 {
     /// <summary>
     /// 
     /// </summary>
-    public class HomeReportResponse : ScmApiResponse
+    public class HomeReportDvo
     {
         /// <summary>
         /// 

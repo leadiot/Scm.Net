@@ -1,33 +1,10 @@
-﻿using Com.Scm.Cfg.UserTheme;
-using Com.Scm.Response;
-
 namespace Com.Scm.Operator.Dvo
 {
     /// <summary>
-    /// 
+    /// 注册结果代码
     /// </summary>
-    public class SignonResponse : ScmApiResponse
+    public static class SignonErrorCode
     {
-        /// <summary>
-        /// 
-        /// </summary>
-        public string user { get; set; }
-
-        /// <summary>
-        /// 
-        /// </summary>
-        public string accessToken { get; set; }
-
-        /// <summary>
-        /// 
-        /// </summary>
-        public OperatorInfo userInfo { get; set; }
-
-        /// <summary>
-        /// 
-        /// </summary>
-        public UserThemeDto userTheme { get; set; }
-
         /// <summary>
         /// 用户注册失败，未知错误
         /// </summary>

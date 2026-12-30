@@ -3,7 +3,7 @@
     /// <summary>
     /// 
     /// </summary>
-    public class DateThemeResponse
+    public class DateThemeDvo
     {
         /// <summary>
         /// 主题名称

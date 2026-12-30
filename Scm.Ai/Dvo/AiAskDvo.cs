@@ -3,7 +3,7 @@
     /// <summary>
     /// 知识库问答响应（RAG）
     /// </summary>
-    public class AiAskResponse
+    public class AiAskDvo
     {
         /// <summary>
         /// 回答内容

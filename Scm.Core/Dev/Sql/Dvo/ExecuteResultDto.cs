@@ -1,11 +1,9 @@
-﻿using Com.Scm.Response;
-
 namespace Com.Scm.Dev.Sql.Dvo
 {
     /// <summary>
-    /// 
+    /// SQL 执行结果
     /// </summary>
-    public class ExecuteResponse : ScmApiDataResponse<System.Data.DataTable>
+    public class ExecuteResultDto
     {
         /// <summary>
         /// 执行类型
@@ -26,10 +24,15 @@ namespace Com.Scm.Dev.Sql.Dvo
         /// 总记录数
         /// </summary>
         public long total_items { get; set; }
+
+        /// <summary>
+        /// 查询结果
+        /// </summary>
+        public System.Data.DataTable data { get; set; }
     }
 
     /// <summary>
-    /// 
+    /// 执行类型
     /// </summary>
     public enum ExecuteTypeEnum
     {

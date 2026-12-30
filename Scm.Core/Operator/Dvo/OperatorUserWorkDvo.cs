@@ -1,12 +1,11 @@
 using Com.Scm.Enums;
-using Com.Scm.Response;
 
 namespace Com.Scm.Operator.Dvo;
 
 /// <summary>
 /// 返回工作台用户信息
 /// </summary>
-public class OperatorUserWorkResponse : ScmApiResponse
+public class OperatorUserWorkDvo
 {
     /// <summary>
     /// 

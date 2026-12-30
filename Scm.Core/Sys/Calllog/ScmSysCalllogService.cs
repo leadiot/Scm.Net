@@ -1,6 +1,7 @@
 ﻿using Com.Scm.Config;
 using Com.Scm.Dsa;
 using Com.Scm.Enums;
+using Com.Scm.Exceptions;
 using Com.Scm.Filters;
 using Com.Scm.Service;
 using Com.Scm.Sys.Calllog.Dvo;
@@ -206,15 +207,12 @@ namespace Com.Scm.Sys.Calllog
         /// <param name="request"></param>
         /// <returns></returns>
         [HttpPost, NoJsonResult]
-        public async Task<CalllogUploadResponse> UploadAsync([FromForm] ScmUploadRequest request)
+        public async Task<CalllogUploadDvo> UploadAsync([FromForm] ScmUploadRequest request)
         {
-            var response = new CalllogUploadResponse();
-
             //判断是否上传了文件内容
             if (request.file == null)
             {
-                response.SetFailure("上传内容为空！");
-                return response;
+                throw new BusinessException("上传内容为空！");
             }
 
             #region 保存文件
@@ -229,10 +227,11 @@ namespace Com.Scm.Sys.Calllog
                 await request.file.CopyToAsync(stream);
             }
 
-            response.SetSuccess(_EnvConfig.ToUri(path));
+            var dvo = new CalllogUploadDvo();
+            dvo.data = new CalllogUploadData { url = _EnvConfig.ToUri(path) };
             #endregion
 
-            return response;
+            return dvo;
         }
     }
 }

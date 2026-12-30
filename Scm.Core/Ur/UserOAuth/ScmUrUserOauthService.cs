@@ -175,15 +175,13 @@ namespace Com.Scm.Ur.UserOAuth
         /// </summary>
         /// <param name="request"></param>
         /// <returns></returns>
-        public async Task<BindResponse> DoBindAsync(BindRequest request)
+        public async Task<bool> DoBindAsync(BindRequest request)
         {
             var token = _jwtHolder.GetToken();
-            var response = new BindResponse();
 
             if (string.IsNullOrWhiteSpace(request.code))
             {
-                response.SetFailure(LoginResponse.ERROR_42, "无效的联合登录信息！");
-                return null;
+                throw new BusinessException("无效的联合登录信息！");
             }
 
             OidcUserInfo oidcUser = null;
@@ -200,20 +198,17 @@ namespace Com.Scm.Ur.UserOAuth
                 var oidcResponse = await HttpUtils.PostFormObjectAsync<OidcAccessTokenResponse>(_oidcConfig.token_uri, body);
                 if (oidcResponse == null)
                 {
-                    response.SetFailure(LoginResponse.ERROR_41, "OIDC服务访问异常，请稍后重试！");
-                    return null;
+                    throw new BusinessException("OIDC服务访问异常，请稍后重试！");
                 }
                 if (!oidcResponse.IsSuccess())
                 {
-                    response.SetFailure(LoginResponse.ERROR_44, oidcResponse.GetMessage());
-                    return null;
+                    throw new BusinessException(oidcResponse.GetMessage());
                 }
 
                 oidcUser = oidcResponse.User;
                 if (oidcUser == null)
                 {
-                    response.SetFailure(LoginResponse.ERROR_42, "无效的联合登录信息！");
-                    return null;
+                    throw new BusinessException("无效的联合登录信息！");
                 }
 
                 //var logOAuthDao = new LogOAuthDao();
@@ -229,10 +224,13 @@ namespace Com.Scm.Ur.UserOAuth
                 //logOAuthDao.expires_in = oidcResponse.expires_in;
                 //await _SqlClient.Insertable(logOAuthDao).ExecuteCommandAsync();
             }
+            catch (BusinessException)
+            {
+                throw;
+            }
             catch (Exception exp)
             {
-                response.SetFailure(LoginResponse.ERROR_41, exp.Message);
-                return null;
+                throw new BusinessException(exp.Message);
             }
 
             var userOAuthListDao = await _thisRepository.GetListAsync(a => a.oauth_id == oidcUser.Code && a.row_status == ScmRowStatusEnum.Enabled);
@@ -240,17 +238,14 @@ namespace Com.Scm.Ur.UserOAuth
             {
                 if (userOAuthListDao.Count > 1)
                 {
-                    response.SetFailure(BindResponse.ERROR_03, "联合登录已绑定多个账户，不能重复绑定！");
-                    return response;
+                    throw new BusinessException("联合登录已绑定多个账户，不能重复绑定！");
                 }
                 if (userOAuthListDao[0].user_id != token.user_id)
                 {
-                    response.SetFailure(BindResponse.ERROR_04, "联合登录已绑定其它账户，不能重复绑定！");
-                    return response;
+                    throw new BusinessException("联合登录已绑定其它账户，不能重复绑定！");
                 }
 
-                response.SetSuccess("联合登录已绑定，请勿重复操作！");
-                return response;
+                return true;
             }
 
             userOAuthListDao = await _thisRepository.GetListAsync(a => a.user_id == token.user_id);
@@ -265,8 +260,7 @@ namespace Com.Scm.Ur.UserOAuth
             userOAuthDao.avatar = "http://www.oidc.org.cn" + request.avatar;
             await _thisRepository.InsertAsync(userOAuthDao);
 
-            response.SetSuccess("联合登录绑定成功！");
-            return response;
+            return true;
         }
 
         /// <summary>
@@ -274,11 +268,9 @@ namespace Com.Scm.Ur.UserOAuth
         /// </summary>
         /// <param name="request"></param>
         /// <returns></returns>
-        public async Task<BindResponse> UnBindAsync(BindRequest request)
+        public async Task<bool> UnBindAsync(BindRequest request)
         {
             var token = _jwtHolder.GetToken();
-
-            var response = new BindResponse();
 
             var time = TimeUtils.GetUnixTime();
 
@@ -288,8 +280,7 @@ namespace Com.Scm.Ur.UserOAuth
                 .Where(a => a.id == request.id)
                 .ExecuteCommandAsync();
 
-            response.SetSuccess("解绑成功！");
-            return response;
+            return true;
         }
 
         /// <summary>

@@ -1,121 +1,103 @@
-using Com.Scm.Cfg.UserTheme;
-using Com.Scm.Response;
-
 namespace Com.Scm.Operator.Dvo;
 
 /// <summary>
-/// 
+/// ç™»å½•ç»“æœä»£ç 
 /// </summary>
-public class LoginResponse : ScmApiResponse
+public static class LoginErrorCode
 {
     /// <summary>
-    /// 
-    /// </summary>
-    public string accessToken { get; set; }
-
-    /// <summary>
-    /// 
-    /// </summary>
-    public OperatorInfo userInfo { get; set; }
-
-    /// <summary>
-    /// 
-    /// </summary>
-    public UserThemeDto userTheme { get; set; }
-
-    /// <summary>
-    /// ÎŞĞ§µÄµÇÂ¼ÓÃ»§ĞÅÏ¢
+    /// æ— æ•ˆçš„ç™»å½•ç”¨æˆ·ä¿¡æ¯
     /// </summary>
     public const int ERROR_01 = 1;
     /// <summary>
-    /// ÎŞĞ§µÄµÇÂ¼»ú¹¹ĞÅÏ¢
+    /// æ— æ•ˆçš„ç™»å½•æœºæ„ä¿¡æ¯
     /// </summary>
     public const int ERROR_02 = 1;
     /// <summary>
-    /// µÇÂ¼ÕË»§²»´æÔÚ
+    /// ç™»å½•è´¦æˆ·ä¸å­˜åœ¨
     /// </summary>
     public const int ERROR_03 = 1;
     /// <summary>
-    /// ÕËºÅ±»¶³½á£¬ÇëÁªÏµ¹ÜÀíÔ±£¡
+    /// è´¦å·è¢«å†»ç»“ï¼Œè¯·è”ç³»ç®¡ç†å‘˜ï¼
     /// </summary>
     public const int ERROR_04 = 2;
     /// <summary>
-    /// ÏŞÖÆµÇÂ¼Ê±¼ä
+    /// é™åˆ¶ç™»å½•æ—¶é—´
     /// </summary>
     public const int ERROR_05 = 3;
     /// <summary>
-    /// ²»Ö§³ÖµÄµÇÂ¼·½Ê½
+    /// ä¸æ”¯æŒçš„ç™»å½•æ–¹å¼
     /// </summary>
     public const int ERROR_06 = 6;
 
-    #region ÃÜÂëµÇÂ¼
+    #region å¯†ç ç™»å½•
     /// <summary>
-    /// ÑéÖ¤Âë´íÎó
+    /// éªŒè¯ç é”™è¯¯
     /// </summary>
     public const int ERROR_11 = 11;
     /// <summary>
-    /// ÎŞĞ§µÄµÇÂ¼ÓÃ»§
+    /// æ— æ•ˆçš„ç™»å½•ç”¨æˆ·
     /// </summary>
     public const int ERROR_12 = 12;
     /// <summary>
-    /// ÎŞĞ§µÄµÇÂ¼ÃÜÂë
+    /// æ— æ•ˆçš„ç™»å½•å¯†ç 
     /// </summary>
     public const int ERROR_13 = 13;
     /// <summary>
-    /// ÕËºÅÃÜÂëÊäÈë´íÎó
+    /// è´¦å·å¯†ç è¾“å…¥é”™è¯¯
     /// </summary>
     public const int ERROR_14 = 14;
     #endregion
 
-    #region ÊÖ»úµÇÂ¼
+    #region æ‰‹æœºç™»å½•
     /// <summary>
-    /// ÎŞĞ§µÄÊÖ»úºÅÂë
+    /// æ— æ•ˆçš„æ‰‹æœºå·ç 
     /// </summary>
     public const int ERROR_21 = 21;
     /// <summary>
-    /// ÎŞĞ§µÄÑéÖ¤Âë
+    /// æ— æ•ˆçš„éªŒè¯ç 
     /// </summary>
     public const int ERROR_22 = 22;
     /// <summary>
-    /// 
+    /// ç”¨æˆ·æ³¨å†Œå¤±è´¥
     /// </summary>
     public const int ERROR_23 = 23;
     #endregion
 
-    #region ÓÊ¼şµÇÂ¼
+    #region é‚®ä»¶ç™»å½•
     /// <summary>
-    /// ÎŞĞ§µÄµç×ÓÓÊ¼ş
+    /// æ— æ•ˆçš„ç”µå­é‚®ä»¶
     /// </summary>
     public const int ERROR_31 = 31;
     /// <summary>
-    /// ÎŞĞ§µÄÑéÖ¤Âë
+    /// æ— æ•ˆçš„éªŒè¯ç 
     /// </summary>
     public const int ERROR_32 = 32;
     #endregion
 
-    #region ÁªºÏµÇÂ¼
+    #region è”åˆç™»å½•
     /// <summary>
-    /// OIDC·şÎñ·ÃÎÊÒì³££¬ÇëÉÔºóÖØÊÔ£¡
+    /// OIDCæœåŠ¡è®¿é—®å¼‚å¸¸ï¼Œè¯·ç¨åé‡è¯•ï¼
     /// </summary>
     public const int ERROR_41 = 41;
     /// <summary>
-    /// ÎŞĞ§µÄÁªºÏµÇÂ¼ĞÅÏ¢£¡
+    /// æ— æ•ˆçš„è”åˆç™»å½•ä¿¡æ¯ï¼
     /// </summary>
     public const int ERROR_42 = 42;
     /// <summary>
-    /// ÁªºÏµÇÂ¼ÊÚÈ¨ÒÑ¹ıÆÚ£¬ÇëÖØĞÂÊÚÈ¨£¡
+    /// è”åˆç™»å½•æˆæƒå·²è¿‡æœŸï¼Œè¯·é‡æ–°æˆæƒï¼
     /// </summary>
     public const int ERROR_43 = 43;
     /// <summary>
-    /// ÁªºÏµÇÂ¼Òì³£
+    /// è”åˆç™»å½•å¼‚å¸¸
     /// </summary>
     public const int ERROR_44 = 44;
     /// <summary>
-    /// ÁªºÏµÇÂ¼²»´æÔÚ¹ØÁªÕË»§£¡
+    /// è”åˆç™»å½•ä¸å­˜åœ¨å…³è”è´¦æˆ·ï¼
     /// </summary>
     public const int ERROR_45 = 45;
     /// <summary>
-    /// ÁªºÏµÇÂ¼´æÔÚ¶à¸ö¹ØÁªÕË»§£¡
+    /// è”åˆç™»å½•å­˜åœ¨å¤šä¸ªå…³è”è´¦æˆ·ï¼
     /// </summary>
     public const int ERROR_46 = 46;
     #endregion

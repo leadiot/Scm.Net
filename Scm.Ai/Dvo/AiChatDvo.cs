@@ -3,7 +3,7 @@
     /// <summary>
     /// 智能问答响应
     /// </summary>
-    public class AiChatResponse
+    public class AiChatDvo
     {
         /// <summary>
         /// 回答内容

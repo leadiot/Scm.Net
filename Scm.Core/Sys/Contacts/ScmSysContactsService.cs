@@ -1,5 +1,6 @@
 ﻿using Com.Scm.Config;
 using Com.Scm.Enums;
+using Com.Scm.Exceptions;
 using Com.Scm.Filters;
 using Com.Scm.Nas.App;
 using Com.Scm.Service;
@@ -227,15 +228,12 @@ namespace Com.Scm.Sys.Contacts
         /// <param name="request"></param>
         /// <returns></returns>
         [HttpPost, NoJsonResult]
-        public async Task<ContactsUploadResponse> UploadAsync([FromForm] ScmUploadRequest request)
+        public async Task<ContactsUploadDvo> UploadAsync([FromForm] ScmUploadRequest request)
         {
-            var response = new ContactsUploadResponse();
-
             //判断是否上传了文件内容
             if (request.file == null)
             {
-                response.SetFailure("上传内容为空！");
-                return response;
+                throw new BusinessException("上传内容为空！");
             }
 
             #region 保存文件
@@ -250,10 +248,11 @@ namespace Com.Scm.Sys.Contacts
                 await request.file.CopyToAsync(stream);
             }
 
-            response.SetSuccess(_EnvConfig.ToUri(path));
+            var dvo = new ContactsUploadDvo();
+            dvo.data = new ContactsUploadData { url = _EnvConfig.ToUri(path) };
             #endregion
 
-            return response;
+            return dvo;
         }
     }
 }

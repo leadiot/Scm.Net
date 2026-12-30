@@ -1,5 +1,6 @@
 ﻿using Com.Scm.Config;
 using Com.Scm.Enums;
+using Com.Scm.Exceptions;
 using Com.Scm.Filters;
 using Com.Scm.Nas.App;
 using Com.Scm.Res.Cat;
@@ -274,15 +275,12 @@ namespace Com.Scm.Sys.Notes
         /// <param name="request"></param>
         /// <returns></returns>
         [HttpPost, AllowAnonymous, NoJsonResult]
-        public async Task<NotesUploadResponse> UploadAsync([FromForm] ScmUploadRequest request)
+        public async Task<NotesUploadDvo> UploadAsync([FromForm] ScmUploadRequest request)
         {
-            var response = new NotesUploadResponse();
-
             //判断是否上传了文件内容
             if (request.file == null)
             {
-                response.SetFailure("上传内容为空！");
-                return response;
+                throw new BusinessException("上传内容为空！");
             }
 
             #region 保存文件
@@ -297,10 +295,11 @@ namespace Com.Scm.Sys.Notes
                 await request.file.CopyToAsync(stream);
             }
 
-            response.SetSuccess(_EnvConfig.ToUri(path));
+            var dvo = new NotesUploadDvo();
+            dvo.data = new NotesUploadData { url = _EnvConfig.ToUri(path) };
             #endregion
 
-            return response;
+            return dvo;
         }
 
         private void ReadFile(ScmSysNotesDao dao)

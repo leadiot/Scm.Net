@@ -1,11 +1,9 @@
-﻿using Com.Scm.Response;
-
-namespace Com.Scm.Operator.Dvo
+﻿namespace Com.Scm.Operator.Dvo
 {
     /// <summary>
     /// 
     /// </summary>
-    public class OperatorUnitWorkResponse : ScmApiResponse
+    public class OperatorUnitWorkDvo
     {
         /// <summary>
         /// 机构代码

@@ -114,33 +114,5 @@ namespace Com.Scm.Response
             _rc = code;
             _rm = message;
         }
-
-        /// <summary>
-        /// 设置为失败，并指定返回代码
-        /// </summary>
-        public virtual void SetFailure(int code)
-        {
-            _rr = false;
-            _rc = code;
-        }
-
-        /// <summary>
-        /// 设置为失败，并指定返回消息
-        /// </summary>
-        public virtual void SetFailure(string message)
-        {
-            _rr = false;
-            _rm = message;
-        }
-
-        /// <summary>
-        /// 设置为失败，并指定返回代码和返回消息
-        /// </summary>
-        public virtual void SetFailure(int code, string message)
-        {
-            _rr = false;
-            _rc = code;
-            _rm = message;
-        }
     }
 }

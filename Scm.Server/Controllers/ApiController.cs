@@ -1,5 +1,6 @@
 using Com.Scm.Exceptions;
 using Microsoft.AspNetCore.Mvc;
+using System.Diagnostics.CodeAnalysis;
 
 namespace Com.Scm.Controllers;
 
@@ -17,6 +18,7 @@ public class ApiController : ControllerBase
     /// </summary>
     /// <param name="message"></param>
     /// <exception cref="BusinessException"></exception>
+    [DoesNotReturn]
     protected void Error(string message)
     {
         throw new BusinessException(message);

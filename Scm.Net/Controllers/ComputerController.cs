@@ -461,23 +461,20 @@ namespace Com.Scm.Controllers
             if (file == null)
             {
                 LogUtils.Debug("上传文件为空！");
-                response.SetFailure("上传文件为空！");
-                return response;
+                Error("上传文件为空！");
             }
 
             if (file.Length > ScmEnv.MAX_FILE_SIZE)
             {
                 LogUtils.Debug("无效的内容过大！");
-                response.SetFailure("无效的内容过大！");
-                return response;
+                Error("无效的内容过大！");
             }
 
             var name = file.FileName;
             if (string.IsNullOrWhiteSpace(name))
             {
                 LogUtils.Debug("无效的文件名称！");
-                response.SetFailure("无效的文件名称！");
-                return response;
+                Error("无效的文件名称！");
             }
 
             var dstPath = GetNativePath(path);

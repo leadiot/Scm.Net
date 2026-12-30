@@ -144,9 +144,7 @@ public class ScmSysFileService : IApiService
             return await ByHashAsync(request);
         }
 
-        var response = new ScmUploadResponse();
-        response.SetFailure("未知的上传类型！");
-        return response;
+        throw new BusinessException("未知的上传类型！");
     }
 
     /// <summary>
@@ -160,8 +158,7 @@ public class ScmSysFileService : IApiService
         var files = _httpContextAccessor.HttpContext?.Request.Form.Files;
         if (files.Count == 0)
         {
-            response.SetFailure("上传文件不能为空！");
-            return response;
+            throw new BusinessException("上传文件不能为空！");
         }
 
         var dstPath = _envConfig.GetDataPath(request.path);
@@ -206,8 +203,7 @@ public class ScmSysFileService : IApiService
         var files = _httpContextAccessor.HttpContext?.Request.Form.Files;
         if (files.Count == 0)
         {
-            response.SetFailure("上传文件不能为空！");
-            return response;
+            throw new BusinessException("上传文件不能为空！");
         }
 
         var qty = 0;
@@ -218,8 +214,7 @@ public class ScmSysFileService : IApiService
             var exts = Path.GetExtension(file.FileName).ToLower();
             if (!IsAcceptExts(exts))
             {
-                response.SetFailure("不支持的文件类型！");
-                return response;
+                throw new BusinessException("不支持的文件类型！");
             }
 
             var dstFile = "";
@@ -246,8 +241,7 @@ public class ScmSysFileService : IApiService
         var files = _httpContextAccessor.HttpContext?.Request.Form.Files;
         if (files.Count == 0)
         {
-            response.SetFailure("上传文件不能为空！");
-            return response;
+            throw new BusinessException("上传文件不能为空！");
         }
 
         var qty = 0;
@@ -258,8 +252,7 @@ public class ScmSysFileService : IApiService
             var exts = Path.GetExtension(file.FileName).ToLower();
             if (!IsAcceptExts(exts))
             {
-                response.SetFailure("不支持的文件类型！");
-                return response;
+                throw new BusinessException("不支持的文件类型！");
             }
 
             var dstFile = "";

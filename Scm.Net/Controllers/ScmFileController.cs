@@ -75,15 +75,13 @@ namespace Com.Scm.Controllers
             if (file == null)
             {
                 LogUtils.Debug("上传文件为空！");
-                response.SetFailure("上传文件为空！");
-                return response;
+                Error("上传文件为空！");
             }
 
             if (file.Length > ScmEnv.MAX_FILE_SIZE)
             {
                 LogUtils.Debug("无效的内容过大！");
-                response.SetFailure("无效的内容过大！");
-                return response;
+                Error("无效的内容过大！");
             }
 
             if (string.IsNullOrWhiteSpace(name))
@@ -92,16 +90,14 @@ namespace Com.Scm.Controllers
                 if (string.IsNullOrWhiteSpace(name))
                 {
                     LogUtils.Debug("无效的文件名称！");
-                    response.SetFailure("无效的文件名称！");
-                    return response;
+                    Error("无效的文件名称！");
                 }
             }
 
             var exts = Path.GetExtension(file.FileName);
             if (!IsAcceptExts(exts))
             {
-                response.SetFailure("不支持的文件类型！");
-                return response;
+                Error("不支持的文件类型！");
             }
 
             if (string.IsNullOrWhiteSpace(path))
@@ -112,8 +108,7 @@ namespace Com.Scm.Controllers
             // 校验路径是否为绝对路径，防止越权访问
             if (Path.IsPathRooted(path))
             {
-                response.SetFailure("不支持的文件路径！");
-                return response;
+                Error("不支持的文件路径！");
             }
 
             var dstPath = _EnvConfig.GetDataPath(path);

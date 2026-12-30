@@ -408,12 +408,6 @@ public class OperatorService : ApiService
     /// <returns></returns>
     private async Task<UserDao> SignInByOidcAsync(LoginRequest request)
     {
-        //var state = request.state?.ToLower();
-        //if (state != "login")
-        //{
-        //    response.SetFailure(LoginErrorCode.ERROR_41, "无效的联合登录信息！");
-        //    return null;
-        //}
         if (string.IsNullOrWhiteSpace(request.code))
         {
             throw new BusinessException("无效的联合登录信息！", LoginErrorCode.ERROR_42);

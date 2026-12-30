@@ -1,4 +1,5 @@
 ﻿using Com.Scm.Config;
+using Com.Scm.Exceptions;
 using Com.Scm.Filters;
 using Com.Scm.Helper;
 using Com.Scm.Response;
@@ -30,11 +31,9 @@ namespace Com.Scm.Controllers
         [HttpGet("test")]
         public ScmApiResponse TestAsync(DbConfig config)
         {
-            var response = new ScmApiResponse();
             if (config == null)
             {
-                response.SetFailure("参数不能为空！");
-                return response;
+                Error("参数不能为空！");
             }
 
             DbType dbType = 0;
@@ -46,23 +45,19 @@ namespace Com.Scm.Controllers
                     dbType = DbType.MySql;
                     if (string.IsNullOrWhiteSpace(config.Host))
                     {
-                        response.SetFailure("数据库主机地址不能为空！");
-                        return response;
+                        Error("数据库主机地址不能为空！");
                     }
                     if (!TextUtils.IsInteger(config.Port))
                     {
-                        response.SetFailure("无效的数据库主机端口！");
-                        return response;
+                        Error("无效的数据库主机端口！");
                     }
                     if (string.IsNullOrEmpty(config.Username))
                     {
-                        response.SetFailure("数据库登录用户不能为空！");
-                        return response;
+                        Error("数据库登录用户不能为空！");
                     }
                     if (string.IsNullOrEmpty(config.Database))
                     {
-                        response.SetFailure("数据库名称不能为空！");
-                        return response;
+                        Error("数据库名称不能为空！");
                     }
                     //dbString = $"server={config.Host};port={config.Port};database={config.Database};uid={config.Username};pwd={config.Password};charset=utf8mb4;sslmode=None;allow user variables=true;max pool size=100;min pool size=10;connection timeout=30;";
                     dbString = $"server={config.Host};port={config.Port};database={config.Database};uid={config.Username};pwd={config.Password};charset=utf8mb4;sslmode=None;";
@@ -71,23 +66,19 @@ namespace Com.Scm.Controllers
                     dbType = DbType.SqlServer;
                     if (string.IsNullOrWhiteSpace(config.Host))
                     {
-                        response.SetFailure("数据库主机地址不能为空！");
-                        return response;
+                        Error("数据库主机地址不能为空！");
                     }
                     if (!TextUtils.IsInteger(config.Port))
                     {
-                        response.SetFailure("无效的数据库主机端口！");
-                        return response;
+                        Error("无效的数据库主机端口！");
                     }
                     if (string.IsNullOrEmpty(config.Username))
                     {
-                        response.SetFailure("数据库登录用户不能为空！");
-                        return response;
+                        Error("数据库登录用户不能为空！");
                     }
                     if (string.IsNullOrEmpty(config.Database))
                     {
-                        response.SetFailure("数据库名称不能为空！");
-                        return response;
+                        Error("数据库名称不能为空！");
                     }
                     //dbString = $"Server={config.Host};Database={config.Database};Trusted_Connection=True;";
                     //dbString = $"Data Source={config.Host};Initial Catalog={config.Database};User ID={config.Username};Password={config.Password};TrustServerCertificate=True;Connect Timeout=30;Max Pool Size=100;Min Pool Size=10;";
@@ -97,8 +88,7 @@ namespace Com.Scm.Controllers
                     dbType = DbType.Sqlite;
                     if (string.IsNullOrEmpty(config.Database))
                     {
-                        response.SetFailure("数据库名称不能为空！");
-                        return response;
+                        Error("数据库名称不能为空！");
                     }
                     //dbString = $"Data Source={config.Database};Version=3;Pooling=true;Max Pool Size=100;Journal Mode=WAL;";
                     dbString = $"Data Source={config.Database};";
@@ -107,23 +97,19 @@ namespace Com.Scm.Controllers
                     dbType = DbType.Oracle;
                     if (string.IsNullOrWhiteSpace(config.Host))
                     {
-                        response.SetFailure("数据库主机地址不能为空！");
-                        return response;
+                        Error("数据库主机地址不能为空！");
                     }
                     if (!TextUtils.IsInteger(config.Port))
                     {
-                        response.SetFailure("无效的数据库主机端口！");
-                        return response;
+                        Error("无效的数据库主机端口！");
                     }
                     if (string.IsNullOrEmpty(config.Username))
                     {
-                        response.SetFailure("数据库登录用户不能为空！");
-                        return response;
+                        Error("数据库登录用户不能为空！");
                     }
                     if (string.IsNullOrEmpty(config.Database))
                     {
-                        response.SetFailure("数据库名称不能为空！");
-                        return response;
+                        Error("数据库名称不能为空！");
                     }
                     //dbString = $"Data Source=(DESCRIPTION=(ADDRESS_LIST=(ADDRESS=(PROTOCOL=TCP)(HOST={config.Host})(PORT={config.Port})))(CONNECT_DATA=(SERVER=DEDICATED)(SERVICE_NAME={config.Database})));User Id={config.Username};Password={config.Password};";
                     //dbString = $"User Id={config.Username};Password={config.Password};Data Source={config.Host}:{config.Port}/{config.Database};Connect Timeout=30;Pooling=true;";
@@ -133,23 +119,19 @@ namespace Com.Scm.Controllers
                     dbType = DbType.PostgreSQL;
                     if (string.IsNullOrWhiteSpace(config.Host))
                     {
-                        response.SetFailure("数据库主机地址不能为空！");
-                        return response;
+                        Error("数据库主机地址不能为空！");
                     }
                     if (!TextUtils.IsInteger(config.Port))
                     {
-                        response.SetFailure("无效的数据库主机端口！");
-                        return response;
+                        Error("无效的数据库主机端口！");
                     }
                     if (string.IsNullOrEmpty(config.Username))
                     {
-                        response.SetFailure("数据库登录用户不能为空！");
-                        return response;
+                        Error("数据库登录用户不能为空！");
                     }
                     if (string.IsNullOrEmpty(config.Database))
                     {
-                        response.SetFailure("数据库名称不能为空！");
-                        return response;
+                        Error("数据库名称不能为空！");
                     }
                     //dbString = $"Host={config.Host};Port={config.Port};Database={config.Database};Username={config.Username};Password={config.Password};Timeout=30;Pooling=true;MaxPoolSize=100;MinPoolSize=10;SSL Mode=Require;Trust Server Certificate=true;";
                     dbString = $"Host={config.Host};Port={config.Port};Database={config.Database};Username={config.Username};Password={config.Password};";
@@ -163,30 +145,25 @@ namespace Com.Scm.Controllers
                     dbType = DbType.Dm;
                     if (string.IsNullOrWhiteSpace(config.Host))
                     {
-                        response.SetFailure("数据库主机地址不能为空！");
-                        return response;
+                        Error("数据库主机地址不能为空！");
                     }
                     if (!TextUtils.IsInteger(config.Port))
                     {
-                        response.SetFailure("无效的数据库主机端口！");
-                        return response;
+                        Error("无效的数据库主机端口！");
                     }
                     if (string.IsNullOrEmpty(config.Username))
                     {
-                        response.SetFailure("数据库登录用户不能为空！");
-                        return response;
+                        Error("数据库登录用户不能为空！");
                     }
                     if (string.IsNullOrEmpty(config.Database))
                     {
-                        response.SetFailure("数据库名称不能为空！");
-                        return response;
+                        Error("数据库名称不能为空！");
                     }
                     //dbString = $"Server={config.Host};Port={config.Port};Database={config.Database};Uid={config.Username};Pwd={config.Password};Connect Timeout=30;Pooling=true;";
                     dbString = $"Server={config.Host};Port={config.Port};Database={config.Database};Uid={config.Username};Pwd={config.Password};Pooling=true;";
                     break;
                 default:
-                    response.SetFailure("不支持的数据库类型！");
-                    return response;
+                    throw new BusinessException("不支持的数据库类型！");
             }
 
             var sqlConfig = new ConnectionConfig()
@@ -204,19 +181,18 @@ namespace Com.Scm.Controllers
                     sqlClient.Open();
                     sqlClient.CodeFirst.InitTables(typeof(ScmVerDao));
                 }
-                response.SetSuccess("数据库连接成功！");
             }
             catch (Exception exp)
             {
-                response.SetFailure(exp.Message);
+                throw new BusinessException(exp.Message);
             }
-            return response;
+
+            return new ScmApiResponse { success = true, message = "数据库连接成功！" };
         }
 
         [HttpGet("drop")]
         public ScmApiResponse GetDropAsync()
         {
-            var response = new ScmApiResponse();
             try
             {
                 var baseDir = _EnvConfig.GetInitPath("sql");
@@ -228,14 +204,13 @@ namespace Com.Scm.Controllers
                 helper = new SamplesDbHelper();
                 helper.Init(_SqlClient, baseDir);
                 helper.DropDb();
-
-                response.SetSuccess();
             }
             catch (Exception ex)
             {
-                response.SetFailure(ex.Message);
+                throw new BusinessException(ex.Message);
             }
-            return response;
+
+            return new ScmApiResponse { success = true };
         }
 
         /// <summary>
@@ -244,7 +219,6 @@ namespace Com.Scm.Controllers
         [HttpGet("init")]
         public ScmApiResponse GetInitAsync()
         {
-            var response = new ScmApiResponse();
             try
             {
                 var baseDir = _EnvConfig.GetInitPath("sql");
@@ -256,14 +230,13 @@ namespace Com.Scm.Controllers
                 helper = new SamplesDbHelper();
                 helper.Init(_SqlClient, baseDir);
                 helper.InitDb();
-
-                response.SetSuccess();
             }
             catch (Exception ex)
             {
-                response.SetFailure(ex.Message);
+                throw new BusinessException(ex.Message);
             }
-            return response;
+
+            return new ScmApiResponse { success = true };
         }
     }
 

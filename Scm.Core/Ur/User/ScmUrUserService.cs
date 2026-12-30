@@ -524,8 +524,7 @@ namespace Com.Scm.Ur.User
             SearchUserRequest request = ReadSearch<SearchUserRequest>(token.user_id);
             if (request == null)
             {
-                response.SetFailure("请刷新页面后重试！");
-                return response;
+                throw new BusinessException("请刷新页面后重试！");
             }
 
             var handler = new UserExportHandler(request);

@@ -50,9 +50,9 @@ namespace Com.Scm.Controllers
         /// 成功响应示例（返回列表）
         /// </summary>
         [HttpGet("list")]
-        public ScmApiListResponse<DemoData> GetList()
+        public ScmApiDataResponse<List<DemoData>> GetList()
         {
-            return new ScmApiListResponse<DemoData>
+            return new ScmApiDataResponse<List<DemoData>>
             {
                 success = true,
                 code = 0,

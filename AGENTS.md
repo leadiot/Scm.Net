@@ -94,6 +94,21 @@ DTO 属性使用 **snake_case**（例如 `user_name`、`create_time`），而非
 - 使用 **Mapster**（而非 AutoMapper）。通过 `MapperRegister : IRegister` 注册配置，并调用 `services.AddMapperProfile()` 启用。
 - DVO（`*Dvo`）= 返回给前端的视图对象；DTO（`*Dto`）= 数据传输契约；DAO（`*Dao`）= 映射到数据库表的 SqlSugar 实体。
 
+### 契约包职责划分
+
+按「TFM + 消费方」判断类型归属，不按名称归堆：
+
+| 包 | 职责 | TFM | 使用者 |
+|----|------|-----|--------|
+| `Scm.Common.Dto` | 公共契约包：DTO 基类（`ScmDto`/`ScmDataDto`）、请求契约（`Request/`）、统一信封（`Response/`）、分页体（`ScmPageResultDto<T>`）、工具型结构（`ScmFileDto`/`ScmVerInfo`/`I18nItem`） | `netstandard2.0` | 仅服务端项目（`Scm.Core`、`Scm.Dto`、`Scm.Generator`、`Scm.Server.Quartz`、`Scm.Dsa.Dba.Sugar`、`Samples.Common.Dto`） |
+| `Scm.Server.Dvo` | DVO 基类宿主：`ScmDvo`（`id`）、`ScmDataDvo`（审计字段 + 只读格式化字段）、`ScmOptionDvo<T>`、`ScmResultDvo` | `net11.0` | 仅 `Scm.Server`（经其传递到全部业务服务） |
+| 业务 `*Dvo` | 各模块自己的视图对象，随服务放在 `Scm.Core/<模块>/Dvo/`、`Samples.Server/<模块>/Dvo/` | 随宿主项目 | 所在模块自用 |
+
+- **不要新建 `Scm.Common.Dvo`，也不要把 DVO 基类放到第三个包。** 当前 DTO/DVO 只有服务端消费方，前端（`Scm.Vue`）走 HTTP JSON，不需要共享程序集；将来若出现 C#/TS 客户端需要强类型契约，优先用 Scalar/OpenAPI 生成，而不是共享 `.dll`。
+- 业务 `*Dvo` 一律留在所属模块内：它们引用业务枚举与 DAO 枚举，外移到公共包会让契约包反向依赖业务项目，形成循环引用。
+- DTO 与 DVO 的区分判据是「是否可回写」：可回写 → `*Dto`；只读展示 → `*Dvo`。出参用 `*Dto` 合法，但不得添加只读展示字段。
+- **历史遗留**：`ScmDto` 与 `ScmDvo` 字段重复（都只有 `id`），`ScmDataDto` 与 `ScmDataDvo` 的审计字段重叠。新增代码不要再复制基类字段；也不要为此批量重构现有的 `*Dvo`。
+
 ---
 
 ## 认证与授权

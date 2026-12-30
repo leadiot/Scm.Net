@@ -40,7 +40,6 @@ Scm.Net 的 API 响应遵循统一信封约定：**信封字段使用 snake_case
 |------|------|
 | `ScmApiResponse` | 无数据响应 |
 | `ScmApiDataResponse<T>` | 带数据的响应（推荐新接口使用） |
-| `ScmApiListResponse<T>` | 返回列表 |
 | `ScmPageResultDto<T>` | 分页数据体（`items / total_items / total_pages`） |
 | `ScmSearchPageResponse<T>` | 已标记 `[Obsolete]`，由 `ToPageAsync` 产出，新代码用 `ScmPageResultDto<T>` |
 

@@ -3,7 +3,7 @@ using Com.Scm.Response;
 
 namespace Com.Scm.Samples.Demo.Dvo
 {
-    public class ImportResponse : ScmResponse
+    public class ImportResponse : ScmApiResponse
     {
         public int qty { get; set; }
     }

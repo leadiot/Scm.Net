@@ -268,8 +268,8 @@ namespace Com.Scm.Configure.Filters
             }
             #endregion
 
-            //返回统一格式：已是响应信封（ScmResponse 及其子类）的结果不再重复包装
-            if (isObject && !SkipJsonResult(context) && actionData is not ScmResponse)
+            //返回统一格式：已是响应信封（ScmApiResponse 及其子类）的结果不再重复包装
+            if (isObject && !SkipJsonResult(context) && actionData is not ScmApiResponse)
             {
                 actionResult.Result = new JsonResult(ServerUtils.Success(actionData));
             }

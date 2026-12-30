@@ -141,7 +141,13 @@ namespace Com.Scm.Samples.Temperature
                 status = isNormal ? 0 : 1,
                 message = isNormal ? "温度正常" : "温度异常"
             };
-            var response = ScmAppResponse.SetSuccess(result);
+            var response = new ScmApiDataResponse<SamplesTemperatureResult>
+            {
+                success = true,
+                code = 0,
+                message = "success",
+                data = result
+            };
 
             string responseTopic = string.Format(ResponseTopicFormat, data.device_id);
             string responsePayload = TextUtils.ToJsonString(response);

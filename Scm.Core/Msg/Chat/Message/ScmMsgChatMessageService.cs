@@ -6,6 +6,7 @@ using Com.Scm.Exceptions;
 using Com.Scm.Hubs;
 using Com.Scm.Msg.Aiml;
 using Com.Scm.Msg.Chat.Message.Dvo;
+using Com.Scm.Response;
 using Com.Scm.Service;
 using Com.Scm.Token;
 using Com.Scm.Ur;
@@ -430,7 +431,7 @@ namespace Com.Scm.Msg.Chat.Message
                     continue;
                 }
 
-                var response = new ScmResultResponse<ChatMessage>();
+                var response = new ScmApiDataResponse<ChatMessage>();
                 response.SetSuccess(message);
                 client.SendAsync("ChatMessage", response);
             }

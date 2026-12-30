@@ -1,4 +1,5 @@
 using Com.Scm.Cache;
+using Com.Scm.Response;
 using Com.Scm.Utils;
 using Microsoft.AspNetCore.Cors;
 using Microsoft.AspNetCore.Http;
@@ -117,7 +118,7 @@ namespace Com.Scm.Hubs
         /// <returns></returns>
         public async Task SendMessage(long userId, int qty)
         {
-            var response = new ScmResultResponse<int>() { data = qty };
+            var response = new ScmApiDataResponse<int>() { data = qty };
             await SendAsync(userId, "ReceiveMessage", response);
         }
 
@@ -129,11 +130,11 @@ namespace Com.Scm.Hubs
         /// <returns></returns>
         public async Task SendNotice(long userId, int qty)
         {
-            var response = new ScmResultResponse<int>() { data = qty };
+            var response = new ScmApiDataResponse<int>() { data = qty };
             await SendAsync(userId, "ReceiveNotice", response);
         }
 
-        private async Task SendAsync<T>(long userId, string method, ScmResultResponse<T> response)
+        private async Task SendAsync<T>(long userId, string method, ScmApiDataResponse<T> response)
         {
             var list = _cacheService.GetCache<List<ClientUser>>(KeyUtils.ONLINEUSERS);
             if (list != null)
@@ -147,7 +148,7 @@ namespace Com.Scm.Hubs
             }
         }
 
-        private async Task SendAsync<T>(string method, ScmResultResponse<T> response)
+        private async Task SendAsync<T>(string method, ScmApiDataResponse<T> response)
         {
             await Clients.All.SendAsync(method, response);
         }

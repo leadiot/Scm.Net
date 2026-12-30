@@ -2,6 +2,7 @@ using Com.Scm.Dsa;
 using Com.Scm.Dvo;
 using Com.Scm.Hubs;
 using Com.Scm.Msg.Message.Dvo;
+using Com.Scm.Response;
 using Com.Scm.Service;
 using Com.Scm.Token;
 using Com.Scm.Utils;
@@ -248,7 +249,7 @@ public class ScmMsgMessageService : ApiService
             return;
         }
 
-        var response = new ScmResultResponse<bool>();
+        var response = new ScmApiDataResponse<bool>();
         response.SetSuccess(true);
         client.SendAsync("ReceiveMessage", response);
     }

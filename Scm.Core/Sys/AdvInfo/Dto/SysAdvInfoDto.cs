@@ -4,7 +4,7 @@ using System.ComponentModel.DataAnnotations;
 namespace Com.Scm.Sys.SysAdvInfo.Dto;
 
 /// <summary>
-/// 广告位信息表 
+/// 广告位信息表
 /// </summary>
 public class SysAdvInfoDto : ScmDto
 {
@@ -12,101 +12,75 @@ public class SysAdvInfoDto : ScmDto
     /// 栏目Id
     /// </summary>
     [Required]
-    public long ColumnId { get; set; }
+    public long column_id { get; set; }
 
     /// <summary>
     /// 广告名称
     /// </summary>
     [Required]
     [StringLength(128)]
-    public string Title { get; set; }
+    public string title { get; set; }
 
     /// <summary>
     /// 广告位类型
     /// </summary>
     [Required]
-    public int Types { get; set; } = 1;
-
-    /// <summary>
-    /// 状态
-    /// </summary>
-    [Required]
-    public bool Status { get; set; } = true;
+    public int types { get; set; } = 1;
 
     /// <summary>
     /// 广告位图片
     /// </summary>
-    public string ImgUrl { get; set; }
+    [StringLength(128)]
+    public string image_url { get; set; }
 
     /// <summary>
     /// 连接地址
     /// </summary>
-    public string LinkUrl { get; set; }
+    [StringLength(128)]
+    public string link_url { get; set; }
 
     /// <summary>
     /// 跳转方式
     /// </summary>
     [Required]
     [StringLength(32)]
-    public string Target { get; set; }
+    public string target { get; set; }
 
     /// <summary>
     /// 描述
     /// </summary>
-    public string Summary { get; set; }
+    [StringLength(512)]
+    public string remark { get; set; }
 
     /// <summary>
     /// 广告位代码
     /// </summary>
-    public string Codes { get; set; }
+    [StringLength(512)]
+    public string codes { get; set; }
 
     /// <summary>
     /// 是否开启时间限制
     /// </summary>
-    [Required]
-    public bool IsTimeLimit { get; set; } = false;
+    public bool time_limit { get; set; }
 
     /// <summary>
     /// 开始时间
     /// </summary>
-    public DateTime? BeginTime { get; set; }
+    public long begin_time { get; set; }
 
     /// <summary>
-    /// 结束时间
+    /// 结束时间（与表字段 end__time 保持一致）
     /// </summary>
-    public DateTime? EndTime { get; set; }
+    public long end__time { get; set; }
 
     /// <summary>
     /// 排序
     /// </summary>
     [Required]
-    public int Sort { get; set; } = 1;
+    public int od { get; set; } = 1;
 
     /// <summary>
     /// 广告点击率
     /// </summary>
-    [Required]
-    public int Hits { get; set; } = 0;
-
-    /// <summary>
-    /// 添加时间
-    /// </summary>
-    public DateTime CreateTime { get; set; } = DateTime.Now;
-
-    /// <summary>
-    /// 添加人
-    /// </summary>
-    public string CreateUser { get; set; }
-
-    /// <summary>
-    /// 修改时间
-    /// </summary>
-    public DateTime? UpdateTime { get; set; }
-
-    /// <summary>
-    /// 修改人
-    /// </summary>
-    public string UpdateUser { get; set; }
-
-
+    public int hits { get; set; }
 }

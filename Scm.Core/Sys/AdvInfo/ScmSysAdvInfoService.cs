@@ -60,10 +60,12 @@ public class ScmSysAdvInfoService : IApiService
     /// <param name="id"></param>
     /// <returns></returns>
     [HttpGet("{id}")]
-    public async Task<SysAdvInfoDto> GetAsync(long id)
+    public async Task<SysAdvInfoDvo> GetAsync(long id)
     {
-        var model = await _thisRepository.GetByIdAsync(id);
-        return model.Adapt<SysAdvInfoDto>();
+        return await _thisRepository.AsQueryable()
+            .Where(a => a.id == id)
+            .Select<SysAdvInfoDvo>()
+            .FirstAsync();
     }
 
     /// <summary>

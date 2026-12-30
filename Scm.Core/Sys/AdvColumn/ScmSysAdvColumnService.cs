@@ -1,7 +1,8 @@
 using Com.Scm.Dsa;
+using Com.Scm.Exceptions;
 using Com.Scm.Sys.Adv;
-using Com.Scm.Sys.SysAdvColumn.Dvo;
 using Com.Scm.Sys.SysAdvColumn.Dto;
+using Com.Scm.Sys.SysAdvColumn.Dvo;
 using Com.Scm.Utils;
 using Microsoft.AspNetCore.Mvc;
 using SqlSugar;
@@ -42,11 +43,11 @@ public class ScmSysAdvColumnService : IApiService
     /// 查询所有
     /// </summary>
     /// <returns></returns>
-    public async Task<List<SysAdvColumnDto>> GetListAsync(ScmSearchPageRequest param)
+    public async Task<List<SysAdvColumnDvo>> GetListAsync(ScmSearchPageRequest param)
     {
         return await _thisRepository.AsQueryable()
             .OrderBy(m => m.id, OrderByType.Desc)
-            .Select<SysAdvColumnDto>()
+            .Select<SysAdvColumnDvo>()
             .ToListAsync();
     }
 
@@ -56,11 +57,11 @@ public class ScmSysAdvColumnService : IApiService
     /// <param name="id"></param>
     /// <returns></returns>
     [HttpGet("{id}")]
-    public async Task<SysAdvColumnDto> GetAsync(long id)
+    public async Task<SysAdvColumnDvo> GetAsync(long id)
     {
         return await _thisRepository.AsQueryable()
             .Where(a => a.id == id)
-            .Select<SysAdvColumnDto>()
+            .Select<SysAdvColumnDvo>()
             .FirstAsync();
     }
 
@@ -71,20 +72,18 @@ public class ScmSysAdvColumnService : IApiService
     /// <returns></returns>
     public async Task<bool> AddAsync(SysAdvColumnDto model)
     {
-        if (model.ParentIdList.All(m => m != "0"))
+        if (model.pid > 0)
         {
-            model.ParentId = long.Parse(model.ParentIdList.Last());
-            var paramModel = await _thisRepository.GetByIdAsync(model.ParentId);
-            model.Layer = paramModel.layer + 1;
-            model.ParentIdList.Add(model.id.ToString());
-        }
-        else
-        {
-            model.ParentIdList = new List<string> { model.id.ToString() };
+            var parentDao = await _thisRepository.GetByIdAsync(model.pid);
+            if (parentDao == null)
+            {
+                throw new BusinessException("无效的上级栏目！");
+            }
+            model.layer = parentDao.layer + 1;
         }
 
         var upModel = await _thisRepository.GetFirstAsync(m => true, m => m.od);
-        model.Sort = upModel.od + 1;
+        model.od = (upModel == null ? 0 : upModel.od) + 1;
         return await _thisRepository.InsertAsync(model.Adapt<ScmAdvColumnDao>());
     }
 
@@ -95,14 +94,14 @@ public class ScmSysAdvColumnService : IApiService
     /// <returns></returns>
     public async Task<bool> UpdateAsync(SysAdvColumnDto model)
     {
-        if (model.ParentIdList.All(m => m != "0"))
+        if (model.pid > 0)
         {
-            model.ParentId = long.Parse(model.ParentIdList.Last());
-            model.ParentIdList.Add(model.id.ToString());
-        }
-        else
-        {
-            model.ParentIdList = new List<string> { model.id.ToString() };
+            var parentDao = await _thisRepository.GetByIdAsync(model.pid);
+            if (parentDao == null)
+            {
+                throw new BusinessException("无效的上级栏目！");
+            }
+            model.layer = parentDao.layer + 1;
         }
 
         var dao = await _thisRepository.GetByIdAsync(model.id);

@@ -1,8 +1,9 @@
-﻿using Com.Scm.Quartz;
+using Com.Scm.Quartz;
 using Com.Scm.Quartz.Dao;
 using Com.Scm.Quartz.Enums;
 using Com.Scm.Quartz.Service;
 using Com.Scm.Sys.Quartz.Dvo;
+using Com.Scm.Utils;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Com.Scm.Sys.Quartz;
@@ -31,9 +32,10 @@ public class ScmSysQuartzService : IApiService
     /// 获取任务列表
     /// </summary>
     /// <returns></returns>
-    public async Task<List<QuarzTaskJobDao>> GetPagesAsync(SearchRequest request)
+    public async Task<List<QuarzTaskJobDvo>> GetPagesAsync(SearchRequest request)
     {
-        return await _quartzHandle.GetJobs();
+        var list = await _quartzHandle.GetJobs();
+        return list.Adapt<List<QuarzTaskJobDvo>>();
     }
 
     /// <summary>

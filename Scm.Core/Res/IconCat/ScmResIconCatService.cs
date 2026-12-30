@@ -38,7 +38,7 @@ namespace Com.Scm.Res.IconCat
                 .WhereIF(!string.IsNullOrEmpty(request.key), m => m.name.Contains(request.key))
                 .OrderBy(m => m.od)
                 .Select<IconCatDvo>()
-                .ToPageAsync(request.page, request.limit);
+                .ToPageAsyncV2(request.page, request.limit);
         }
 
         /// <summary>

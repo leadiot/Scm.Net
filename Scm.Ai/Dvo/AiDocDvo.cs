@@ -1,15 +1,12 @@
-﻿namespace Com.Scm.Ai.Dvo
+using Com.Scm.Dvo;
+
+namespace Com.Scm.Ai.Dvo
 {
     /// <summary>
     /// 知识库文档
     /// </summary>
-    public class AiDocDto
+    public class AiDocDvo : ScmDataDvo
     {
-        /// <summary>
-        /// 唯一编号
-        /// </summary>
-        public long id { get; set; }
-
         /// <summary>
         /// 文档名称
         /// </summary>
@@ -44,15 +41,5 @@
         /// 备注
         /// </summary>
         public string remark { get; set; }
-
-        /// <summary>
-        /// 创建时间
-        /// </summary>
-        public long create_time { get; set; }
-
-        /// <summary>
-        /// 创建人员
-        /// </summary>
-        public long create_user { get; set; }
     }
 }

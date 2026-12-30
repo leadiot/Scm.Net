@@ -1,5 +1,6 @@
 using Com.Scm.Dsa;
 using Com.Scm.Sys.Adv;
+using Com.Scm.Sys.SysAdvColumn.Dvo;
 using Com.Scm.Sys.SysAdvColumn.Dto;
 using Com.Scm.Utils;
 using Microsoft.AspNetCore.Mvc;
@@ -29,12 +30,12 @@ public class ScmSysAdvColumnService : IApiService
     /// </summary>
     /// <param name="param"></param>
     /// <returns></returns>
-    public async Task<ScmPageResultDto<SysAdvColumnDto>> GetPagesAsync(ScmSearchPageRequest param)
+    public async Task<ScmPageResultDto<SysAdvColumnDvo>> GetPagesAsync(ScmSearchPageRequest param)
     {
         return await _thisRepository.AsQueryable()
             .WhereIF(!string.IsNullOrEmpty(param.key), m => m.namec.Contains(param.key))
-            .Select<SysAdvColumnDto>()
-            .ToPageAsync(param.page, param.limit);
+            .Select<SysAdvColumnDvo>()
+            .ToPageAsyncV2(param.page, param.limit);
     }
 
     /// <summary>
@@ -125,4 +126,3 @@ public class ScmSysAdvColumnService : IApiService
         return await _thisRepository.DeleteAsync(m => ids.ToListLong().Contains(m.id));
     }
 }
-

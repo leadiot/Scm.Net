@@ -36,7 +36,7 @@ public class ScmSysVoteHeaderService : ApiService
             .AsQueryable()
             .WhereIF(!string.IsNullOrEmpty(param.key), m => m.title.Contains(param.key))
             .Select<SysVoteHeaderDvo>()
-            .ToPageAsync(param.page, param.limit);
+            .ToPageAsyncV2(param.page, param.limit);
         return query;
     }
 

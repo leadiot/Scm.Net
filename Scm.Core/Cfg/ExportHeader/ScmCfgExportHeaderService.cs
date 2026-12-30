@@ -1,4 +1,5 @@
 ﻿using Com.Scm.Cfg.Export;
+using Com.Scm.Cfg.ExportHeader.Dvo;
 using Com.Scm.Dsa;
 using Com.Scm.Exceptions;
 using Com.Scm.Service;
@@ -30,12 +31,12 @@ namespace Com.Scm.Cfg.ExportHeader
         /// </summary>
         /// <param name="param"></param>
         /// <returns></returns>
-        public async Task<ScmPageResultDto<ExportHeaderDto>> GetPagesAsync(ScmSearchPageRequest param)
+        public async Task<ScmPageResultDto<ExportHeaderDvo>> GetPagesAsync(ScmSearchPageRequest param)
         {
             return await _thisRepository.AsQueryable()
                 .WhereIF(!string.IsNullOrEmpty(param.key), m => m.names.Contains(param.key))
-                .Select<ExportHeaderDto>()
-                .ToPageAsync(param.page, param.limit);
+                .Select<ExportHeaderDvo>()
+                .ToPageAsyncV2(param.page, param.limit);
         }
 
         /// <summary>

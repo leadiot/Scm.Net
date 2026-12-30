@@ -31,13 +31,13 @@ public class ScmAdmDicHeaderService : ApiService
     /// </summary>
     /// <param name="request"></param>
     /// <returns></returns>
-    public async Task<ScmPageResultDto<AdmDicHeaderDto>> GetPagesAsync(SearchReuqest request)
+    public async Task<ScmPageResultDto<AdmDicHeaderDvo>> GetPagesAsync(SearchReuqest request)
     {
         var query = await _thisRepository.AsQueryable()
             .WhereIF(!request.IsAllStatus(), a => a.row_status == request.row_status)
             .WhereIF(!string.IsNullOrEmpty(request.key), m => m.namec.Contains(request.key))
-            .Select<AdmDicHeaderDto>()
-            .ToPageAsync(request.page, request.limit);
+            .Select<AdmDicHeaderDvo>()
+            .ToPageAsyncV2(request.page, request.limit);
         return query;
     }
 
@@ -132,4 +132,3 @@ public class ScmAdmDicHeaderService : ApiService
         return await DeleteRecordAsync(_thisRepository, ids.ToListLong());
     }
 }
-

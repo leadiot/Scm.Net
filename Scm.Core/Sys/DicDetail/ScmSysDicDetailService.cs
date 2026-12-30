@@ -33,7 +33,7 @@ public class ScmSysDicDetailService : ApiService
     /// </summary>
     /// <param name="request"></param>
     /// <returns></returns>
-    public async Task<ScmPageResultDto<DicDetailDto>> GetPagesAsync(SearchRequest request)
+    public async Task<ScmPageResultDto<DicDetailDvo>> GetPagesAsync(SearchRequest request)
     {
         if (!string.IsNullOrEmpty(request.codec))
         {
@@ -48,8 +48,8 @@ public class ScmSysDicDetailService : ApiService
             .WhereIF(!string.IsNullOrEmpty(request.key), m => m.namec.Contains(request.key))
             .WhereIF(IsNormalId(request.id), m => m.dic_header_id == request.id)
             .WhereIF(request.tag != 0, m => m.tag == request.tag)
-            .Select<DicDetailDto>()
-            .ToPageAsync(request.page, request.limit);
+            .Select<DicDetailDvo>()
+            .ToPageAsyncV2(request.page, request.limit);
         return result;
     }
 

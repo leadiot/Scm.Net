@@ -32,14 +32,14 @@ namespace Com.Scm.Cfg.ExportDetail
         /// </summary>
         /// <param name="request"></param>
         /// <returns></returns>
-        public async Task<ScmPageResultDto<ExportDetailDto>> GetPagesAsync(SearchRequest request)
+        public async Task<ScmPageResultDto<ExportDetailDvo>> GetPagesAsync(SearchRequest request)
         {
             var hid = request.hid;
             var result = await _thisRepository.AsQueryable()
                 .WhereIF(!string.IsNullOrEmpty(request.key), m => m.namec.Contains(request.key))
                 .WhereIF(IsNormalId(request.hid), m => m.export_id == hid)
-                .Select<ExportDetailDto>()
-                .ToPageAsync(request.page, request.limit);
+                .Select<ExportDetailDvo>()
+                .ToPageAsyncV2(request.page, request.limit);
             return result;
         }
 

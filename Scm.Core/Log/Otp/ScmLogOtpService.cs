@@ -41,7 +41,7 @@ namespace Com.Scm.Log.Sms
                 //.WhereIF(!string.IsNullOrEmpty(request.key), a => a.text.Contains(request.key))
                 .OrderBy(a => a.id)
                 .Select<LogOtpDvo>()
-                .ToPageAsync(request.page, request.limit);
+                .ToPageAsyncV2(request.page, request.limit);
 
             Prepare(result.items);
             return result;

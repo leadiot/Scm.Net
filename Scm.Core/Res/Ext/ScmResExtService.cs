@@ -44,7 +44,7 @@ namespace Com.Scm.Res.Ext
                 .WhereIF(!string.IsNullOrEmpty(request.key), a => a.codec.Contains(request.key))
                 .OrderBy(m => m.id)
                 .Select<ScmResExtDvo>()
-                .ToPageAsync(request.page, request.limit);
+                .ToPageAsyncV2(request.page, request.limit);
 
             Prepare(result.items);
             return result;

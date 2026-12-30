@@ -60,14 +60,14 @@ namespace Com.Scm.Ai.Doc
         /// </summary>
         /// <param name="param"></param>
         /// <returns></returns>
-        public async Task<ScmPageResultDto<AiDocDto>> GetPagesAsync(SearchRequest param)
+        public async Task<ScmPageResultDto<AiDocDvo>> GetPagesAsync(SearchRequest param)
         {
             var query = await _sqlClient.Queryable<ScmAiDocDao>()
                 .WhereIF(!string.IsNullOrEmpty(param.key), m => m.names.Contains(param.key))
                 .WhereIF(param.status >= 0, m => m.status == (AiDocStatusEnum)param.status)
                 .OrderBy(m => m.id, OrderByType.Desc)
-                .Select<AiDocDto>()
-                .ToPageAsync(param.page, param.limit);
+                .Select<AiDocDvo>()
+                .ToPageAsyncV2(param.page, param.limit);
 
             return query;
         }
@@ -78,7 +78,7 @@ namespace Com.Scm.Ai.Doc
         /// <param name="request"></param>
         /// <returns></returns>
         [HttpPost]
-        public async Task<AiDocDto> UploadAsync([FromForm] AiDocUploadRequest request)
+        public async Task<AiDocDvo> UploadAsync([FromForm] AiDocUploadRequest request)
         {
             var files = _httpContextAccessor.HttpContext?.Request.Form.Files;
             if (files == null || files.Count == 0)
@@ -129,10 +129,10 @@ namespace Com.Scm.Ai.Doc
         /// <param name="id"></param>
         /// <returns></returns>
         [HttpGet("{id}")]
-        public async Task<AiDocDto> GetAsync(long id)
+        public async Task<AiDocDvo> GetAsync(long id)
         {
             return await _sqlClient.Queryable<ScmAiDocDao>()
-                .Select<AiDocDto>()
+                .Select<AiDocDvo>()
                 .FirstAsync(m => m.id == id);
         }
 

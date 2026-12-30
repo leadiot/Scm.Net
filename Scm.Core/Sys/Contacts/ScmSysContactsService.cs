@@ -48,7 +48,7 @@ namespace Com.Scm.Sys.Contacts
                 .WhereIF(!string.IsNullOrEmpty(request.key), a => a.title.Contains(request.key))
                 .OrderBy(m => m.id)
                 .Select<ScmSysContactsDvo>()
-                .ToPageAsync(request.page, request.limit);
+                .ToPageAsyncV2(request.page, request.limit);
 
             return result;
         }

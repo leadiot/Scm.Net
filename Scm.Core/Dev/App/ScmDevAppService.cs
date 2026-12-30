@@ -42,7 +42,7 @@ namespace Com.Scm.Dev.App
                 .WhereIF(!string.IsNullOrEmpty(request.key), a => a.name.Contains(request.key))
                 .OrderBy(a => a.id)
                 .Select<AppDvo>()
-                .ToPageAsync(request.page, request.limit);
+                .ToPageAsyncV2(request.page, request.limit);
 
             Prepare(result.items);
             return result;

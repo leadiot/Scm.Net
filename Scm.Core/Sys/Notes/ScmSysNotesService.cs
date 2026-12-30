@@ -52,7 +52,7 @@ namespace Com.Scm.Sys.Notes
                 .WhereIF(request.types != ScmNotesTypeEnum.None, a => a.types == request.types)
                 .OrderBy(m => m.id)
                 .Select<NotesBasicDvo>()
-                .ToPageAsync(request.page, request.limit);
+                .ToPageAsyncV2(request.page, request.limit);
 
             Prepare(result.items);
             return result;

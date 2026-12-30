@@ -51,7 +51,7 @@ namespace Com.Scm.Samples.Demo
                 .WhereIF(!isEmpty && !isCodes, a => a.codec.Contains(request.key) || a.names.Contains(request.key))
                 .OrderByDescending(a => a.id)
                 .Select<DemoDvo>()
-                .ToPageAsync(request.page, request.limit);
+                .ToPageAsyncV2(request.page, request.limit);
 
             Prepare(result.items);
             return result;

@@ -37,7 +37,7 @@ public class ScmUrOrganizeService : ApiService
         var query = await _thisRepository.AsQueryable()
             .WhereIF(!string.IsNullOrEmpty(param.key), m => m.namec.Contains(param.key))
             .Select<OrganizeDvo>()
-            .ToPageAsync(param.page, param.limit);
+            .ToPageAsyncV2(param.page, param.limit);
 
         Prepare(query.items);
         return query;

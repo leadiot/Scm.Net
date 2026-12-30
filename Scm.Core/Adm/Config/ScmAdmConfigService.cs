@@ -36,7 +36,7 @@ namespace Com.Scm.Adm.Config
         /// <param name="request"></param>
         /// <returns></returns>
         [HttpGet]
-        public async Task<ScmPageResultDto<AdmConfigDto>> GetPagesAsync(SearchRequest request)
+        public async Task<ScmPageResultDto<AdmConfigDvo>> GetPagesAsync(SearchRequest request)
         {
             var user = _jwtHolder.GetToken();
 
@@ -45,8 +45,8 @@ namespace Com.Scm.Adm.Config
                 .Where(a => (a.user_id == user.user_id || a.user_id == UserDto.SYS_ID) && a.row_status == ScmRowStatusEnum.Enabled)
                 .WhereIF(request.client != ScmClientTypeEnum.None, a => a.client == request.client)
                 .WhereIF(IsNormalId(request.id), a => a.cat_id == request.id)
-                .Select<AdmConfigDto>()
-                .ToPageAsync(request.page, request.limit);
+                .Select<AdmConfigDvo>()
+                .ToPageAsyncV2(request.page, request.limit);
         }
 
         /// <summary>

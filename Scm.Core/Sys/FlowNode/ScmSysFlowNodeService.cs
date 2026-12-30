@@ -27,12 +27,12 @@ namespace Com.Scm.Sys.FlowNode
         /// </summary>
         /// <param name="param"></param>
         /// <returns></returns>
-        public async Task<ScmPageResultDto<SysFlowNodeDto>> GetPagesAsync(SearchRequest param)
+        public async Task<ScmPageResultDto<SysFlowNodeDvo>> GetPagesAsync(SearchRequest param)
         {
             var query = await _thisRepository.AsQueryable()
                 //.WhereIF(!string.IsNullOrEmpty(param.key), m => m.title.Contains(param.key))
-                .Select<SysFlowNodeDto>()
-                .ToPageAsync(param.page, param.limit);
+                .Select<SysFlowNodeDvo>()
+                .ToPageAsyncV2(param.page, param.limit);
             return query;
         }
 

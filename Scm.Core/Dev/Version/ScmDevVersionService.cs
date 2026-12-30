@@ -38,7 +38,7 @@ namespace Com.Scm.Dev.Version
                 .WhereIF(request.client != Enums.ScmClientTypeEnum.None, a => a.client == request.client)
                 .OrderByDescending(m => m.id)
                 .Select<VerHeaderDvo>()
-                .ToPageAsync(request.page, request.limit);
+                .ToPageAsyncV2(request.page, request.limit);
 
             Prepare(result.items);
             return result;

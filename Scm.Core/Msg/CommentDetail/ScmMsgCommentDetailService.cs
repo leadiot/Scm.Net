@@ -38,7 +38,7 @@ namespace Com.Scm.Msg.CommentDetail
                 .WhereIF(!request.IsAllStatus(), a => a.row_status == request.row_status)
                 .OrderBy(m => m.id)
                 .Select<CommentDetailDvo>()
-                .ToPageAsync(request.page, request.limit);
+                .ToPageAsyncV2(request.page, request.limit);
             return query;
         }
 

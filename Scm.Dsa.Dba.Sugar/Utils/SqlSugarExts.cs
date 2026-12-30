@@ -5,14 +5,14 @@ namespace Com.Scm.Utils
 {
     public static class SqlSugarExts
     {
-        public static async Task<ScmPageResultDto<T>> ToPageAsync<T>(this ISugarQueryable<T> query, int pageIndex, int pageSize, bool isMapper = false)
+        public static async Task<ScmPageResultDto<T>> ToPageAsyncV2<T>(this ISugarQueryable<T> query, int pageIndex, int pageSize)
         {
             RefAsync<int> totalItems = 0;
             var items = await query.ToPageListAsync(pageIndex, pageSize, totalItems);
             var totalPages = (int)Math.Ceiling(totalItems / (double)pageSize);
             return new ScmPageResultDto<T>()
             {
-                items = isMapper ? items.Adapt<List<T>>() : items,
+                items = items,
                 total_items = totalItems,
                 total_pages = totalPages
             };

@@ -35,7 +35,7 @@ namespace Com.Scm.Sys.ConfigKey
         /// <param name="request"></param>
         /// <returns></returns>
         [HttpGet]
-        public async Task<ScmPageResultDto<ConfigKeyDto>> GetPagesAsync(SearchRequest request)
+        public async Task<ScmPageResultDto<ConfigKeyDvo>> GetPagesAsync(SearchRequest request)
         {
             return await _thisRepository
                 .AsQueryable()
@@ -43,8 +43,8 @@ namespace Com.Scm.Sys.ConfigKey
                 .WhereIF(IsNormalId(request.cat_id), a => a.cat_id == request.cat_id)
                 .WhereIF(request.client != ScmClientTypeEnum.None, a => a.client == request.client)
                 .WhereIF(!string.IsNullOrEmpty(request.key), a => a.ToString().Contains(request.key))
-                .Select<ConfigKeyDto>()
-                .ToPageAsync(request.page, request.limit);
+                .Select<ConfigKeyDvo>()
+                .ToPageAsyncV2(request.page, request.limit);
         }
 
         /// <summary>

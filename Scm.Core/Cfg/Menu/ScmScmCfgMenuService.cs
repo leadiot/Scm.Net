@@ -32,11 +32,11 @@ namespace Com.Scm.Cfg.Menu
         /// </summary>
         /// <param name="request"></param>
         /// <returns></returns>
-        public async Task<ScmPageResultDto<CfgMenuDto>> GetPagesAsync(ScmSearchPageRequest request)
+        public async Task<ScmPageResultDto<CfgMenuDvo>> GetPagesAsync(ScmSearchPageRequest request)
         {
             return await _thisRepository.AsQueryable()
-                .Select<CfgMenuDto>()
-                .ToPageAsync(request.page, request.limit);
+                .Select<CfgMenuDvo>()
+                .ToPageAsyncV2(request.page, request.limit);
         }
 
         /// <summary>

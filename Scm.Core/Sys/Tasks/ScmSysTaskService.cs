@@ -43,7 +43,7 @@ namespace Com.Scm.Sys.Tasks
                 .WhereIF(!string.IsNullOrEmpty(request.key), a => a.codes.Contains(request.key) || a.names.Contains(request.key))
                 .OrderBy(a => a.id)
                 .Select<TaskDvo>()
-                .ToPageAsync(request.page, request.limit);
+                .ToPageAsyncV2(request.page, request.limit);
 
             Prepare(result.items);
             return result;

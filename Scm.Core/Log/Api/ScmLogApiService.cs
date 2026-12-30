@@ -48,7 +48,7 @@ namespace Com.Scm.Log.Api
                 .WhereIF(param.Type != 0, m => m.types == (ScmLogTypesEnum)param.Type)
                 .OrderByDescending(m => m.id)
                 .Select<ScmLogApiDvo>()
-                .ToPageAsync(param.page, param.limit);
+                .ToPageAsyncV2(param.page, param.limit);
             foreach (var item in result.items)
             {
                 item.LevelName = item.level.ToString();

@@ -1,40 +1,51 @@
 using Com.Scm.Dvo;
+using Com.Scm.Workflow;
 
 namespace Com.Scm.Sys.FlowNode.Dvo
 {
     /// <summary>
-    /// 工作流
+    /// 工作流节点
     /// </summary>
     public class SysFlowNodeDvo : ScmDataDvo
     {
         /// <summary>
-        /// 流程类型
+        /// 流程ID
         /// </summary>
-        public long type { get; set; }
+        public long flow_id { get; set; }
 
         /// <summary>
-        /// 流程名称
+        /// 节点类型
         /// </summary>
-        public string title { get; set; }
+        public FlowNodeTypesEnum types { get; set; }
 
         /// <summary>
-        /// 图标
+        /// 节点名称
         /// </summary>
-        public string icon { get; set; }
+        public string names { get; set; }
 
         /// <summary>
-        /// 审批被拒后状态
+        /// 显示排序
         /// </summary>
-        public int refused { get; set; } = 1;
+        public int od { get; set; }
 
         /// <summary>
-        /// 流程说明
+        /// 上级节点
         /// </summary>
-        public string summary { get; set; }
+        public long pid { get; set; }
 
         /// <summary>
-        /// 具体流程Json
+        /// 用户列表
         /// </summary>
-        public string flow { get; set; }
+        public List<string> user_list { get; set; }
+
+        /// <summary>
+        /// 角色列表
+        /// </summary>
+        public List<string> role_list { get; set; }
+
+        /// <summary>
+        /// 节点参数
+        /// </summary>
+        public List<string> args { get; set; }
     }
 }

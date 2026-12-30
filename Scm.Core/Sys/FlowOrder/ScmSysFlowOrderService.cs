@@ -39,7 +39,7 @@ namespace Com.Scm.Flow
                 .WhereIF(!string.IsNullOrEmpty(request.key), a => a.namec.Contains(request.key))
                 .OrderBy(m => m.id)
                 .Select<ScmFlowOrderDvo>()
-                .ToPageAsync(request.page, request.limit);
+                .ToPageAsyncV2(request.page, request.limit);
 
             Prepare(result.items);
             return result;

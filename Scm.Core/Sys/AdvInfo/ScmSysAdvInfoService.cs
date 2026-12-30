@@ -1,5 +1,6 @@
 using Com.Scm.Dsa;
 using Com.Scm.Sys.Adv;
+using Com.Scm.Sys.SysAdvInfo.Dvo;
 using Com.Scm.Sys.DicDetail.Dvo;
 using Com.Scm.Sys.SysAdvInfo.Dto;
 using Com.Scm.Utils;
@@ -34,7 +35,7 @@ public class ScmSysAdvInfoService : IApiService
     /// </summary>
     /// <param name="param"></param>
     /// <returns></returns>
-    public async Task<ScmPageResultDto<SysAdvInfoDto>> GetPagesAsync(SearchRequest param)
+    public async Task<ScmPageResultDto<SysAdvInfoDvo>> GetPagesAsync(SearchRequest param)
     {
         if (!string.IsNullOrEmpty(param.codec))
         {
@@ -48,8 +49,8 @@ public class ScmSysAdvInfoService : IApiService
             .WhereIF(!string.IsNullOrEmpty(param.key), m => m.title.Contains(param.key))
             .WhereIF(param.id != 0, m => m.column_id == param.id)
             .OrderBy(m => new { m.id, m.od }, OrderByType.Desc)
-            .Select<SysAdvInfoDto>()
-            .ToPageAsync(param.page, param.limit);
+            .Select<SysAdvInfoDvo>()
+            .ToPageAsyncV2(param.page, param.limit);
         return query;
     }
 

@@ -57,7 +57,7 @@ namespace Com.Scm.Samples.Book
                 .Select<SamplesBookDvo>()
                 .ToPageAsync(request.page, request.limit);
 
-            Prepare(result.Items);
+            Prepare(result.items);
             return result;
         }
 

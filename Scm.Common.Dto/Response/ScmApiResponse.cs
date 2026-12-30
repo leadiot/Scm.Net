@@ -1,35 +1,51 @@
-﻿namespace Com.Scm.Response
+using System;
+
+namespace Com.Scm.Response
 {
+    /// <summary>
+    /// API 统一响应信封
+    /// 字段名统一使用 snake_case，与 DTO / 数据库列名保持一致，避免跨语言序列化歧义。
+    /// </summary>
     public class ScmApiResponse : ScmResponse
     {
         /// <summary>
         /// 处理结果
         /// </summary>
-        public bool Success { get { return _rr; } set { _rr = value; } }
+        public bool success { get { return _rr; } set { _rr = value; } }
 
         /// <summary>
-        /// 返回代码
+        /// 返回代码：0 表示成功，非 0 为业务错误码（与 HTTP 状态码解耦）
         /// </summary>
-        public int Code { get { return _rc; } set { _rc = value; } }
+        public int code { get { return _rc; } set { _rc = value; } }
 
         /// <summary>
-        /// 返回消息
+        /// 返回消息：按请求语种渲染后的文本，未接入译文时可为空
         /// </summary>
-        public string Message { get { return _rm; } set { _rm = value; } }
+        public string message { get { return _rm; } set { _rm = value; } }
 
         /// <summary>
-        /// 机器可读的业务状态键（多语言场景优先使用，避免返回本地化文本）
+        /// 机器可读的业务状态键（如 api.state.ur.user.notfound），不随语种变化
         /// </summary>
-        public string State { get; set; }
+        public string state { get; set; }
 
         /// <summary>
         /// 请求路径
         /// </summary>
-        public string Path { get; set; }
+        public string path { get; set; }
 
         /// <summary>
-        /// 响应时间
+        /// 响应时间（毫秒时间戳）
         /// </summary>
-        public long Time { get; set; }
+        public long time { get; set; }
+
+        /// <summary>
+        /// 链路跟踪标识
+        /// </summary>
+        public string trace_id { get; set; }
+
+        public ScmApiResponse()
+        {
+            time = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        }
     }
 }

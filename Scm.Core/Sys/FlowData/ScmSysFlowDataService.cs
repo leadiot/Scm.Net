@@ -46,7 +46,7 @@ namespace Com.Scm.Sys.FlowData
                 .Select<ScmFlowDataDvo>()
                 .ToPageAsync(request.page, request.limit);
 
-            Prepare(result.Items);
+            Prepare(result.items);
             return result;
         }
 

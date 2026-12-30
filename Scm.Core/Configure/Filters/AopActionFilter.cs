@@ -1,6 +1,7 @@
 ﻿using Com.Scm.Config;
 using Com.Scm.Enums;
 using Com.Scm.Filters;
+using Com.Scm.Response;
 using Com.Scm.Token;
 using Com.Scm.Utils;
 using Microsoft.AspNetCore.Authorization;
@@ -267,8 +268,8 @@ namespace Com.Scm.Configure.Filters
             }
             #endregion
 
-            //返回统一格式
-            if (isObject && !SkipJsonResult(context))
+            //返回统一格式：已是响应信封（ScmResponse 及其子类）的结果不再重复包装
+            if (isObject && !SkipJsonResult(context) && actionData is not ScmResponse)
             {
                 actionResult.Result = new JsonResult(ServerUtils.Success(actionData));
             }

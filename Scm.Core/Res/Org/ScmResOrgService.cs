@@ -40,7 +40,7 @@ namespace Com.Scm.Res.Org
                 .Select<ScmResOrgDvo>()
                 .ToPageAsync(request.page, request.limit);
 
-            Prepare(result.Items);
+            Prepare(result.items);
             return result;
         }
 

@@ -40,7 +40,7 @@ namespace Com.Scm.Dr.Web
                 .Select<ScmDrWebDailyDvo>()
                 .ToPageAsync(request.page, request.limit);
 
-            Prepare(result.Items);
+            Prepare(result.items);
             return result;
         }
 

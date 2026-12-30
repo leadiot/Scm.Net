@@ -49,7 +49,7 @@ namespace Com.Scm.Log.Api
                 .OrderByDescending(m => m.id)
                 .Select<ScmLogApiDvo>()
                 .ToPageAsync(param.page, param.limit);
-            foreach (var item in result.Items)
+            foreach (var item in result.items)
             {
                 item.LevelName = item.level.ToString();
             }

@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 
 namespace Com.Scm.Response
 {
@@ -7,13 +7,13 @@ namespace Com.Scm.Response
         /// <summary>
         /// 返回列表
         /// </summary>
-        public List<T> Data { get; set; }
+        public List<T> data { get; set; }
 
         public void SetSuccess(List<T> list)
         {
             _rr = true;
             _rc = 0;
-            Data = list;
+            data = list;
         }
     }
 }

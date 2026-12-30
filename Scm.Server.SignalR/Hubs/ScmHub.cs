@@ -117,7 +117,7 @@ namespace Com.Scm.Hubs
         /// <returns></returns>
         public async Task SendMessage(long userId, int qty)
         {
-            var response = new ScmResultResponse<int>() { Data = qty };
+            var response = new ScmResultResponse<int>() { data = qty };
             await SendAsync(userId, "ReceiveMessage", response);
         }
 
@@ -129,7 +129,7 @@ namespace Com.Scm.Hubs
         /// <returns></returns>
         public async Task SendNotice(long userId, int qty)
         {
-            var response = new ScmResultResponse<int>() { Data = qty };
+            var response = new ScmResultResponse<int>() { data = qty };
             await SendAsync(userId, "ReceiveNotice", response);
         }
 

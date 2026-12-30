@@ -54,7 +54,7 @@ namespace Com.Scm.Controllers
 
                 fileList.Add(item);
             }
-            dvo.Items = fileList;
+            dvo.items = fileList;
 
             return dvo;
         }
@@ -153,7 +153,7 @@ namespace Com.Scm.Controllers
             fileList.Add(new FileDvo { name = "音乐", path = "~music" });
             fileList.Add(new FileDvo { name = "视频", path = "~videos" });
             fileList.Add(new FileDvo { name = "下载", path = "~downloads" });
-            dvo.Items = fileList;
+            dvo.items = fileList;
 
             return dvo;
         }
@@ -587,9 +587,9 @@ namespace Com.Scm.Controllers
             }
 
             var qty = dirQty + docQty;
-            result.TotalItems = qty;
-            result.TotalPages = (qty - 1 + limit) / limit;
-            result.Items = list;
+            result.total_items = qty;
+            result.total_pages = (qty - 1 + limit) / limit;
+            result.items = list;
 
             return result;
         }
@@ -637,9 +637,9 @@ namespace Com.Scm.Controllers
             }
 
             var qty = dirQty;
-            result.TotalItems = qty;
-            result.TotalPages = (qty - 1 + limit) / limit;
-            result.Items = list;
+            result.total_items = qty;
+            result.total_pages = (qty - 1 + limit) / limit;
+            result.items = list;
 
             return result;
         }
@@ -687,9 +687,9 @@ namespace Com.Scm.Controllers
             }
 
             var qty = docQty;
-            result.TotalItems = qty;
-            result.TotalPages = (qty - 1 + limit) / limit;
-            result.Items = list;
+            result.total_items = qty;
+            result.total_pages = (qty - 1 + limit) / limit;
+            result.items = list;
 
             return result;
         }

@@ -9,155 +9,18 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.Extensions.Hosting;
-using Microsoft.Extensions.Logging;
-using System.Net;
 
 namespace Com.Scm.Configure.Filters
 {
     /// <summary>
-    /// 全局异常处理过滤器
-    /// </summary>
-    public class GlobalExceptionHandlerFilter : IExceptionFilter
-    {
-        private readonly IWebHostEnvironment _hostEnvironment;
-        private readonly ILogger<GlobalExceptionHandlerFilter> _logger;
-
-        public GlobalExceptionHandlerFilter(
-            IWebHostEnvironment hostEnvironment,
-            ILogger<GlobalExceptionHandlerFilter> logger)
-        {
-            _hostEnvironment = hostEnvironment;
-            _logger = logger;
-        }
-
-        public void OnException(ExceptionContext context)
-        {
-            if (context.ExceptionHandled)
-            {
-                return;
-            }
-
-            var exception = context.Exception;
-            var request = context.HttpContext.Request;
-
-            // 记录异常日志
-            LogException(context, exception, request);
-
-            // 构建统一响应
-            var result = BuildErrorResponse(exception, request);
-
-            context.Result = new JsonResult(result)
-            {
-                StatusCode = GetHttpStatusCode(exception)
-            };
-
-            context.ExceptionHandled = true;
-        }
-
-        /// <summary>
-        /// 记录异常日志
-        /// </summary>
-        private void LogException(ExceptionContext context, Exception exception, HttpRequest request)
-        {
-            var controllerName = (context.ActionDescriptor as ControllerActionDescriptor)?.ControllerName ?? "Unknown";
-            var actionName = (context.ActionDescriptor as ControllerActionDescriptor)?.ActionName ?? "Unknown";
-
-            _logger.LogError(exception,
-                "[API异常] {Controller}/{Action} | {Method} {Path} | {Message}",
-                controllerName,
-                actionName,
-                request.Method,
-                request.Path,
-                exception.Message);
-        }
-
-        /// <summary>
-        /// 构建错误响应
-        /// </summary>
-        private ApiResult BuildErrorResponse(Exception exception, HttpRequest request)
-        {
-            var result = new ApiResult
-            {
-                Path = request.Path,
-                Success = false
-            };
-
-            switch (exception)
-            {
-                case ValidationException ex:
-                    result.Code = ex.Code;
-                    result.Message = ex.Message;
-                    break;
-
-                case NotFoundException ex:
-                    result.Code = ex.Code;
-                    result.Message = ex.Message;
-                    break;
-
-                case UnauthorizedException ex:
-                    result.Code = ex.Code;
-                    result.Message = ex.Message;
-                    break;
-
-                case ForbiddenException ex:
-                    result.Code = ex.Code;
-                    result.Message = ex.Message;
-                    break;
-
-                case BusinessException ex:
-                    result.Code = ex.Code;
-                    result.Message = ex.Message;
-                    break;
-
-                case ApiException ex:
-                    result.Code = ex.Code;
-                    result.Message = ex.Message;
-                    break;
-
-                default:
-                    // 生产环境隐藏详细错误信息
-                    if (_hostEnvironment.IsProduction())
-                    {
-                        result.Code = (int)ResultCodeEnum.InternalServerError;
-                        result.Message = "服务器内部错误，请稍后重试";
-                    }
-                    else
-                    {
-                        result.Code = (int)ResultCodeEnum.InternalServerError;
-                        result.Message = $"[{exception.GetType().Name}] {exception.Message}";
-                    }
-                    break;
-            }
-
-            return result;
-        }
-
-        /// <summary>
-        /// 获取 HTTP 状态码
-        /// </summary>
-        private int GetHttpStatusCode(Exception exception)
-        {
-            return exception switch
-            {
-                ValidationException => (int)HttpStatusCode.BadRequest,
-                NotFoundException => (int)HttpStatusCode.NotFound,
-                UnauthorizedException => (int)HttpStatusCode.Unauthorized,
-                ForbiddenException => (int)HttpStatusCode.Forbidden,
-                BusinessException => (int)HttpStatusCode.OK,
-                ApiException => (int)HttpStatusCode.OK,
-                _ => (int)HttpStatusCode.InternalServerError
-            };
-        }
-    }
-
-    /// <summary>
-    /// 全局异常处理
+    /// 全局异常过滤器
+    /// 所有 API 异常的唯一出口：统一信封、统一 HTTP 状态码、统一日志
     /// </summary>
     public class GlobalExceptionFilter : IAsyncExceptionFilter
     {
-        readonly IWebHostEnvironment _hostEnvironment;
-        private ILogService _logService;
-        private IJwtTokenHolder _jwtHolder;
+        private readonly IWebHostEnvironment _hostEnvironment;
+        private readonly ILogService _logService;
+        private readonly IJwtTokenHolder _jwtHolder;
 
         public GlobalExceptionFilter(IWebHostEnvironment hostEnvironment
             , ILogService logService
@@ -175,110 +38,105 @@ namespace Com.Scm.Configure.Filters
                 return;
             }
 
-            var token = _jwtHolder.GetToken();
+            var exception = context.Exception;
+            var request = context.HttpContext.Request;
 
-            #region 保存异常日志
-            var type = (context.ActionDescriptor as ControllerActionDescriptor)?.ControllerTypeInfo.AsType();
-            if (type != null)
-            {
-                var userAgent = context.HttpContext.Request.Headers["User-Agent"].ToString();
-                var now = DateTime.Now;
-                var logInfo = new LogInfo()
-                {
-                    level = ScmLogLevelEnum.Error,
-                    types = ScmLogTypesEnum.Operate,
-                    module = type.FullName,
-                    method = context.HttpContext.Request.Method,
-                    operate_user = token.user_name,
-                    ip = context.HttpContext.Connection.RemoteIpAddress?.ToString(),
-                    url = context.HttpContext.Request.Path + context.HttpContext.Request.QueryString,
-                    browser = ServerUtils.GetBrowser(userAgent),
-                    agent = userAgent,
-                    message = context.Exception.Message,
-                    operate_date = TimeUtils.FormatDate(now),
-                    operate_time = TimeUtils.GetUnixTime(now),
-                };
-                //保存日志信息
-                await _logService.LogAsync(logInfo);
-            }
-            #endregion
+            var result = BuildResponse(exception, context.HttpContext);
+            await SaveLogAsync(context, exception);
 
-            var result = new ScmApiResponse();
-            if (context.Exception is BusinessException e)
+            context.Result = new JsonResult(result)
             {
-                result.Code = e.Code;
-                result.State = e.State;
-                // 状态异常只下发状态键，不下发中文文本；中文异常保持原样兼容旧客户端
-                result.Message = e.State ?? e.Message;
-            }
-            else
-            {
-                result.Code = (int)HttpStatusCode.InternalServerError;
-                result.Message = context.Exception.Message;
-            }
-
-            context.Result = new JsonResult(result);
+                StatusCode = GetHttpStatusCode(exception)
+            };
             context.ExceptionHandled = true;
         }
-    }
 
-    /// <summary>
-    /// 异步全局异常过滤器
-    /// </summary>
-    public class AsyncGlobalExceptionHandlerFilter : IAsyncExceptionFilter
-    {
-        private readonly IWebHostEnvironment _hostEnvironment;
-        private readonly ILogger<AsyncGlobalExceptionHandlerFilter> _logger;
-
-        public AsyncGlobalExceptionHandlerFilter(
-            IWebHostEnvironment hostEnvironment,
-            ILogger<AsyncGlobalExceptionHandlerFilter> logger)
+        /// <summary>
+        /// 构建统一错误响应
+        /// </summary>
+        private ScmApiResponse BuildResponse(Exception exception, HttpContext httpContext)
         {
-            _hostEnvironment = hostEnvironment;
-            _logger = logger;
+            var result = new ScmApiResponse
+            {
+                success = false,
+                path = httpContext.Request.Path,
+                trace_id = httpContext.TraceIdentifier
+            };
+
+            switch (exception)
+            {
+                case BusinessException ex:
+                    result.code = ex.Code;
+                    result.state = ex.State;
+                    // 带状态键的异常由客户端按 state 渲染，不下发状态键文本
+                    result.message = ex.State == null ? ex.Message : null;
+                    break;
+
+                case ApiException ex:
+                    result.code = ex.Code;
+                    result.message = ex.Message;
+                    break;
+
+                default:
+                    result.code = (int)ResultCodeEnum.InternalServerError;
+                    // 生产环境隐藏详细错误信息
+                    result.message = _hostEnvironment.IsProduction()
+                        ? "服务器内部错误，请稍后重试"
+                        : $"[{exception.GetType().Name}] {exception.Message}";
+                    break;
+            }
+
+            return result;
         }
 
-        public async Task OnExceptionAsync(ExceptionContext context)
+        /// <summary>
+        /// 获取 HTTP 状态码：业务拒绝返回 200，传输/鉴权类错误按语义返回
+        /// </summary>
+        private static int GetHttpStatusCode(Exception exception)
         {
-            if (context.ExceptionHandled)
+            return exception switch
+            {
+                ValidationException => StatusCodes.Status400BadRequest,
+                NotFoundException => StatusCodes.Status404NotFound,
+                UnauthorizedException => StatusCodes.Status401Unauthorized,
+                ForbiddenException => StatusCodes.Status403Forbidden,
+                BusinessException => StatusCodes.Status200OK,
+                ApiException => StatusCodes.Status200OK,
+                _ => StatusCodes.Status500InternalServerError
+            };
+        }
+
+        /// <summary>
+        /// 保存异常日志
+        /// </summary>
+        private async Task SaveLogAsync(ExceptionContext context, Exception exception)
+        {
+            var type = (context.ActionDescriptor as ControllerActionDescriptor)?.ControllerTypeInfo.AsType();
+            if (type == null)
             {
                 return;
             }
 
-            var exception = context.Exception;
-            var request = context.HttpContext.Request;
-
-            // 记录异常日志
-            var controllerName = (context.ActionDescriptor as ControllerActionDescriptor)?.ControllerName ?? "Unknown";
-            var actionName = (context.ActionDescriptor as ControllerActionDescriptor)?.ActionName ?? "Unknown";
-
-            _logger.LogError(exception,
-                "[API异步异常] {Controller}/{Action} | {Method} {Path} | {Message}",
-                controllerName,
-                actionName,
-                request.Method,
-                request.Path,
-                exception.Message);
-
-            // 构建统一响应
-            var result = new ApiResult
+            var token = _jwtHolder.GetToken();
+            var userAgent = context.HttpContext.Request.Headers["User-Agent"].ToString();
+            var now = DateTime.Now;
+            var logInfo = new LogInfo
             {
-                Path = request.Path,
-                Success = false,
-                Code = (int)ResultCodeEnum.InternalServerError,
-                Message = _hostEnvironment.IsProduction()
-                    ? "服务器内部错误，请稍后重试"
-                    : $"[{exception.GetType().Name}] {exception.Message}"
+                level = ScmLogLevelEnum.Error,
+                types = ScmLogTypesEnum.Operate,
+                module = type.FullName,
+                method = context.HttpContext.Request.Method,
+                operate_user = token.user_name,
+                ip = context.HttpContext.Connection.RemoteIpAddress?.ToString(),
+                url = context.HttpContext.Request.Path + context.HttpContext.Request.QueryString,
+                browser = ServerUtils.GetBrowser(userAgent),
+                agent = userAgent,
+                message = exception.Message,
+                operate_date = TimeUtils.FormatDate(now),
+                operate_time = TimeUtils.GetUnixTime(now),
             };
 
-            context.Result = new JsonResult(result)
-            {
-                StatusCode = (int)HttpStatusCode.InternalServerError
-            };
-
-            context.ExceptionHandled = true;
-
-            await Task.CompletedTask;
+            await _logService.LogAsync(logInfo);
         }
     }
 }

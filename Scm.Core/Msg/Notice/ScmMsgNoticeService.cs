@@ -114,10 +114,10 @@ public class ScmMsgNoticeService : ApiService
         //var result = query.Adapt<PageResult<NoticeSearchResponse>>();
 
         ////查询已读
-        //var noticeIds = result.Items.Select(m => m.id).ToList();
+        //var noticeIds = result.items.Select(m => m.id).ToList();
         //var readList = await _readerRepository.GetListAsync(m => m.read_qty != 0 && noticeIds.Contains(m.notice_id) && m.user_id == param.id);
 
-        //foreach (var item in result.Items)
+        //foreach (var item in result.items)
         //{
         //    //是否已读
         //    item.is_read = readList.Any(m => m.notice_id == item.id);
@@ -146,16 +146,16 @@ public class ScmMsgNoticeService : ApiService
 
         var page = new ScmSearchPageResponse<NoticeDvo>();
         var list = new List<NoticeDvo>();
-        for (var i = 0; i < result.Items.Count; i += 1)
+        for (var i = 0; i < result.items.Count; i += 1)
         {
-            var tmp = result.Items[i];
+            var tmp = result.items[i];
             var dao = await _thisRepository.GetByIdAsync(tmp.notice_id);
             if (dao == null)
             {
                 continue;
             }
 
-            var dto = result.Items[i];
+            var dto = result.items[i];
 
             var dvo = new NoticeDvo();
             dvo.id = tmp.id;
@@ -167,7 +167,7 @@ public class ScmMsgNoticeService : ApiService
             list.Add(dvo);
         }
 
-        page.Items = list;
+        page.items = list;
         return page;
     }
 
@@ -188,9 +188,9 @@ public class ScmMsgNoticeService : ApiService
 
         var page = new ScmSearchPageResponse<NoticeDvo>();
         var list = new List<NoticeDvo>();
-        for (var i = 0; i < result.Items.Count; i += 1)
+        for (var i = 0; i < result.items.Count; i += 1)
         {
-            var tmp = result.Items[i];
+            var tmp = result.items[i];
             var dao = await _thisRepository.GetByIdAsync(tmp.notice_id);
             if (dao == null)
             {
@@ -208,7 +208,7 @@ public class ScmMsgNoticeService : ApiService
             list.Add(dvo);
         }
 
-        page.Items = list;
+        page.items = list;
         return page;
     }
 
@@ -229,9 +229,9 @@ public class ScmMsgNoticeService : ApiService
 
         var page = new ScmSearchPageResponse<NoticeDvo>();
         var list = new List<NoticeDvo>();
-        for (var i = 0; i < result.Items.Count; i += 1)
+        for (var i = 0; i < result.items.Count; i += 1)
         {
-            var tmp = result.Items[i];
+            var tmp = result.items[i];
             var dao = await _thisRepository.GetByIdAsync(tmp.notice_id);
             if (dao == null)
             {
@@ -249,7 +249,7 @@ public class ScmMsgNoticeService : ApiService
             list.Add(dvo);
         }
 
-        page.Items = list;
+        page.items = list;
         return page;
     }
 

@@ -13,10 +13,11 @@ namespace Com.Scm.Utils
             var totalPages = (int)Math.Ceiling(totalItems / (double)pageSize);
             return new ScmSearchPageResponse<T>()
             {
-                Items = isMapper ? items.Adapt<List<T>>() : items,
-                TotalItems = totalItems,
-                TotalPages = totalPages,
-                Success = true
+                items = isMapper ? items.Adapt<List<T>>() : items,
+                total_items = totalItems,
+                total_pages = totalPages,
+                success = true,
+                code = 0
             };
         }
 
@@ -27,9 +28,9 @@ namespace Com.Scm.Utils
             var totalPages = (int)Math.Ceiling(totalItems / (double)pageSize);
             return new ScmPageResultDto<T>()
             {
-                Items = isMapper ? items.Adapt<List<T>>() : items,
-                TotalItems = totalItems,
-                TotalPages = totalPages
+                items = isMapper ? items.Adapt<List<T>>() : items,
+                total_items = totalItems,
+                total_pages = totalPages
             };
         }
 

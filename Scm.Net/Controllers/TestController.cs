@@ -22,7 +22,7 @@ namespace Com.Scm.Controllers
         {
             var token = _JwtHolder.GetToken();
             var response = new ScmApiDataResponse<long>();
-            response.Data = token.terminal_id;
+            response.data = token.terminal_id;
             response.SetSuccess();
 
             return response;
@@ -33,7 +33,7 @@ namespace Com.Scm.Controllers
         {
             var token = _JwtHolder.GetToken();
             var response = new ScmApiDataResponse<long>();
-            response.Data = token.terminal_id;
+            response.data = token.terminal_id;
             response.SetSuccess();
 
             return response;

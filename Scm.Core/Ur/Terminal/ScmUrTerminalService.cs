@@ -44,7 +44,7 @@ namespace Com.Scm.Scm.Ur
                 .Select<ScmUrTerminalDvo>()
                 .ToPageAsync(request.page, request.limit);
 
-            Prepare(result.Items);
+            Prepare(result.items);
             return result;
         }
 

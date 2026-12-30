@@ -52,7 +52,7 @@ namespace Com.Scm.Samples.Demo
                 .Select<DemoDvo>()
                 .ToPageAsync(request.page, request.limit);
 
-            Prepare(result.Items);
+            Prepare(result.items);
             return result;
         }
 

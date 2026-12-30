@@ -260,37 +260,37 @@ namespace Com.Scm.Dev.Sql
                     }
                 }
 
-                response.Data = await client.Ado.GetDataTableAsync(sql);
+                response.data = await client.Ado.GetDataTableAsync(sql);
                 response.qty = 1;
-                response.TotalItems = qty;
+                response.total_items = qty;
                 response.SetSuccess();
             }
             else if (lowerSql.StartsWith("insert "))
             {
                 response.type = ExecuteTypeEnum.Insert;
                 response.qty = await client.Ado.ExecuteCommandAsync(sql);
-                response.TotalItems = response.qty;
+                response.total_items = response.qty;
                 response.SetSuccess();
             }
             else if (lowerSql.StartsWith("update "))
             {
                 response.type = ExecuteTypeEnum.Update;
                 response.qty = await client.Ado.ExecuteCommandAsync(sql);
-                response.TotalItems = response.qty;
+                response.total_items = response.qty;
                 response.SetSuccess();
             }
             else if (lowerSql.StartsWith("delete "))
             {
                 response.type = ExecuteTypeEnum.Delete;
                 response.qty = await client.Ado.ExecuteCommandAsync(sql);
-                response.TotalItems = response.qty;
+                response.total_items = response.qty;
                 response.SetSuccess();
             }
             else
             {
                 response.type = ExecuteTypeEnum.Execute;
                 response.qty = await client.Ado.ExecuteCommandAsync(sql);
-                response.TotalItems = response.qty;
+                response.total_items = response.qty;
                 response.SetSuccess();
             }
         }

@@ -66,7 +66,7 @@ namespace Com.Scm.Log.User
                 .Select<LogUserDvo>()
                 .ToPageAsync(request.page, request.limit);
 
-            await Prepare(result.Items);
+            await Prepare(result.items);
 
             return result;
         }

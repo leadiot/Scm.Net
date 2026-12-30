@@ -44,7 +44,7 @@ namespace Com.Scm.Sys.Feedback
                 .Select<FeedbackHeaderDvo>()
                 .ToPageAsync(request.page, request.limit);
 
-            Prepare(result.Items);
+            Prepare(result.items);
             return result;
         }
 

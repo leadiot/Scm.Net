@@ -87,6 +87,9 @@ Scm.Net (host)
 ### DTO 命名
 DTO 属性使用 **snake_case**（例如 `user_name`、`create_time`），而非 camelCase。JSON 序列化使用 Newtonsoft.Json（`Microsoft.AspNetCore.Mvc.NewtonsoftJson`）。
 
+### 统一响应信封
+所有 API 响应使用 `ScmApiResponse` / `ScmApiDataResponse<T>` 信封（字段 `success / code / state / message / data / path / time / trace_id`，全部 snake_case）。`code = 0` 表示成功，`state` 为机器可读的多语言状态键。异常由 `GlobalExceptionFilter` 统一出口，401/403/404/405 由 `UseScmStatusCodePages` 补齐，模型校验由 `AddApiBehavior` 处理。详见 [docs/UnifiedApiResponse.md](file:///d:/workspace/Git/Scm.Net/docs/UnifiedApiResponse.md)。**不要恢复响应包装中间件，也不要再新增 `ApiResult` 之类的第二套信封。**
+
 ### 对象映射
 - 使用 **Mapster**（而非 AutoMapper）。通过 `MapperRegister : IRegister` 注册配置，并调用 `services.AddMapperProfile()` 启用。
 - DVO（`*Dvo`）= 返回给前端的视图对象；DTO（`*Dto`）= 数据传输契约；DAO（`*Dao`）= 映射到数据库表的 SqlSugar 实体。

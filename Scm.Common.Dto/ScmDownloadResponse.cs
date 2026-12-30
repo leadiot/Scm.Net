@@ -22,6 +22,6 @@ namespace Com.Scm
         /// <summary>
         /// 文件路径
         /// </summary>
-        public string path { get; set; }
+        public string file_path { get; set; }
     }
 }

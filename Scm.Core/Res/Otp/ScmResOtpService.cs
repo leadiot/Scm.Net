@@ -43,7 +43,7 @@ namespace Com.Scm.Res.Otp
                 .Select<OtpDvo>()
                 .ToPageAsync(request.page, request.limit);
 
-            Prepare(result.Items);
+            Prepare(result.items);
             return result;
         }
 

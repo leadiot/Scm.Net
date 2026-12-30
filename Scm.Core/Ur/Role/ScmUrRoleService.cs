@@ -39,7 +39,7 @@ public class ScmUrRoleService : ApiService
             .Select<RoleDvo>()
             .ToPageAsync(request.limit, request.page);
 
-        Prepare(result.Items);
+        Prepare(result.items);
         return result;
     }
 

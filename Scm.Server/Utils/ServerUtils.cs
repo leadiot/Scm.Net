@@ -137,8 +137,8 @@ namespace Com.Scm.Utils
         {
             return new ScmApiResponse
             {
-                Code = (int)HttpStatusCode.InternalServerError,
-                Message = "服务端发生错误"
+                code = (int)HttpStatusCode.InternalServerError,
+                message = "服务端发生错误"
             };
         }
 
@@ -146,8 +146,8 @@ namespace Com.Scm.Utils
         {
             return new ScmApiResponse
             {
-                Code = -1,
-                Message = message
+                code = -1,
+                message = message
             };
         }
 
@@ -155,8 +155,8 @@ namespace Com.Scm.Utils
         {
             return new ScmApiResponse
             {
-                Success = true,
-                Code = (int)HttpStatusCode.OK
+                success = true,
+                code = 0
             };
         }
 
@@ -164,9 +164,9 @@ namespace Com.Scm.Utils
         {
             return new ScmApiDataResponse<T>
             {
-                Success = true,
-                Code = (int)HttpStatusCode.OK,
-                Data = resultData
+                success = true,
+                code = 0,
+                data = resultData
             };
         }
     }

@@ -40,7 +40,7 @@ namespace Com.Scm.Controllers
         {
             return new ScmSearchPageResponse<DbColumnInfo>()
             {
-                Items = _generatorService.GetColumn(table)
+                items = _generatorService.GetColumn(table)
             };
         }
 

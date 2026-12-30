@@ -47,7 +47,7 @@ namespace Com.Scm.Sys.Calllog
                 .Select<ScmSysCalllogDvo>()
                 .ToPageAsync(request.page, request.limit);
 
-            Prepare(result.Items);
+            Prepare(result.items);
             return result;
         }
 

@@ -53,7 +53,7 @@ namespace Com.Scm.Sys.Notes
                 .Select<NotesBasicDvo>()
                 .ToPageAsync(request.page, request.limit);
 
-            Prepare(result.Items);
+            Prepare(result.items);
             return result;
         }
 

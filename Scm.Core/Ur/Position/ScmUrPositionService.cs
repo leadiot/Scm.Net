@@ -43,7 +43,7 @@ public class ScmUrPositionService : ApiService
             .Select<PositionDvo>()
             .ToPageAsync(request.page, request.limit);
 
-        Prepare(result.Items);
+        Prepare(result.items);
         return result;
     }
 

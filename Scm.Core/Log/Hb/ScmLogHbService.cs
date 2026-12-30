@@ -41,7 +41,7 @@ namespace Com.Scm.Log.Hb
                 .Select<LogHbDvo>()
                 .ToPageAsync(request.page, request.limit);
 
-            Prepare(result.Items);
+            Prepare(result.items);
             return result;
         }
 

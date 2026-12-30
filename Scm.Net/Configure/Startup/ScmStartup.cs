@@ -207,9 +207,8 @@ namespace Com.Scm.Configure.Startup
             var scalarConfig = AppUtils.GetConfig<ScalarConfig>(ScalarConfig.NAME) ?? new ScalarConfig();
             services.ScalarSetup(scalarConfig);
 
-            // 统一响应和异常处理
-            //services.AddUnifiedResponse();
-            //services.AddApiBehavior();
+            // 统一响应和异常处理：模型校验失败返回统一信封
+            services.AddApiBehavior();
 
             // 接口配置（依赖 AddControllers，必须在 MVC 注册之后）
             LogUtils.Info("正在进行接口配置...");
@@ -271,6 +270,9 @@ namespace Com.Scm.Configure.Startup
             // 异常处理：放在认证/授权之前，确保能捕获整个业务管道的异常
             app.UseMiddleware<ExceptionMiddleware>();
 
+            // 状态码信封化：401/403/404/405 等无响应体的错误统一输出 JSON
+            app.UseScmStatusCodePages();
+
             // 认证：验证 Authorization 头的令牌（Bearer / Api / App 三种方案）
             app.UseAuthentication();
             // 授权：基于已认证用户检查权限策略
@@ -287,9 +289,6 @@ namespace Com.Scm.Configure.Startup
 
             // Jwt 中间件：解析 Claims 注入 ScmContextHolder，必须在 UseAuthentication 之后
             app.UseMiddleware<JwtMiddleware>();
-
-            // 统一响应中间件（包装所有 API 响应）
-            //app.UseUnifiedResponse();
 
             app.UseQuartz();
 

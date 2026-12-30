@@ -49,7 +49,7 @@ namespace Com.Scm.Samples.PoHeader
                 .Select<SamplesPoHeaderDvo>()
                 .ToPageAsync(request.page, request.limit);
 
-            Prepare(result.Items);
+            Prepare(result.items);
             return result;
         }
 

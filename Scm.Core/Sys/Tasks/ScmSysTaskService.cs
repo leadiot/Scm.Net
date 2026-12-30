@@ -45,7 +45,7 @@ namespace Com.Scm.Sys.Tasks
                 .Select<TaskDvo>()
                 .ToPageAsync(request.page, request.limit);
 
-            Prepare(result.Items);
+            Prepare(result.items);
             return result;
         }
 

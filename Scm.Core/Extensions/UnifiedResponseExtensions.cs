@@ -1,8 +1,10 @@
-using Com.Scm.Configure.Filters;
-using Com.Scm.Configure.Middleware;
+using Com.Scm.Enums;
+using Com.Scm.Response;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
+using Newtonsoft.Json;
 
 namespace Com.Scm.Extensions
 {
@@ -12,56 +14,29 @@ namespace Com.Scm.Extensions
     public static class UnifiedResponseExtensions
     {
         /// <summary>
-        /// 添加统一响应服务
-        /// </summary>
-        public static IServiceCollection AddUnifiedResponse(this IServiceCollection services)
-        {
-            // 配置 MVC 选项
-            services.Configure<MvcOptions>(options =>
-            {
-                // 添加全局异常过滤器
-                options.Filters.Add<GlobalExceptionHandlerFilter>();
-
-                // 添加统一响应过滤器（可选，如果不使用中间件）
-                // options.Filters.Add<UnifiedResponseFilter>();
-            });
-
-            return services;
-        }
-
-        /// <summary>
-        /// 使用统一响应中间件
-        /// </summary>
-        public static IApplicationBuilder UseUnifiedResponse(this IApplicationBuilder app)
-        {
-            return app.UseMiddleware<UnifiedResponseMiddleware>();
-        }
-
-        /// <summary>
-        /// 添加 API 行为配置（包含统一响应和异常处理）
+        /// 添加 API 行为配置：模型校验失败时返回统一信封
         /// </summary>
         public static IServiceCollection AddApiBehavior(this IServiceCollection services)
         {
             services.Configure<ApiBehaviorOptions>(options =>
             {
-                // 禁用默认的 ModelState 验证响应
-                options.SuppressModelStateInvalidFilter = true;
-
-                // 自定义无效模型响应
                 options.InvalidModelStateResponseFactory = context =>
                 {
                     var errors = context.ModelState
                         .Where(e => e.Value.Errors.Count > 0)
                         .SelectMany(e => e.Value.Errors)
                         .Select(e => e.ErrorMessage)
+                        .Where(e => !string.IsNullOrEmpty(e))
                         .ToList();
 
-                    var result = new Response.ApiResult
+                    var result = new ScmApiResponse
                     {
-                        Success = false,
-                        Code = 400,
-                        Message = $"参数验证失败：{string.Join("; ", errors)}",
-                        Path = context.HttpContext.Request.Path
+                        success = false,
+                        code = (int)ResultCodeEnum.ValidationError,
+                        state = "api.state.request.invalid",
+                        message = "参数验证失败：" + string.Join("; ", errors),
+                        path = context.HttpContext.Request.Path,
+                        trace_id = context.HttpContext.TraceIdentifier
                     };
 
                     return new BadRequestObjectResult(result);
@@ -69,6 +44,66 @@ namespace Com.Scm.Extensions
             });
 
             return services;
+        }
+
+        /// <summary>
+        /// 状态码信封化：认证/授权/路由等无响应体的错误统一输出 JSON
+        /// </summary>
+        public static IApplicationBuilder UseScmStatusCodePages(this IApplicationBuilder app)
+        {
+            return app.UseStatusCodePages(async context =>
+            {
+                var http = context.HttpContext;
+                var path = http.Request.Path;
+
+                // 静态资源、API 文档、SignalR 不处理
+                if (path.StartsWithSegments("/data")
+                    || path.StartsWithSegments("/scalar")
+                    || path.StartsWithSegments("/openapi")
+                    || path.StartsWithSegments("/scmhub"))
+                {
+                    return;
+                }
+
+                var result = new ScmApiResponse
+                {
+                    success = false,
+                    code = http.Response.StatusCode,
+                    path = path,
+                    trace_id = http.TraceIdentifier
+                };
+
+                switch (http.Response.StatusCode)
+                {
+                    case StatusCodes.Status401Unauthorized:
+                        result.state = "api.state.auth.unauthorized";
+                        result.message = "未授权访问";
+                        break;
+
+                    case StatusCodes.Status403Forbidden:
+                        result.state = "api.state.auth.forbidden";
+                        result.message = "禁止访问";
+                        break;
+
+                    case StatusCodes.Status404NotFound:
+                        result.state = "api.state.request.notfound";
+                        result.message = "资源不存在";
+                        break;
+
+                    case StatusCodes.Status405MethodNotAllowed:
+                        result.state = "api.state.request.method";
+                        result.message = "请求方法不允许";
+                        break;
+
+                    default:
+                        result.state = "api.state.request.failed";
+                        result.message = "请求处理失败";
+                        break;
+                }
+
+                http.Response.ContentType = "application/json; charset=utf-8";
+                await http.Response.WriteAsync(JsonConvert.SerializeObject(result));
+            });
         }
     }
 }

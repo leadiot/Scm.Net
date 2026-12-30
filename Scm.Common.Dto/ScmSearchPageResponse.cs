@@ -1,4 +1,4 @@
-﻿using Com.Scm.Response;
+using Com.Scm.Response;
 using System;
 using System.Collections.Generic;
 
@@ -10,16 +10,16 @@ namespace Com.Scm
         /// <summary>
         /// 总页数
         /// </summary>
-        public long TotalPages { get; set; }
+        public long total_pages { get; set; }
 
         /// <summary>
         /// 总记录数
         /// </summary>
-        public long TotalItems { get; set; }
+        public long total_items { get; set; }
 
         /// <summary>
         /// 数据集
         /// </summary>
-        public List<T> Items { get; set; }
+        public List<T> items { get; set; }
     }
 }

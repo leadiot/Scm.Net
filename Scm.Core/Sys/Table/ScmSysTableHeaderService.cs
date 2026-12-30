@@ -43,7 +43,7 @@ namespace Com.Scm.Sys.Table
                 .Select<ScmSysTableHeaderDvo>()
                 .ToPageAsync(request.page, request.limit);
 
-            Prepare(result.Items);
+            Prepare(result.items);
             return result;
         }
 

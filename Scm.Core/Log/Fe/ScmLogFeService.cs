@@ -52,7 +52,7 @@ namespace Com.Scm.Log.Fe
                 .OrderByDescending(m => m.id)
                 .Select<ScmLogFeDvo>()
                 .ToPageAsyncV2(request.page, request.limit);
-            foreach (var item in result.Items)
+            foreach (var item in result.items)
             {
                 item.LevelName = item.level.ToString();
             }

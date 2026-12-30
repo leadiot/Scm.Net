@@ -39,7 +39,7 @@ public class ScmUrOrganizeService : ApiService
             .Select<OrganizeDvo>()
             .ToPageAsync(param.page, param.limit);
 
-        Prepare(query.Items);
+        Prepare(query.items);
         return query;
     }
 

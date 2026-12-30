@@ -40,7 +40,7 @@ namespace Com.Scm.Dev.Version
                 .Select<VerHeaderDvo>()
                 .ToPageAsync(request.page, request.limit);
 
-            Prepare(result.Items);
+            Prepare(result.items);
             return result;
         }
 

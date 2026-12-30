@@ -41,7 +41,7 @@ namespace Com.Scm.Flow
                 .Select<ScmFlowOrderDvo>()
                 .ToPageAsync(request.page, request.limit);
 
-            Prepare(result.Items);
+            Prepare(result.items);
             return result;
         }
 

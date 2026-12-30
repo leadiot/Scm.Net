@@ -36,7 +36,7 @@ namespace Com.Scm.Res.Icon
                 .Select<IconDvo>()
                 .ToPageAsync(request.page, request.limit);
 
-            await Prepare(result.Items);
+            await Prepare(result.items);
             return result;
         }
 

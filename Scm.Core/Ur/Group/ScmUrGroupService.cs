@@ -40,7 +40,7 @@ public class ScmUrGroupService : ApiService
             .Select<GroupDvo>()
             .ToPageAsync(request.page, request.limit);
 
-        Prepare(result.Items);
+        Prepare(result.items);
         return result;
     }
 

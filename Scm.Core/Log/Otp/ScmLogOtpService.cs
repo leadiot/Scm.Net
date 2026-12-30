@@ -43,7 +43,7 @@ namespace Com.Scm.Log.Sms
                 .Select<LogOtpDvo>()
                 .ToPageAsync(request.page, request.limit);
 
-            Prepare(result.Items);
+            Prepare(result.items);
             return result;
         }
 

@@ -45,7 +45,7 @@ namespace Com.Scm.Msg.Chat.Group
                 .Select<ChatGroupUserDvo>()
                 .ToPageAsync(request.page, request.limit);
 
-            Prepare(result.Items);
+            Prepare(result.items);
             return result;
         }
 

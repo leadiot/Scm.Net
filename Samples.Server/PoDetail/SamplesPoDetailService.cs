@@ -45,7 +45,7 @@ namespace Com.Scm.Samples.PoDetail
                 .Select<SamplesPoDetailDvo>()
                 .ToPageAsync(request.page, request.limit);
 
-            Prepare(result.Items);
+            Prepare(result.items);
             return result;
         }
 

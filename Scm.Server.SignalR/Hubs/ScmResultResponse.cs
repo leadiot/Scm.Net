@@ -4,12 +4,13 @@ namespace Com.Scm.Hubs
 {
     public class ScmResultResponse<T> : ScmApiResponse
     {
-        public T Data { get; set; }
+        public T data { get; set; }
 
-        public void SetSuccess(T Data)
+        public void SetSuccess(T data)
         {
-            this.Code = 200;
-            this.Data = Data;
+            this.success = true;
+            this.code = 0;
+            this.data = data;
         }
     }
 }

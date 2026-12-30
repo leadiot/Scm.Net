@@ -1,3 +1,4 @@
+using Com.Scm.Dto;
 using Com.Scm.Exceptions;
 using Com.Scm.Response;
 using Microsoft.AspNetCore.Authorization;
@@ -16,22 +17,32 @@ namespace Com.Scm.Controllers
         /// 成功响应示例（返回简单数据）
         /// </summary>
         [HttpGet("success")]
-        public string GetSuccess()
+        public ScmApiDataResponse<string> GetSuccess()
         {
-            return "Hello, World!";
+            return new ScmApiDataResponse<string>
+            {
+                success = true,
+                code = 0,
+                data = "Hello, World!"
+            };
         }
 
         /// <summary>
         /// 成功响应示例（返回对象）
         /// </summary>
         [HttpGet("object")]
-        public DemoData GetObject()
+        public ScmApiDataResponse<DemoData> GetObject()
         {
-            return new DemoData
+            return new ScmApiDataResponse<DemoData>
             {
-                Id = 1,
-                Name = "测试数据",
-                Description = "这是一个演示对象"
+                success = true,
+                code = 0,
+                data = new DemoData
+                {
+                    id = 1,
+                    name = "测试数据",
+                    description = "这是一个演示对象"
+                }
             };
         }
 
@@ -39,48 +50,48 @@ namespace Com.Scm.Controllers
         /// 成功响应示例（返回列表）
         /// </summary>
         [HttpGet("list")]
-        public List<DemoData> GetList()
+        public ScmApiListResponse<DemoData> GetList()
         {
-            return new List<DemoData>
+            return new ScmApiListResponse<DemoData>
             {
-                new DemoData { Id = 1, Name = "数据1", Description = "描述1" },
-                new DemoData { Id = 2, Name = "数据2", Description = "描述2" },
-                new DemoData { Id = 3, Name = "数据3", Description = "描述3" }
+                success = true,
+                code = 0,
+                data = new List<DemoData>
+                {
+                    new DemoData { id = 1, name = "数据1", description = "描述1" },
+                    new DemoData { id = 2, name = "数据2", description = "描述2" },
+                    new DemoData { id = 3, name = "数据3", description = "描述3" }
+                }
             };
-        }
-
-        /// <summary>
-        /// 使用 ApiResult 直接返回（已包装格式）
-        /// </summary>
-        [HttpGet("result")]
-        public ApiResult<DemoData> GetResult()
-        {
-            var data = new DemoData
-            {
-                Id = 1,
-                Name = "测试数据",
-                Description = "使用 ApiResult 包装"
-            };
-            return ApiResult<DemoData>.Ok(data, "查询成功");
         }
 
         /// <summary>
         /// 分页数据响应示例
         /// </summary>
         [HttpGet("paged")]
-        public ApiResult<PagedResult<DemoData>> GetPaged(int page = 1, int pageSize = 10)
+        public ScmApiDataResponse<ScmPageResultDto<DemoData>> GetPaged(int page = 1, int pageSize = 10)
         {
             var allData = new List<DemoData>
             {
-                new DemoData { Id = 1, Name = "数据1", Description = "描述1" },
-                new DemoData { Id = 2, Name = "数据2", Description = "描述2" },
-                new DemoData { Id = 3, Name = "数据3", Description = "描述3" },
-                new DemoData { Id = 4, Name = "数据4", Description = "描述4" },
-                new DemoData { Id = 5, Name = "数据5", Description = "描述5" }
+                new DemoData { id = 1, name = "数据1", description = "描述1" },
+                new DemoData { id = 2, name = "数据2", description = "描述2" },
+                new DemoData { id = 3, name = "数据3", description = "描述3" },
+                new DemoData { id = 4, name = "数据4", description = "描述4" },
+                new DemoData { id = 5, name = "数据5", description = "描述5" }
             };
 
             var pagedData = allData.Skip((page - 1) * pageSize).Take(pageSize).ToList();
-            return ApiResult<DemoData>.OkPaged(pagedData, allData.Count, page, pageSize);
+            return new ScmApiDataResponse<ScmPageResultDto<DemoData>>
+            {
+                success = true,
+                code = 0,
+                data = new ScmPageResultDto<DemoData>
+                {
+                    items = pagedData,
+                    total_items = allData.Count,
+                    total_pages = (long)Math.Ceiling((double)allData.Count / pageSize)
+                }
+            };
         }
 
         /// <summary>
@@ -90,6 +101,15 @@ namespace Com.Scm.Controllers
         public IActionResult GetBusinessError()
         {
             throw new BusinessException("这是一个业务逻辑错误示例");
+        }
+
+        /// <summary>
+        /// 带状态键的业务异常示例（多语言场景由客户端按 state 渲染）
+        /// </summary>
+        [HttpGet("state-error")]
+        public IActionResult GetStateError()
+        {
+            throw new BusinessException("api.state.demo.business");
         }
 
         /// <summary>
@@ -141,22 +161,24 @@ namespace Com.Scm.Controllers
         /// 创建数据示例
         /// </summary>
         [HttpPost("create")]
-        public ApiResult<DemoData> Create([FromBody] CreateDemoRequest request)
+        public ScmApiDataResponse<DemoData> Create([FromBody] CreateDemoRequest request)
         {
-            // 参数验证
-            if (string.IsNullOrEmpty(request.Name))
+            if (string.IsNullOrEmpty(request.name))
             {
                 throw new ValidationException("名称不能为空");
             }
 
-            var data = new DemoData
+            return new ScmApiDataResponse<DemoData>
             {
-                Id = new Random().Next(1, 1000),
-                Name = request.Name,
-                Description = request.Description
+                success = true,
+                code = 0,
+                data = new DemoData
+                {
+                    id = new Random().Next(1, 1000),
+                    name = request.name,
+                    description = request.description
+                }
             };
-
-            return ApiResult<DemoData>.Ok(data, "创建成功");
         }
     }
 
@@ -165,9 +187,9 @@ namespace Com.Scm.Controllers
     /// </summary>
     public class DemoData
     {
-        public int Id { get; set; }
-        public string Name { get; set; }
-        public string Description { get; set; }
+        public int id { get; set; }
+        public string name { get; set; }
+        public string description { get; set; }
     }
 
     /// <summary>
@@ -175,7 +197,7 @@ namespace Com.Scm.Controllers
     /// </summary>
     public class CreateDemoRequest
     {
-        public string Name { get; set; }
-        public string Description { get; set; }
+        public string name { get; set; }
+        public string description { get; set; }
     }
 }

@@ -44,7 +44,7 @@ namespace Com.Scm.Msg.CommentHeader
                 .Select<CommentHeaderDvo>()
                 .ToPageAsync(request.page, request.limit);
 
-            Prepare(result.Items);
+            Prepare(result.items);
             return result;
         }
 

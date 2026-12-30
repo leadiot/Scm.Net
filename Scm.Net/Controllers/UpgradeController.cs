@@ -128,7 +128,7 @@ namespace Com.Scm.Controllers
                 throw new BusinessException(response.GetMessage());
             }
 
-            var dto = response.Data;
+            var dto = response.data;
             dao = await _SqlClient.Queryable<ScmSysVerInfoDao>()
                 .Where(a => a.build == dto.build)
                 .FirstAsync();

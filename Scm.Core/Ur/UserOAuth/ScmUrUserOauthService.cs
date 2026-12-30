@@ -59,7 +59,7 @@ namespace Com.Scm.Ur.UserOAuth
                 .Select<UserOAuthDvo>()
                 .ToPageAsync(request.page, request.limit);
 
-            Prepare(result.Items);
+            Prepare(result.items);
             return result;
         }
 

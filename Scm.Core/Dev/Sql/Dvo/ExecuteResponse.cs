@@ -20,12 +20,12 @@ namespace Com.Scm.Dev.Sql.Dvo
         /// <summary>
         /// 总页数
         /// </summary>
-        public long TotalPages { get; set; }
+        public long total_pages { get; set; }
 
         /// <summary>
         /// 总记录数
         /// </summary>
-        public long TotalItems { get; set; }
+        public long total_items { get; set; }
     }
 
     /// <summary>

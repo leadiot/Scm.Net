@@ -42,7 +42,7 @@ namespace Com.Scm.Res.App
                 .Select<ScmResAppDvo>()
                 .ToPageAsync(request.page, request.limit);
 
-            Prepare(result.Items);
+            Prepare(result.items);
             return result;
         }
 

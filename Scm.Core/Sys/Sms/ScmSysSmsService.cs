@@ -49,7 +49,7 @@ namespace Com.Scm.Sys.Sms
                 .Select<ScmSysSmsDvo>()
                 .ToPageAsync(request.page, request.limit);
 
-            Prepare(result.Items);
+            Prepare(result.items);
             return result;
         }
 

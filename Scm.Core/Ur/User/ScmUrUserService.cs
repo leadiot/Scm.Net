@@ -62,12 +62,12 @@ namespace Com.Scm.Ur.User
                 .OrderBy(m => m.id, OrderByType.Asc)
                 .Select<BasicUserDvo>()
                 .ToPageAsync(request.page, request.limit);
-            if (result.Items.Count == 0)
+            if (result.items.Count == 0)
             {
                 return result;
             }
 
-            Prepare(result.Items);
+            Prepare(result.items);
             return result;
         }
 

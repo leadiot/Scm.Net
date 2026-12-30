@@ -42,7 +42,7 @@ public class ScmUrRoleConflictService : ApiService
             .Select<RoleConflictDvo>()
             .ToPageAsync(param.page, param.limit);
 
-        Prepare(query.Items);
+        Prepare(query.items);
         return query;
     }
 

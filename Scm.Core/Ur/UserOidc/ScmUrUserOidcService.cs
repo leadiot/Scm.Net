@@ -49,7 +49,7 @@ namespace Com.Scm.Ur.UserOidc
         /// </summary>
         /// <param name="request"></param>
         /// <returns></returns>
-        public async Task<ScmSearchPageResponse<UserOidcDvo>> GetPagesAsync(ScmSearchPageRequest request)
+        public async Task<ScmPageResultDto<UserOidcDvo>> GetPagesAsync(ScmSearchPageRequest request)
         {
             var result = await _thisRepository.AsQueryable()
                 .WhereIF(!request.IsAllStatus(), a => a.row_status == request.row_status)

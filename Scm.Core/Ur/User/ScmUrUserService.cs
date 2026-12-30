@@ -47,7 +47,7 @@ namespace Com.Scm.Ur.User
         /// </summary>
         /// <param name="request"></param>
         /// <returns></returns>
-        public async Task<ScmSearchPageResponse<BasicUserDvo>> GetPagesAsync(SearchUserRequest request)
+        public async Task<ScmPageResultDto<BasicUserDvo>> GetPagesAsync(SearchUserRequest request)
         {
             var token = _jwtHolder.GetToken();
             SaveSearch(token.user_id, request);
@@ -102,7 +102,7 @@ namespace Com.Scm.Ur.User
         /// </summary>
         /// <param name="request"></param>
         /// <returns></returns>
-        public async Task<ScmSearchPageResponse<SimpleUserDvo>> GetSimpleAsync(SearchUserRequest request)
+        public async Task<ScmPageResultDto<SimpleUserDvo>> GetSimpleAsync(SearchUserRequest request)
         {
             var result = await _thisRepository.AsQueryable()
                 .WhereIF(!request.IsAllStatus(), m => m.row_status == request.row_status)

@@ -31,7 +31,7 @@ namespace Com.Scm.Res.Cat
         /// </summary>
         /// <param name="request"></param>
         /// <returns></returns>
-        public async Task<ScmSearchPageResponse<CatDvo>> GetPagesAsync(SearchRequest request)
+        public async Task<ScmPageResultDto<CatDvo>> GetPagesAsync(SearchRequest request)
         {
             return await _thisRepository.AsQueryable()
                 .WhereIF(IsValidId(request.id), a => a.pid == request.id)

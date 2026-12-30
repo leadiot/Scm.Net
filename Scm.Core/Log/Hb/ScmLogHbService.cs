@@ -32,7 +32,7 @@ namespace Com.Scm.Log.Hb
         /// </summary>
         /// <param name="request"></param>
         /// <returns></returns>
-        public async Task<ScmSearchPageResponse<LogHbDvo>> GetPagesAsync(ScmSearchPageRequest request)
+        public async Task<ScmPageResultDto<LogHbDvo>> GetPagesAsync(ScmSearchPageRequest request)
         {
             var result = await _thisRepository.AsQueryable()
                 //.WhereIF(IsValidId(request.option_id), a => a.option_id == request.option_id)

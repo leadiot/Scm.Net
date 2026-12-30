@@ -42,7 +42,7 @@ namespace Com.Scm.Samples.Book
         /// </summary>
         /// <param name="request"></param>
         /// <returns></returns>
-        public async Task<ScmSearchPageResponse<SamplesBookDvo>> GetPageAsync(SearchRequest request)
+        public async Task<ScmPageResultDto<SamplesBookDvo>> GetPageAsync(SearchRequest request)
         {
             var isEmpty = string.IsNullOrWhiteSpace(request.key);
             var isCodes = !isEmpty && SamplesUtils.IsDemoCodes(request.key);

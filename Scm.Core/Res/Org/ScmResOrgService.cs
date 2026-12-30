@@ -31,7 +31,7 @@ namespace Com.Scm.Res.Org
         /// </summary>
         /// <param name="request"></param>
         /// <returns></returns>
-        public async Task<ScmSearchPageResponse<ScmResOrgDvo>> GetPagesAsync(ScmSearchPageRequest request)
+        public async Task<ScmPageResultDto<ScmResOrgDvo>> GetPagesAsync(ScmSearchPageRequest request)
         {
             var result = await _thisRepository.AsQueryable()
                 .WhereIF(!request.IsAllStatus(), a => a.row_status == request.row_status)

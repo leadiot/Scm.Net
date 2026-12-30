@@ -36,9 +36,9 @@ namespace Com.Scm.Controllers
 
 
         [HttpGet("column")]
-        public ScmSearchPageResponse<DbColumnInfo> ColumnAsync(string table)
+        public ScmPageResultDto<DbColumnInfo> ColumnAsync(string table)
         {
-            return new ScmSearchPageResponse<DbColumnInfo>()
+            return new ScmPageResultDto<DbColumnInfo>()
             {
                 items = _generatorService.GetColumn(table)
             };

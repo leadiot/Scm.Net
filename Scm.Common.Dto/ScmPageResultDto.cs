@@ -1,8 +1,11 @@
 using System.Collections.Generic;
 
-namespace Com.Scm.Dto
+namespace Com.Scm
 {
-    public class ScmPageResultDto<T> : ScmDto
+    /// <summary>
+    /// 分页数据体：仅承载数据集与统计，由框架包一层 ScmApiResponse 信封
+    /// </summary>
+    public class ScmPageResultDto<T>
     {
         /// <summary>
         /// 总页数

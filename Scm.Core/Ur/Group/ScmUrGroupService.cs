@@ -32,7 +32,7 @@ public class ScmUrGroupService : ApiService
     /// </summary>
     /// <param name="request"></param>
     /// <returns></returns>
-    public async Task<ScmSearchPageResponse<GroupDvo>> GetPagesAsync(SearchRequest request)
+    public async Task<ScmPageResultDto<GroupDvo>> GetPagesAsync(SearchRequest request)
     {
         var result = await _thisRepository.AsQueryable()
             .WhereIF(!request.IsAllStatus(), a => a.row_status == request.row_status)

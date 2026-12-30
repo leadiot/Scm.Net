@@ -30,7 +30,7 @@ public class ScmSysVoteHeaderService : ApiService
     /// </summary>
     /// <param name="param"></param>
     /// <returns></returns>
-    public async Task<ScmSearchPageResponse<SysVoteHeaderDvo>> GetPagesAsync(ScmSearchPageRequest param)
+    public async Task<ScmPageResultDto<SysVoteHeaderDvo>> GetPagesAsync(ScmSearchPageRequest param)
     {
         var query = await _thisRepository
             .AsQueryable()

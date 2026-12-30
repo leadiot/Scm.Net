@@ -33,7 +33,7 @@ namespace Com.Scm.Dev.Menu
         /// </summary>
         /// <param name="param"></param>
         /// <returns></returns>
-        public async Task<ScmSearchPageResponse<DevMenuDvo>> GetPagesAsync(ScmSearchPageRequest param)
+        public async Task<ScmPageResultDto<DevMenuDvo>> GetPagesAsync(ScmSearchPageRequest param)
         {
             var query = await _thisRepository.AsQueryable()
                 .WhereIF(!string.IsNullOrEmpty(param.key), m => m.namec.Contains(param.key))

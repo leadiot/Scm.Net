@@ -58,7 +58,7 @@ public class ScmMsgMessageService : ApiService
     /// </summary>
     /// <param name="param"></param>
     /// <returns></returns>
-    public async Task<ScmSearchPageResponse<MessageDvo>> GetPagesAsync(SearchRequest param)
+    public async Task<ScmPageResultDto<MessageDvo>> GetPagesAsync(SearchRequest param)
     {
         var token = _jwtHolder.GetToken();
 

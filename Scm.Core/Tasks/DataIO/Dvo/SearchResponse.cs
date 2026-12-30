@@ -3,7 +3,7 @@
     /// <summary>
     /// 
     /// </summary>
-    public class SearchResponse : ScmSearchPageResponse<object>
+    public class SearchResponse : ScmPageResultDto<object>
     {
     }
 }

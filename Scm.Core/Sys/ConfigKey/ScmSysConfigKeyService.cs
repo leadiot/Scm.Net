@@ -35,7 +35,7 @@ namespace Com.Scm.Sys.ConfigKey
         /// <param name="request"></param>
         /// <returns></returns>
         [HttpGet]
-        public async Task<ScmSearchPageResponse<ConfigKeyDto>> GetPagesAsync(SearchRequest request)
+        public async Task<ScmPageResultDto<ConfigKeyDto>> GetPagesAsync(SearchRequest request)
         {
             return await _thisRepository
                 .AsQueryable()

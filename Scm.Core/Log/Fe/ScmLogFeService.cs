@@ -51,7 +51,7 @@ namespace Com.Scm.Log.Fe
                 .WhereIF(string.IsNullOrWhiteSpace(request.category), m => m.category == request.category)
                 .OrderByDescending(m => m.id)
                 .Select<ScmLogFeDvo>()
-                .ToPageAsyncV2(request.page, request.limit);
+                .ToPageAsync(request.page, request.limit);
             foreach (var item in result.items)
             {
                 item.LevelName = item.level.ToString();

@@ -33,7 +33,7 @@ namespace Com.Scm.Res.Otp
         /// </summary>
         /// <param name="request"></param>
         /// <returns></returns>
-        public async Task<ScmSearchPageResponse<OtpDvo>> GetPagesAsync(ScmSearchPageRequest request)
+        public async Task<ScmPageResultDto<OtpDvo>> GetPagesAsync(ScmSearchPageRequest request)
         {
             var result = await _thisRepository.AsQueryable()
                 .WhereIF(!request.IsAllStatus(), a => a.row_status == request.row_status)

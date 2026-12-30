@@ -64,7 +64,7 @@ public class ScmMsgNoticeService : ApiService
     /// </summary>
     /// <param name="param"></param>
     /// <returns></returns>
-    public async Task<ScmSearchPageResponse<NoticeDvo>> GetPagesAsync(SearchRequest param)
+    public async Task<ScmPageResultDto<NoticeDvo>> GetPagesAsync(SearchRequest param)
     {
         // 收件箱
         if (param.folder == SearchFolderEnum.Inbox)
@@ -130,7 +130,7 @@ public class ScmMsgNoticeService : ApiService
     /// </summary>
     /// <param name="param"></param>
     /// <returns></returns>
-    public async Task<ScmSearchPageResponse<NoticeDvo>> SearchSjAsync(SearchRequest param)
+    public async Task<ScmPageResultDto<NoticeDvo>> SearchSjAsync(SearchRequest param)
     {
         var userId = _jwtHolder.GetToken().user_id;
 
@@ -144,7 +144,7 @@ public class ScmMsgNoticeService : ApiService
             .OrderByDescending(a => a.id)
             .ToPageAsync(param.page, param.limit);
 
-        var page = new ScmSearchPageResponse<NoticeDvo>();
+        var page = new ScmPageResultDto<NoticeDvo>();
         var list = new List<NoticeDvo>();
         for (var i = 0; i < result.items.Count; i += 1)
         {
@@ -176,7 +176,7 @@ public class ScmMsgNoticeService : ApiService
     /// </summary>
     /// <param name="param"></param>
     /// <returns></returns>
-    public async Task<ScmSearchPageResponse<NoticeDvo>> SearchFjAsync(SearchRequest param)
+    public async Task<ScmPageResultDto<NoticeDvo>> SearchFjAsync(SearchRequest param)
     {
         var userId = _jwtHolder.GetToken().user_id;
 
@@ -186,7 +186,7 @@ public class ScmMsgNoticeService : ApiService
             .OrderByDescending(a => a.id)
             .ToPageAsync(param.page, param.limit);
 
-        var page = new ScmSearchPageResponse<NoticeDvo>();
+        var page = new ScmPageResultDto<NoticeDvo>();
         var list = new List<NoticeDvo>();
         for (var i = 0; i < result.items.Count; i += 1)
         {
@@ -217,7 +217,7 @@ public class ScmMsgNoticeService : ApiService
     /// </summary>
     /// <param name="param"></param>
     /// <returns></returns>
-    public async Task<ScmSearchPageResponse<NoticeDvo>> SearchCgAsync(SearchRequest param)
+    public async Task<ScmPageResultDto<NoticeDvo>> SearchCgAsync(SearchRequest param)
     {
         var userId = _jwtHolder.GetToken().user_id;
 
@@ -227,7 +227,7 @@ public class ScmMsgNoticeService : ApiService
             .OrderByDescending(a => a.id)
             .ToPageAsync(param.page, param.limit);
 
-        var page = new ScmSearchPageResponse<NoticeDvo>();
+        var page = new ScmPageResultDto<NoticeDvo>();
         var list = new List<NoticeDvo>();
         for (var i = 0; i < result.items.Count; i += 1)
         {

@@ -30,7 +30,7 @@ namespace Com.Scm.Res.Tag
         /// </summary>
         /// <param name="request"></param>
         /// <returns></returns>
-        public async Task<ScmSearchPageResponse<TagDvo>> GetPagesAsync(SearchRequest request)
+        public async Task<ScmPageResultDto<TagDvo>> GetPagesAsync(SearchRequest request)
         {
             return await _thisRepository.AsQueryable()
                 .Where(a => a.app == request.app)

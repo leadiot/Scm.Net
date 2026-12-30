@@ -34,7 +34,7 @@ public class ScmUrRoleConflictService : ApiService
     /// </summary>
     /// <param name="param"></param>
     /// <returns></returns>
-    public async Task<ScmSearchPageResponse<RoleConflictDvo>> GetPagesAsync(ScmSearchPageRequest param)
+    public async Task<ScmPageResultDto<RoleConflictDvo>> GetPagesAsync(ScmSearchPageRequest param)
     {
         var query = await _thisRepository.AsQueryable()
             .WhereIF(!string.IsNullOrEmpty(param.key), m => m.remark.Contains(param.key))

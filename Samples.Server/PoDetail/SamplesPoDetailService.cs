@@ -34,7 +34,7 @@ namespace Com.Scm.Samples.PoDetail
         /// </summary>
         /// <param name="request"></param>
         /// <returns></returns>
-        public async Task<ScmSearchPageResponse<SamplesPoDetailDvo>> GetPagesAsync(ScmSearchPageRequest request)
+        public async Task<ScmPageResultDto<SamplesPoDetailDvo>> GetPagesAsync(ScmSearchPageRequest request)
         {
             var result = await _thisRepository.AsQueryable()
                 .Where(a => a.header_id == request.id)

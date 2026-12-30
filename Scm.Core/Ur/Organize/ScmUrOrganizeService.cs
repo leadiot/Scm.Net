@@ -32,7 +32,7 @@ public class ScmUrOrganizeService : ApiService
     /// </summary>
     /// <param name="param"></param>
     /// <returns></returns>
-    public async Task<ScmSearchPageResponse<OrganizeDvo>> GetPagesAsync(ScmSearchPageRequest param)
+    public async Task<ScmPageResultDto<OrganizeDvo>> GetPagesAsync(ScmSearchPageRequest param)
     {
         var query = await _thisRepository.AsQueryable()
             .WhereIF(!string.IsNullOrEmpty(param.key), m => m.namec.Contains(param.key))

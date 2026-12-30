@@ -33,7 +33,7 @@ public class ScmUrPositionService : ApiService
     /// </summary>
     /// <param name="request"></param>
     /// <returns></returns>
-    public async Task<ScmSearchPageResponse<PositionDvo>> GetPagesAsync(ScmSearchPageRequest request)
+    public async Task<ScmPageResultDto<PositionDvo>> GetPagesAsync(ScmSearchPageRequest request)
     {
         var result = await _thisRepository
             .AsQueryable()

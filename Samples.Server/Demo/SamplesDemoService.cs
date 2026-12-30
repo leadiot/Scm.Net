@@ -37,7 +37,7 @@ namespace Com.Scm.Samples.Demo
         /// </summary>
         /// <param name="request"></param>
         /// <returns></returns>
-        public async Task<ScmSearchPageResponse<DemoDvo>> GetPageAsync(SearchRequest request)
+        public async Task<ScmPageResultDto<DemoDvo>> GetPageAsync(SearchRequest request)
         {
             var isEmpty = string.IsNullOrWhiteSpace(request.key);
             var isCodes = !isEmpty && SamplesUtils.IsDemoCodes(request.key);

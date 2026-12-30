@@ -38,7 +38,7 @@ namespace Com.Scm.Sys.Calllog
         /// </summary>
         /// <param name="request"></param>
         /// <returns></returns>
-        public async Task<ScmSearchPageResponse<ScmSysCalllogDvo>> GetPagesAsync(CalllogSearchRequest request)
+        public async Task<ScmPageResultDto<ScmSysCalllogDvo>> GetPagesAsync(CalllogSearchRequest request)
         {
             var result = await _thisRepository.AsQueryable()
                 .WhereIF(!request.IsAllStatus(), a => a.row_status == request.row_status)

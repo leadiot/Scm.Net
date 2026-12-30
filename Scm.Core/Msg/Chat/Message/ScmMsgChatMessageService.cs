@@ -69,7 +69,7 @@ namespace Com.Scm.Msg.Chat.Message
         /// </summary>
         /// <param name="request"></param>
         /// <returns></returns>
-        public async Task<ScmSearchPageResponse<ChatDetailDvo>> GetPagesAsync(ScmSearchPageRequest request)
+        public async Task<ScmPageResultDto<ChatDetailDvo>> GetPagesAsync(ScmSearchPageRequest request)
         {
             var result = await _detailRepository.AsQueryable()
                 .WhereIF(!request.IsAllStatus(), a => a.row_status == request.row_status)

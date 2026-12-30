@@ -31,7 +31,7 @@ namespace Com.Scm.Res.IconCat
         /// </summary>
         /// <param name="request"></param>
         /// <returns></returns>
-        public async Task<ScmSearchPageResponse<IconCatDvo>> GetPagesAsync(SearchRequest request)
+        public async Task<ScmPageResultDto<IconCatDvo>> GetPagesAsync(SearchRequest request)
         {
             return await _thisRepository.AsQueryable()
                 .Where(m => m.pid == request.id)

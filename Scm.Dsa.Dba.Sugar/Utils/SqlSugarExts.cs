@@ -1,27 +1,11 @@
-﻿using Com.Scm.Dto;
-using SqlSugar;
+﻿using SqlSugar;
 using System.Linq.Expressions;
 
 namespace Com.Scm.Utils
 {
     public static class SqlSugarExts
     {
-        public static async Task<ScmSearchPageResponse<T>> ToPageAsync<T>(this ISugarQueryable<T> query, int pageIndex, int pageSize, bool isMapper = false)
-        {
-            RefAsync<int> totalItems = 0;
-            var items = await query.ToPageListAsync(pageIndex, pageSize, totalItems);
-            var totalPages = (int)Math.Ceiling(totalItems / (double)pageSize);
-            return new ScmSearchPageResponse<T>()
-            {
-                items = isMapper ? items.Adapt<List<T>>() : items,
-                total_items = totalItems,
-                total_pages = totalPages,
-                success = true,
-                code = 0
-            };
-        }
-
-        public static async Task<ScmPageResultDto<T>> ToPageAsyncV2<T>(this ISugarQueryable<T> query, int pageIndex, int pageSize, bool isMapper = false)
+        public static async Task<ScmPageResultDto<T>> ToPageAsync<T>(this ISugarQueryable<T> query, int pageIndex, int pageSize, bool isMapper = false)
         {
             RefAsync<int> totalItems = 0;
             var items = await query.ToPageListAsync(pageIndex, pageSize, totalItems);

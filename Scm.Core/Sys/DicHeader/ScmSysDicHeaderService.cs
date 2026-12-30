@@ -32,7 +32,7 @@ public class ScmSysDicHeaderService : ApiService
     /// </summary>
     /// <param name="request"></param>
     /// <returns></returns>
-    public async Task<ScmSearchPageResponse<DicHeaderDto>> GetPagesAsync(SearchReuqest request)
+    public async Task<ScmPageResultDto<DicHeaderDto>> GetPagesAsync(SearchReuqest request)
     {
         var query = await _thisRepository.AsQueryable()
             .WhereIF(!request.IsAllStatus(), a => a.row_status == request.row_status)

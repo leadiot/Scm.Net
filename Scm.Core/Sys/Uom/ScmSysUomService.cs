@@ -33,7 +33,7 @@ namespace Com.Scm.Sys
         /// </summary>
         /// <param name="request"></param>
         /// <returns></returns>
-        public async Task<ScmSearchPageResponse<ScmSysUomDvo>> GetPagesAsync(SearchRequest request)
+        public async Task<ScmPageResultDto<ScmSysUomDvo>> GetPagesAsync(SearchRequest request)
         {
             var result = await _thisRepository.AsQueryable()
                 .WhereIF(!request.IsAllStatus(), a => a.row_status == request.row_status)

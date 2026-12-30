@@ -30,7 +30,7 @@ namespace Com.Scm.Cfg.ExportHeader
         /// </summary>
         /// <param name="param"></param>
         /// <returns></returns>
-        public async Task<ScmSearchPageResponse<ExportHeaderDto>> GetPagesAsync(ScmSearchPageRequest param)
+        public async Task<ScmPageResultDto<ExportHeaderDto>> GetPagesAsync(ScmSearchPageRequest param)
         {
             return await _thisRepository.AsQueryable()
                 .WhereIF(!string.IsNullOrEmpty(param.key), m => m.names.Contains(param.key))

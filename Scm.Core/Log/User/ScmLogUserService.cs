@@ -36,7 +36,7 @@ namespace Com.Scm.Log.User
         /// </summary>
         /// <param name="request"></param>
         /// <returns></returns>
-        public async Task<ScmSearchPageResponse<LogUserDvo>> GetPagesAsync(SearchRequest request)
+        public async Task<ScmPageResultDto<LogUserDvo>> GetPagesAsync(SearchRequest request)
         {
             var userId = _jwtHolder.GetToken().user_id;
 

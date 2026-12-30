@@ -28,7 +28,7 @@ namespace Com.Scm.Sys.GtdDetail
         /// </summary>
         /// <param name="request"></param>
         /// <returns></returns>
-        public async Task<ScmSearchPageResponse<GtdDetailDvo>> GetPagesAsync(SearchRequest request)
+        public async Task<ScmPageResultDto<GtdDetailDvo>> GetPagesAsync(SearchRequest request)
         {
             var result = await _thisRepository.AsQueryable()
                 .WhereIF(!request.IsAllStatus(), a => a.row_status == request.row_status)

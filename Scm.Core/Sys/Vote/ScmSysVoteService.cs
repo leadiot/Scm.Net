@@ -31,7 +31,7 @@ public class ScmSysVoteService : ApiService
     /// </summary>
     /// <param name="param"></param>
     /// <returns></returns>
-    public async Task<ScmSearchPageResponse<SysVoteHeaderDvo>> GetPagesAsync(ScmSearchPageRequest param)
+    public async Task<ScmPageResultDto<SysVoteHeaderDvo>> GetPagesAsync(ScmSearchPageRequest param)
     {
         var query = await _SqlClient.Queryable<VoteHeaderDao>()
             .WhereIF(!string.IsNullOrEmpty(param.key), m => m.title.Contains(param.key))

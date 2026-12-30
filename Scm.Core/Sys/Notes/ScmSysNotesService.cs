@@ -41,7 +41,7 @@ namespace Com.Scm.Sys.Notes
         /// </summary>
         /// <param name="request"></param>
         /// <returns></returns>
-        public async Task<ScmSearchPageResponse<NotesBasicDvo>> GetPagesAsync(NotesSearchRequest request)
+        public async Task<ScmPageResultDto<NotesBasicDvo>> GetPagesAsync(NotesSearchRequest request)
         {
             var result = await _SqlClient.Queryable<ScmSysNotesDao>()
                 .Where(a => a.row_delete == ScmRowDeleteEnum.No)

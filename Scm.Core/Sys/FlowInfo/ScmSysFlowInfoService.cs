@@ -35,7 +35,7 @@ namespace Com.Scm.Sys.FlowInfo
         /// </summary>
         /// <param name="param"></param>
         /// <returns></returns>
-        public async Task<ScmSearchPageResponse<SysFlowInfoDto>> GetPageAsync(ScmSearchPageRequest param)
+        public async Task<ScmPageResultDto<SysFlowInfoDto>> GetPageAsync(ScmSearchPageRequest param)
         {
             var query = await _thisRepository.AsQueryable()
                 .WhereIF(!string.IsNullOrEmpty(param.key), m => m.title.Contains(param.key))

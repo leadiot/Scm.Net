@@ -31,7 +31,7 @@ namespace Com.Scm.Flow
         /// </summary>
         /// <param name="request"></param>
         /// <returns></returns>
-        public async Task<ScmSearchPageResponse<ScmFlowOrderDvo>> GetPageAsync(ScmSearchPageRequest request)
+        public async Task<ScmPageResultDto<ScmFlowOrderDvo>> GetPageAsync(ScmSearchPageRequest request)
         {
             var result = await _thisRepository.AsQueryable()
                 .WhereIF(!request.IsAllStatus(), a => a.row_status == request.row_status)

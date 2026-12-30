@@ -33,7 +33,7 @@ namespace Com.Scm.Dev.Uid
         /// </summary>
         /// <param name="request"></param>
         /// <returns></returns>
-        public async Task<ScmSearchPageResponse<ScmUidDvo>> GetPagesAsync(ScmSearchPageRequest request)
+        public async Task<ScmPageResultDto<ScmUidDvo>> GetPagesAsync(ScmSearchPageRequest request)
         {
             var result = await _thisRepository.AsQueryable()
                 //.WhereIF(IsValidId(request.option_id), a => a.option_id == request.option_id)

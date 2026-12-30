@@ -36,7 +36,7 @@ namespace Com.Scm.Adm.Config
         /// <param name="request"></param>
         /// <returns></returns>
         [HttpGet]
-        public async Task<ScmSearchPageResponse<AdmConfigDto>> GetPagesAsync(SearchRequest request)
+        public async Task<ScmPageResultDto<AdmConfigDto>> GetPagesAsync(SearchRequest request)
         {
             var user = _jwtHolder.GetToken();
 

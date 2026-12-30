@@ -34,7 +34,7 @@ namespace Com.Scm.Msg.CommentHeader
         /// </summary>
         /// <param name="request"></param>
         /// <returns></returns>
-        public async Task<ScmSearchPageResponse<CommentHeaderDvo>> GetPagesAsync(SearchRequest request)
+        public async Task<ScmPageResultDto<CommentHeaderDvo>> GetPagesAsync(SearchRequest request)
         {
             var result = await _thisRepository.AsQueryable()
                 .WhereIF(!request.IsAllStatus(), a => a.row_status == request.row_status)

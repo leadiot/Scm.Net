@@ -31,7 +31,7 @@ public class ScmAdmDicHeaderService : ApiService
     /// </summary>
     /// <param name="request"></param>
     /// <returns></returns>
-    public async Task<ScmSearchPageResponse<AdmDicHeaderDto>> GetPagesAsync(SearchReuqest request)
+    public async Task<ScmPageResultDto<AdmDicHeaderDto>> GetPagesAsync(SearchReuqest request)
     {
         var query = await _thisRepository.AsQueryable()
             .WhereIF(!request.IsAllStatus(), a => a.row_status == request.row_status)

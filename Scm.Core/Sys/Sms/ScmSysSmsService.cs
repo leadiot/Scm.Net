@@ -39,7 +39,7 @@ namespace Com.Scm.Sys.Sms
         /// </summary>
         /// <param name="request"></param>
         /// <returns></returns>
-        public async Task<ScmSearchPageResponse<ScmSysSmsDvo>> GetPagesAsync(SmsSearchRequest request)
+        public async Task<ScmPageResultDto<ScmSysSmsDvo>> GetPagesAsync(SmsSearchRequest request)
         {
             var result = await _SqlClient.Queryable<ScmSysSmsDao>()
                 .Where(a => a.row_delete == ScmRowDeleteEnum.No)

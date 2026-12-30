@@ -32,7 +32,7 @@ namespace Com.Scm.Cfg.ExportDetail
         /// </summary>
         /// <param name="request"></param>
         /// <returns></returns>
-        public async Task<ScmSearchPageResponse<ExportDetailDto>> GetPagesAsync(SearchRequest request)
+        public async Task<ScmPageResultDto<ExportDetailDto>> GetPagesAsync(SearchRequest request)
         {
             var hid = request.hid;
             var result = await _thisRepository.AsQueryable()

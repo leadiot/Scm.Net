@@ -30,7 +30,7 @@ public class ScmSysVoteDetailService : ApiService
     /// </summary>
     /// <param name="param"></param>
     /// <returns></returns>
-    public async Task<ScmSearchPageResponse<SysVoteDetailDvo>> GetPagesAsync(ScmSearchPageRequest param)
+    public async Task<ScmPageResultDto<SysVoteDetailDvo>> GetPagesAsync(ScmSearchPageRequest param)
     {
         var query = await _thisRepository.AsQueryable()
             .OrderByDescending(m => m.id)

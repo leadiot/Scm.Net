@@ -34,7 +34,7 @@ public class ScmSysAdvInfoService : IApiService
     /// </summary>
     /// <param name="param"></param>
     /// <returns></returns>
-    public async Task<ScmSearchPageResponse<SysAdvInfoDto>> GetPagesAsync(SearchRequest param)
+    public async Task<ScmPageResultDto<SysAdvInfoDto>> GetPagesAsync(SearchRequest param)
     {
         if (!string.IsNullOrEmpty(param.codec))
         {

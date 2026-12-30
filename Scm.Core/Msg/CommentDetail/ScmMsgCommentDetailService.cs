@@ -32,7 +32,7 @@ namespace Com.Scm.Msg.CommentDetail
         /// </summary>
         /// <param name="request"></param>
         /// <returns></returns>
-        public async Task<ScmSearchPageResponse<CommentDetailDvo>> GetPagesAsync(SearchRequest request)
+        public async Task<ScmPageResultDto<CommentDetailDvo>> GetPagesAsync(SearchRequest request)
         {
             var query = await _thisRepository.AsQueryable()
                 .WhereIF(!request.IsAllStatus(), a => a.row_status == request.row_status)

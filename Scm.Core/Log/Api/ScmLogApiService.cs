@@ -31,7 +31,7 @@ namespace Com.Scm.Log.Api
         /// <param name="param"></param>
         /// <returns></returns>
         [HttpGet]
-        public async Task<ScmSearchPageResponse<ScmLogApiDvo>> GetPagesAsync(SearchRequest param)
+        public async Task<ScmPageResultDto<ScmLogApiDvo>> GetPagesAsync(SearchRequest param)
         {
             long time1 = 0;
             long time2 = 0;

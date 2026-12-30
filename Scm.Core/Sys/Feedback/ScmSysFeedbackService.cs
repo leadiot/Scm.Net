@@ -34,7 +34,7 @@ namespace Com.Scm.Sys.Feedback
         /// </summary>
         /// <param name="request"></param>
         /// <returns></returns>
-        public async Task<ScmSearchPageResponse<FeedbackHeaderDvo>> GetPagesAsync(SearchPageRequest request)
+        public async Task<ScmPageResultDto<FeedbackHeaderDvo>> GetPagesAsync(SearchPageRequest request)
         {
             var result = await _headerRepository.AsQueryable()
                 .WhereIF(!request.IsAllStatus(), a => a.row_status == request.row_status)

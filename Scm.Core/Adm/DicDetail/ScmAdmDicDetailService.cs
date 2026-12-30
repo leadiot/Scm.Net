@@ -33,7 +33,7 @@ public class ScmAdmDicDetailService : ApiService
     /// </summary>
     /// <param name="request"></param>
     /// <returns></returns>
-    public async Task<ScmSearchPageResponse<AdmDicDetailDto>> GetPagesAsync(SearchRequest request)
+    public async Task<ScmPageResultDto<AdmDicDetailDto>> GetPagesAsync(SearchRequest request)
     {
         if (!string.IsNullOrEmpty(request.codec))
         {

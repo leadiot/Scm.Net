@@ -30,7 +30,7 @@ namespace Com.Scm.Sys.FlowData
         /// </summary>
         /// <param name="request"></param>
         /// <returns></returns>
-        public async Task<ScmSearchPageResponse<ScmFlowDataDvo>> GetPageAsync(SearchRequest request)
+        public async Task<ScmPageResultDto<ScmFlowDataDvo>> GetPageAsync(SearchRequest request)
         {
             var token = _jwtHolder.GetToken();
             var userId = token.user_id;

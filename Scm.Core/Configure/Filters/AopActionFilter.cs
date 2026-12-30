@@ -1,5 +1,6 @@
 ﻿using Com.Scm.Config;
 using Com.Scm.Enums;
+using Com.Scm.Exceptions;
 using Com.Scm.Filters;
 using Com.Scm.Response;
 using Com.Scm.Token;
@@ -110,21 +111,18 @@ namespace Com.Scm.Configure.Filters
                     if (string.IsNullOrEmpty(appkey) || string.IsNullOrEmpty(timestamp) || string.IsNullOrEmpty(signature))
                     {
                         LogUtils.Info("ApiSecurity——请求不合法");
-                        context.Result = new JsonResult(ServerUtils.Error("请求不合法"));
-                        return;
+                        throw new BusinessException("请求不合法");
                     }
 
                     if (!TextUtils.IsNumberic(timestamp, 10, 13))
                     {
-                        context.Result = new JsonResult(ServerUtils.Error("无效的时间戳"));
-                        return;
+                        throw new BusinessException("无效的时间戳");
                     }
 
                     if (appkey != _Config.AppKey)
                     {
                         LogUtils.Info("ApiSecurity——请求不合法-k");
-                        context.Result = new JsonResult(ServerUtils.Error("请求不合法-k"));
-                        return;
+                        throw new BusinessException("请求不合法-k");
                     }
 
                     //判断timespan是否有效
@@ -134,8 +132,7 @@ namespace Com.Scm.Configure.Filters
                     if (falg)
                     {
                         LogUtils.Info("ApiSecurity——请求不合法-t");
-                        context.Result = new JsonResult(ServerUtils.Error("请求不合法-t"));
-                        return;
+                        throw new BusinessException("请求不合法-t");
                     }
                     //根据请求类型拼接参数
 
@@ -200,8 +197,7 @@ namespace Com.Scm.Configure.Filters
                     if (!ApiSecurityValidate(timestamp, appkey, data, signature))
                     {
                         LogUtils.Info("ApiSecurity——参数不合法-Sign");
-                        context.Result = new JsonResult(ServerUtils.Error("参数不合法"));
-                        return;
+                        throw new BusinessException("参数不合法");
                     }
                     //LogUtils.Info("success");
                 }
@@ -217,8 +213,7 @@ namespace Com.Scm.Configure.Filters
                     .SelectMany(v => v.Errors)
                     .Select(e => e.ErrorMessage));
                 LogUtils.Info("错误内容：" + message);
-                context.Result = new JsonResult(ServerUtils.Error("参数不能为空~"));
-                return;
+                throw new BusinessException("参数不能为空~");
             }
 
             //开始计时
@@ -271,7 +266,7 @@ namespace Com.Scm.Configure.Filters
             //返回统一格式：已是响应信封（ScmApiResponse 及其子类）的结果不再重复包装
             if (isObject && !SkipJsonResult(context) && actionData is not ScmApiResponse)
             {
-                actionResult.Result = new JsonResult(ServerUtils.Success(actionData));
+                actionResult.Result = new JsonResult(new ScmApiDataResponse<object> { success = true, data = actionData });
             }
             LogUtils.Debug("Aop-Success");
         }

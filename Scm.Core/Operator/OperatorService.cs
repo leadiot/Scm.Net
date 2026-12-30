@@ -14,7 +14,6 @@ using Com.Scm.Msg.Message;
 using Com.Scm.Operator.Dvo;
 using Com.Scm.Operator.Oidc;
 using Com.Scm.Otp;
-using Com.Scm.Response;
 using Com.Scm.Service;
 using Com.Scm.Sys.Config;
 using Com.Scm.Sys.Menu;
@@ -552,10 +551,10 @@ public class OperatorService : ApiService
     /// </summary>
     /// <returns></returns>
     [HttpGet]
-    public ScmApiResponse Logout()
+    public bool Logout()
     {
         _jwtHolder.Clear();
-        return ServerUtils.Success();
+        return true;
     }
     #endregion
 

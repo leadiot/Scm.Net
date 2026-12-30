@@ -21,22 +21,14 @@ namespace Com.Scm.Controllers
         public ScmApiResponse PostEcho(ScmRequest request)
         {
             var token = _JwtHolder.GetToken();
-            var response = new ScmApiDataResponse<long>();
-            response.data = token.terminal_id;
-            response.SetSuccess();
-
-            return response;
+            return new ScmApiDataResponse<long> { success = true, data = token.terminal_id };
         }
 
         [HttpPost("Mime")]
         public ScmApiResponse MimeAsync()
         {
             var token = _JwtHolder.GetToken();
-            var response = new ScmApiDataResponse<long>();
-            response.data = token.terminal_id;
-            response.SetSuccess();
-
-            return response;
+            return new ScmApiDataResponse<long> { success = true, data = token.terminal_id };
         }
     }
 }

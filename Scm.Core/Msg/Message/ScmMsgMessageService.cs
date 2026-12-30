@@ -249,8 +249,7 @@ public class ScmMsgMessageService : ApiService
             return;
         }
 
-        var response = new ScmApiDataResponse<bool>();
-        response.SetSuccess(true);
+        var response = new ScmApiDataResponse<bool> { success = true, data = true };
         client.SendAsync("ReceiveMessage", response);
     }
 

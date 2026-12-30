@@ -1,8 +1,6 @@
 ﻿using Com.Scm.Adm.Server;
-using Com.Scm.Response;
 using Microsoft.AspNetCore.Http;
 using SqlSugar;
-using System.Net;
 using System.Text.RegularExpressions;
 
 namespace Com.Scm.Utils
@@ -131,43 +129,6 @@ namespace Com.Scm.Utils
         public static bool IsServerId(string serverId)
         {
             return serverId != null && Regex.IsMatch(serverId, @"[\da-fA-F]{32}");
-        }
-
-        public static ScmApiResponse Error()
-        {
-            return new ScmApiResponse
-            {
-                code = (int)HttpStatusCode.InternalServerError,
-                message = "服务端发生错误"
-            };
-        }
-
-        public static ScmApiResponse Error(string message)
-        {
-            return new ScmApiResponse
-            {
-                code = -1,
-                message = message
-            };
-        }
-
-        public static ScmApiResponse Success()
-        {
-            return new ScmApiResponse
-            {
-                success = true,
-                code = 0
-            };
-        }
-
-        public static ScmApiResponse Success<T>(T resultData)
-        {
-            return new ScmApiDataResponse<T>
-            {
-                success = true,
-                code = 0,
-                data = resultData
-            };
         }
     }
 }

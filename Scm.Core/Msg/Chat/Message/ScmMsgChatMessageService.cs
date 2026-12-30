@@ -431,8 +431,7 @@ namespace Com.Scm.Msg.Chat.Message
                     continue;
                 }
 
-                var response = new ScmApiDataResponse<ChatMessage>();
-                response.SetSuccess(message);
+                var response = new ScmApiDataResponse<ChatMessage> { success = true, data = message };
                 client.SendAsync("ChatMessage", response);
             }
         }

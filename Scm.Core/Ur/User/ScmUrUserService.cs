@@ -515,11 +515,9 @@ namespace Com.Scm.Ur.User
         /// </summary>
         /// <returns></returns>
         [HttpGet]
-        public async Task<ScmExportResponse> ExportAllAsync()
+        public async Task<ScmExportDvo> ExportAllAsync()
         {
             var token = _jwtHolder.GetToken();
-
-            var response = new ScmExportResponse();
 
             SearchUserRequest request = ReadSearch<SearchUserRequest>(token.user_id);
             if (request == null)
@@ -528,10 +526,9 @@ namespace Com.Scm.Ur.User
             }
 
             var handler = new UserExportHandler(request);
-            await SaveExportTask(_thisRepository, handler);
+            var taskDao = await SaveExportTask(_thisRepository, handler);
 
-            response.SetSuccess("任务生成成功！");
-            return response;
+            return new ScmExportDvo { task = taskDao.id };
         }
     }
 }

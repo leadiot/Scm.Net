@@ -73,9 +73,6 @@ namespace Com.Scm.Controllers
 
             await _ThisRepository.InsertAsync(dao);
 
-            //var response = new ScmResponse();
-            //response.SetSuccess();
-            //return response;
             return true;
         }
 

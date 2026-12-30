@@ -454,9 +454,9 @@ namespace Com.Scm.Controllers
         /// <param name="file"></param>
         /// <returns></returns>
         [HttpPost("upload")]
-        public async Task<ScmUploadResponse> UploadFileAsync(IFormFile file, [FromForm] string path)
+        public async Task<ScmUploadDvo> UploadFileAsync(IFormFile file, [FromForm] string path)
         {
-            var response = new ScmUploadResponse();
+            var response = new ScmUploadDvo();
 
             if (file == null)
             {
@@ -490,7 +490,6 @@ namespace Com.Scm.Controllers
             }
 
             LogUtils.Debug("上传文件成功：" + name);
-            response.SetSuccess($"文件上传成功！");
             return response;
         }
 

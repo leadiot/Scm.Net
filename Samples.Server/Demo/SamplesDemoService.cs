@@ -163,9 +163,9 @@ namespace Com.Scm.Samples.Demo
         /// <param name="request"></param>
         /// <returns></returns>
         [HttpPost]
-        public async Task<ScmUploadResponse> UploadAsync([FromForm] ScmUploadRequest request)
+        public async Task<ScmUploadDvo> UploadAsync([FromForm] ScmUploadRequest request)
         {
-            var response = new ScmUploadResponse();
+            var response = new ScmUploadDvo();
 
             //判断是否上传了文件内容
             if (request.file == null)
@@ -188,7 +188,6 @@ namespace Com.Scm.Samples.Demo
             response.AddResult(new ScmUploadResult { name = fileName });
             #endregion
 
-            response.SetSuccess("文件上传成功！");
             return response;
         }
 

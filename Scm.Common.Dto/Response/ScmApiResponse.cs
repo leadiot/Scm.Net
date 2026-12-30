@@ -78,41 +78,5 @@ namespace Com.Scm.Response
         {
             return _rm;
         }
-
-        /// <summary>
-        /// 设置为成功
-        /// </summary>
-        public virtual void SetSuccess()
-        {
-            _rr = true;
-        }
-
-        /// <summary>
-        /// 设置为成功，并指定返回代码
-        /// </summary>
-        public virtual void SetSuccess(int code)
-        {
-            _rr = true;
-            _rc = code;
-        }
-
-        /// <summary>
-        /// 设置为成功，并指定返回消息
-        /// </summary>
-        public virtual void SetSuccess(string message)
-        {
-            _rr = true;
-            _rm = message;
-        }
-
-        /// <summary>
-        /// 设置为成功，并指定返回代码和返回消息
-        /// </summary>
-        public virtual void SetSuccess(int code, string message)
-        {
-            _rr = true;
-            _rc = code;
-            _rm = message;
-        }
     }
 }

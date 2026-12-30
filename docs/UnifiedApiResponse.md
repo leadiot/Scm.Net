@@ -42,6 +42,10 @@ Scm.Net 的 API 响应遵循统一信封约定：**信封字段使用 snake_case
 | `ScmApiDataResponse<T>` | 带数据的响应（推荐新接口使用） |
 | `ScmPageResultDto<T>` | 分页数据体（`items / total_items / total_pages`） |
 
+> 成功路径通常**直接返回业务 Dvo / Dto**（如 `ScmUploadDvo`、`ScmExportDvo`、`ScmPageResultDto<T>`），
+> 由 `AopActionFilter` 统一包进 `data`；显式信封（`ScmApiResponse` / `ScmApiDataResponse<T>`）用于无数据应答。
+> 信封类型不再提供 `SetSuccess` / `SetFailure` 方法：成功直接给字段赋值，失败一律抛异常。
+
 ```csharp
 public ScmApiDataResponse<UserDvo> GetUser(long id)
 {

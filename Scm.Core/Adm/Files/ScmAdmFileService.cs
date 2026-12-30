@@ -65,7 +65,7 @@ public class ScmAdmFileService : IApiService
     /// 上传文件
     /// </summary>
     /// <returns></returns>
-    public async Task<ScmUploadResponse> Upload([FromForm] ScmUploadRequest request)
+    public async Task<ScmUploadDvo> Upload([FromForm] ScmUploadRequest request)
     {
         if (request.type == UploadTypeEnum.ByFile)
         {
@@ -89,9 +89,9 @@ public class ScmAdmFileService : IApiService
     /// 文件上传
     /// </summary>
     /// <returns></returns>
-    public async Task<ScmUploadResponse> ByFileAsync([FromForm] ScmUploadRequest request)
+    public async Task<ScmUploadDvo> ByFileAsync([FromForm] ScmUploadRequest request)
     {
-        var response = new ScmUploadResponse();
+        var response = new ScmUploadDvo();
 
         var files = _httpContextAccessor.HttpContext?.Request.Form.Files;
         if (files.Count == 0)
@@ -125,7 +125,6 @@ public class ScmAdmFileService : IApiService
             qty += 1;
         }
 
-        response.SetSuccess();
         return response;
     }
 
@@ -134,21 +133,16 @@ public class ScmAdmFileService : IApiService
     /// </summary>
     /// <param name="request"></param>
     /// <returns></returns>
-    public async Task<ScmUploadResponse> ByPartAsync(ScmUploadRequest request)
+    public async Task<ScmUploadDvo> ByPartAsync(ScmUploadRequest request)
     {
-        var response = new ScmUploadResponse();
-
         var files = _httpContextAccessor.HttpContext?.Request.Form.Files;
         if (files.Count == 0)
         {
             throw new BusinessException("上传文件不能为空！");
         }
 
-        var qty = 0;
         foreach (var file in files)
         {
-            var name = file.Name;
-
             var exts = Path.GetExtension(file.FileName).ToLower();
             if (!IsAcceptExts(exts))
             {
@@ -160,11 +154,9 @@ public class ScmAdmFileService : IApiService
             {
                 await file.CopyToAsync(stream);
             }
-            qty += 1;
         }
 
-        response.SetSuccess(qty, $"成功上传 {qty} 个文件！");
-        return response;
+        return new ScmUploadDvo();
     }
 
     /// <summary>
@@ -172,21 +164,16 @@ public class ScmAdmFileService : IApiService
     /// </summary>
     /// <param name="request"></param>
     /// <returns></returns>
-    public async Task<ScmUploadResponse> ByHashAsync(ScmUploadRequest request)
+    public async Task<ScmUploadDvo> ByHashAsync(ScmUploadRequest request)
     {
-        var response = new ScmUploadResponse();
-
         var files = _httpContextAccessor.HttpContext?.Request.Form.Files;
         if (files.Count == 0)
         {
             throw new BusinessException("上传文件不能为空！");
         }
 
-        var qty = 0;
         foreach (var file in files)
         {
-            var name = file.Name;
-
             var exts = Path.GetExtension(file.FileName).ToLower();
             if (!IsAcceptExts(exts))
             {
@@ -198,11 +185,9 @@ public class ScmAdmFileService : IApiService
             {
                 await file.CopyToAsync(stream);
             }
-            qty += 1;
         }
 
-        response.SetSuccess(qty, $"成功上传 {qty} 个文件！");
-        return response;
+        return new ScmUploadDvo();
     }
     #endregion
 

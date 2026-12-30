@@ -423,3 +423,35 @@ CREATE INDEX IF NOT EXISTS [IDX_scm_sys_notes_cat_id] ON [scm_sys_notes] ([cat_i
 ALTER TABLE [scm_sys_notes_terminal] RENAME COLUMN [res_id] TO [source_id];
 ALTER TABLE [scm_sys_contacts_terminal] RENAME COLUMN [res_id] TO [source_id];
 ALTER TABLE [scm_sys_sms] RENAME COLUMN [res_id] TO [source_id];
+
+/*
+ * Ver:15
+ * Date: 2026-12-29
+ */
+/** 便签目录名按用户唯一：合并存量同名目录，保留 id 最小的一条并把其下便签 cat_id 归到保留目录 */
+UPDATE [scm_sys_notes]
+SET [cat_id] = (
+  SELECT MIN(k.[id]) FROM [scm_sys_notes_cat] k
+  WHERE k.[user_id] = (SELECT d.[user_id] FROM [scm_sys_notes_cat] d WHERE d.[id] = [scm_sys_notes].[cat_id])
+    AND k.[namec] = (SELECT d.[namec] FROM [scm_sys_notes_cat] d WHERE d.[id] = [scm_sys_notes].[cat_id])
+    AND k.[row_delete] = 0
+),
+[sync_time] = CAST(strftime('%s', 'now') AS INTEGER) * 1000
+WHERE [cat_id] IN (
+  SELECT d.[id] FROM [scm_sys_notes_cat] d
+  WHERE d.[row_delete] = 0
+    AND d.[id] > (
+      SELECT MIN(k.[id]) FROM [scm_sys_notes_cat] k
+      WHERE k.[user_id] = d.[user_id] AND k.[namec] = d.[namec] AND k.[row_delete] = 0
+    )
+);
+UPDATE [scm_sys_notes_cat]
+SET [row_delete] = 1,
+    [sync_time] = CAST(strftime('%s', 'now') AS INTEGER) * 1000
+WHERE [row_delete] = 0
+  AND [id] > (
+    SELECT MIN(k.[id]) FROM [scm_sys_notes_cat] k
+    WHERE k.[user_id] = [scm_sys_notes_cat].[user_id]
+      AND k.[namec] = [scm_sys_notes_cat].[namec] AND k.[row_delete] = 0
+  );
+CREATE UNIQUE INDEX IF NOT EXISTS [IDX_scm_sys_notes_cat_user_name] ON [scm_sys_notes_cat] ([user_id], [namec]) WHERE [row_delete] = 0;

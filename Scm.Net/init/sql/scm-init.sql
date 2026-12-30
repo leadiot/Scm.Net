@@ -8917,3 +8917,4 @@ INSERT INTO [scm_ur_terminal] ([id],[types],[codes],[codec],[names],[namec],[pas
 /** scm_sys_notes_cat */
 CREATE INDEX IF NOT EXISTS [IDX_scm_sys_notes_cat_sync_time] ON [scm_sys_notes_cat] ([sync_time]);
 CREATE INDEX IF NOT EXISTS [IDX_scm_sys_notes_cat_id] ON [scm_sys_notes] ([cat_id]);
+CREATE UNIQUE INDEX IF NOT EXISTS [IDX_scm_sys_notes_cat_user_name] ON [scm_sys_notes_cat] ([user_id], [namec]) WHERE [row_delete] = 0;

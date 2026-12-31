@@ -63,6 +63,8 @@ Scm.Net (host)
 
 ## 约定
 
+> 跨仓库总纲（方案先确认、统一信封 + snake_case、state 多语言、复用优先、禁硬编码）见 [docs/Conventions.md](file:///d:/workspace/Git/Scm.Net/docs/Conventions.md)，本节只列服务端实现细节。
+
 ### 项目设置（通用）
 每个 `.csproj` 均使用：
 - `<TargetFramework>net11.0</TargetFramework>`（`WinForm` 为 `net11.0-windows`；`Scm.Common`、`Scm.Common.Dto`、`Scm.Common.Log`、`Scm.Common.Os`、`Scm.Common.Excel` 五个公共库保持 `netstandard2.0`）
@@ -309,5 +311,6 @@ export SCM__AI__PROVIDERS__0__APIKEY="..."
 
 - [docs/AiIntegration.md](file:///d:/workspace/Git/Scm.Net/docs/AiIntegration.md) —— AI 服务商 + RAG 管线详情。
 - [docs/SecureConfiguration.md](file:///d:/workspace/Git/Scm.Net/docs/SecureConfiguration.md) —— User Secrets / 环境变量策略。
+- [docs/Conventions.md](file:///d:/workspace/Git/Scm.Net/docs/Conventions.md) —— **全局开发约定总纲**（四个仓库共用）。
 - [docs/UnifiedApiResponse.md](file:///d:/workspace/Git/Scm.Net/docs/UnifiedApiResponse.md) —— 统一响应封装约定。
 - [docs/UpgradeToNet11.md](file:///d:/workspace/Git/Scm.Net/docs/UpgradeToNet11.md) —— .NET 11.0 升级实录（Quartz 4.x / CsvHelper 34 / MailKit 5 破坏性变更）。

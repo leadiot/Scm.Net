@@ -42,7 +42,7 @@ namespace Com.Scm.Scm.Ur
                 .WhereIF(!string.IsNullOrEmpty(request.key), a => a.names.Contains(request.key))
                 .OrderBy(m => m.id)
                 .Select<ScmUrTerminalDvo>()
-                .ToPageAsyncV2(request.page, request.limit);
+                .ToPageAsync(request.page, request.limit);
 
             Prepare(result.items);
             return result;

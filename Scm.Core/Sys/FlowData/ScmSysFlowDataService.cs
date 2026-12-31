@@ -44,7 +44,7 @@ namespace Com.Scm.Sys.FlowData
                 .WhereIF(!string.IsNullOrEmpty(request.key), a => a.order_codes.Contains(request.key))
                 .OrderBy(m => m.id)
                 .Select<ScmFlowDataDvo>()
-                .ToPageAsyncV2(request.page, request.limit);
+                .ToPageAsync(request.page, request.limit);
 
             Prepare(result.items);
             return result;

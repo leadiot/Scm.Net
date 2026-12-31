@@ -42,7 +42,7 @@ namespace Com.Scm.Sys.FeedbackDetail
                 //.WhereIF(!string.IsNullOrEmpty(request.key), a => a.text.Contains(request.key))
                 .OrderBy(a => a.id)
                 .Select<FeedbackDetailDvo>()
-                .ToPageAsyncV2(request.page, request.limit);
+                .ToPageAsync(request.page, request.limit);
 
             Prepare(result.items);
             return result;

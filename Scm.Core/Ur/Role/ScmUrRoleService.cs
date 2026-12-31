@@ -37,7 +37,7 @@ public class ScmUrRoleService : ApiService
         var result = await _thisRepository.AsQueryable()
             .WhereIF(request.IsAllStatus(), a => a.row_status == request.row_status)
             .Select<RoleDvo>()
-            .ToPageAsyncV2(request.limit, request.page);
+            .ToPageAsync(request.limit, request.page);
 
         Prepare(result.items);
         return result;

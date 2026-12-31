@@ -44,7 +44,7 @@ namespace Com.Scm.Sys.ConfigKey
                 .WhereIF(request.client != ScmClientTypeEnum.None, a => a.client == request.client)
                 .WhereIF(!string.IsNullOrEmpty(request.key), a => a.ToString().Contains(request.key))
                 .Select<ConfigKeyDvo>()
-                .ToPageAsyncV2(request.page, request.limit);
+                .ToPageAsync(request.page, request.limit);
         }
 
         /// <summary>

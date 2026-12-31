@@ -40,7 +40,7 @@ namespace Com.Scm.Dev.Uid
                 //.WhereIF(!string.IsNullOrEmpty(request.key), a => a.text.Contains(request.key))
                 .OrderBy(m => m.id)
                 .Select<ScmUidDvo>()
-                .ToPageAsyncV2(request.page, request.limit);
+                .ToPageAsync(request.page, request.limit);
 
             return result;
         }

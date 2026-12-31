@@ -39,7 +39,7 @@ namespace Com.Scm.Sys.GtdDetail
                 .OrderBy(a => a.handle, SqlSugar.OrderByType.Asc)
                 .OrderBy(a => a.id)
                 .Select<GtdDetailDvo>()
-                .ToPageAsyncV2(request.page, request.limit);
+                .ToPageAsync(request.page, request.limit);
 
             Prepare(result.items);
             return result;

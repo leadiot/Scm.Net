@@ -40,7 +40,7 @@ namespace Com.Scm.Sys
                 .WhereIF(!string.IsNullOrEmpty(request.key), a => a.names.Contains(request.key))
                 .OrderBy(a => a.id)
                 .Select<SysThemeDvo>()
-                .ToPageAsyncV2(request.page, request.limit);
+                .ToPageAsync(request.page, request.limit);
 
             Prepare(result.items);
             return result;

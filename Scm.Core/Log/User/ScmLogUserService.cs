@@ -64,7 +64,7 @@ namespace Com.Scm.Log.User
                 .WhereIF(datet > 0, a => a.time < datet)
                 .OrderBy(a => a.id, SqlSugar.OrderByType.Desc)
                 .Select<LogUserDvo>()
-                .ToPageAsyncV2(request.page, request.limit);
+                .ToPageAsync(request.page, request.limit);
 
             await Prepare(result.items);
 

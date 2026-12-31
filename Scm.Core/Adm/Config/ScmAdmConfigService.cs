@@ -46,7 +46,7 @@ namespace Com.Scm.Adm.Config
                 .WhereIF(request.client != ScmClientTypeEnum.None, a => a.client == request.client)
                 .WhereIF(IsNormalId(request.id), a => a.cat_id == request.id)
                 .Select<AdmConfigDvo>()
-                .ToPageAsyncV2(request.page, request.limit);
+                .ToPageAsync(request.page, request.limit);
         }
 
         /// <summary>

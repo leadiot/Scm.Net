@@ -40,7 +40,7 @@ namespace Com.Scm.Sys.FlowInfo
             var query = await _thisRepository.AsQueryable()
                 .WhereIF(!string.IsNullOrEmpty(param.key), m => m.title.Contains(param.key))
                 .Select<SysFlowInfoDto>()
-                .ToPageAsyncV2(param.page, param.limit);
+                .ToPageAsync(param.page, param.limit);
             return query;
         }
 

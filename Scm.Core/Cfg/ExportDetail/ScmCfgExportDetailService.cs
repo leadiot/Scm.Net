@@ -39,7 +39,7 @@ namespace Com.Scm.Cfg.ExportDetail
                 .WhereIF(!string.IsNullOrEmpty(request.key), m => m.namec.Contains(request.key))
                 .WhereIF(IsNormalId(request.hid), m => m.export_id == hid)
                 .Select<ExportDetailDvo>()
-                .ToPageAsyncV2(request.page, request.limit);
+                .ToPageAsync(request.page, request.limit);
             return result;
         }
 

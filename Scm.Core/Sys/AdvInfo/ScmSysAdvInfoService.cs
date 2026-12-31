@@ -50,7 +50,7 @@ public class ScmSysAdvInfoService : IApiService
             .WhereIF(param.id != 0, m => m.column_id == param.id)
             .OrderBy(m => new { m.id, m.od }, OrderByType.Desc)
             .Select<SysAdvInfoDvo>()
-            .ToPageAsyncV2(param.page, param.limit);
+            .ToPageAsync(param.page, param.limit);
         return query;
     }
 

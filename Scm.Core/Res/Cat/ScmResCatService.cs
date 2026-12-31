@@ -39,7 +39,7 @@ namespace Com.Scm.Res.Cat
                 .WhereIF(!string.IsNullOrEmpty(request.key), m => m.namec.Contains(request.key))
                 .OrderBy(m => m.od, OrderByType.Asc)
                 .Select<CatDvo>()
-                .ToPageAsyncV2(request.page, request.limit);
+                .ToPageAsync(request.page, request.limit);
         }
 
         /// <summary>

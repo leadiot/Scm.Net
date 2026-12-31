@@ -110,7 +110,7 @@ public class ScmMsgNoticeService : ApiService
         //    .WhereIF(param.read_status == NoticeReadEnum.Unread, m => SqlFunc.Subqueryable<NoticeReaderDao>().Where(s => s.notice_id == m.id && s.user_id == param.id && s.read_qty == 0).Any())
         //    .WhereIF(param.read_status == NoticeReadEnum.Readed, m => SqlFunc.Subqueryable<NoticeReaderDao>().Where(s => s.notice_id == m.id && s.user_id == param.id && s.read_qty != 0).Any())
         //    .OrderByDescending(m => m.id)
-        //    .ToPageAsyncV2(param.Page, param.Limit);
+        //    .ToPageAsync(param.Page, param.Limit);
         //var result = query.Adapt<PageResult<NoticeSearchResponse>>();
 
         ////查询已读
@@ -142,7 +142,7 @@ public class ScmMsgNoticeService : ApiService
             .WhereIF(param.readed == NoticeReadedEnum.Readed, a => a.unread == false)
             .WhereIF(!string.IsNullOrEmpty(param.key), m => SqlFunc.Subqueryable<NoticeDao>().Where(s => s.id == m.id && s.title.Contains(param.key)).Any())
             .OrderByDescending(a => a.id)
-            .ToPageAsyncV2(param.page, param.limit);
+            .ToPageAsync(param.page, param.limit);
 
         var page = new ScmPageResultDto<NoticeDvo>();
         var list = new List<NoticeDvo>();
@@ -184,7 +184,7 @@ public class ScmMsgNoticeService : ApiService
             .Where(a => a.user_id == userId && a.handle == ScmHandleEnum.Done)
             .WhereIF(!string.IsNullOrEmpty(param.key), m => SqlFunc.Subqueryable<NoticeDao>().Where(s => s.id == m.id && s.title.Contains(param.key)).Any())
             .OrderByDescending(a => a.id)
-            .ToPageAsyncV2(param.page, param.limit);
+            .ToPageAsync(param.page, param.limit);
 
         var page = new ScmPageResultDto<NoticeDvo>();
         var list = new List<NoticeDvo>();
@@ -225,7 +225,7 @@ public class ScmMsgNoticeService : ApiService
             .Where(a => a.user_id == userId && a.handle == ScmHandleEnum.Todo)
             .WhereIF(!string.IsNullOrEmpty(param.key), m => SqlFunc.Subqueryable<NoticeDao>().Where(s => s.id == m.id && s.title.Contains(param.key)).Any())
             .OrderByDescending(a => a.id)
-            .ToPageAsyncV2(param.page, param.limit);
+            .ToPageAsync(param.page, param.limit);
 
         var page = new ScmPageResultDto<NoticeDvo>();
         var list = new List<NoticeDvo>();

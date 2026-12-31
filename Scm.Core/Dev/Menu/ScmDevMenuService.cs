@@ -38,7 +38,7 @@ namespace Com.Scm.Dev.Menu
             var query = await _thisRepository.AsQueryable()
                 .WhereIF(!string.IsNullOrEmpty(param.key), m => m.namec.Contains(param.key))
                 .Select<DevMenuDvo>()
-                .ToPageAsyncV2(param.page, param.limit);
+                .ToPageAsync(param.page, param.limit);
             return query;
         }
 

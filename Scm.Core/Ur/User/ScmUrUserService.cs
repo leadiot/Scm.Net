@@ -61,7 +61,7 @@ namespace Com.Scm.Ur.User
                 .WhereIF(!string.IsNullOrEmpty(request.key), m => m.namec.Contains(request.key) || m.cellphone.Contains(request.key) || m.email.Contains(request.key) || m.names.Contains(request.key))
                 .OrderBy(m => m.id, OrderByType.Asc)
                 .Select<BasicUserDvo>()
-                .ToPageAsyncV2(request.page, request.limit);
+                .ToPageAsync(request.page, request.limit);
             if (result.items.Count == 0)
             {
                 return result;
@@ -113,7 +113,7 @@ namespace Com.Scm.Ur.User
                 .WhereIF(!string.IsNullOrEmpty(request.key), m => m.namec.Contains(request.key) || m.cellphone.Contains(request.key) || m.email.Contains(request.key) || m.names.Contains(request.key))
                 .OrderBy(m => m.id, OrderByType.Asc)
                 .Select<SimpleUserDvo>()
-                .ToPageAsyncV2(request.page, request.limit);
+                .ToPageAsync(request.page, request.limit);
 
             return result;
         }

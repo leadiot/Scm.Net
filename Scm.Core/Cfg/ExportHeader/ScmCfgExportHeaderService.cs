@@ -36,7 +36,7 @@ namespace Com.Scm.Cfg.ExportHeader
             return await _thisRepository.AsQueryable()
                 .WhereIF(!string.IsNullOrEmpty(param.key), m => m.names.Contains(param.key))
                 .Select<ExportHeaderDvo>()
-                .ToPageAsyncV2(param.page, param.limit);
+                .ToPageAsync(param.page, param.limit);
         }
 
         /// <summary>

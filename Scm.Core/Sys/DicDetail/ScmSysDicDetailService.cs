@@ -49,7 +49,7 @@ public class ScmSysDicDetailService : ApiService
             .WhereIF(IsNormalId(request.id), m => m.dic_header_id == request.id)
             .WhereIF(request.tag != 0, m => m.tag == request.tag)
             .Select<DicDetailDvo>()
-            .ToPageAsyncV2(request.page, request.limit);
+            .ToPageAsync(request.page, request.limit);
         return result;
     }
 

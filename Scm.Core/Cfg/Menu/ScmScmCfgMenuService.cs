@@ -36,7 +36,7 @@ namespace Com.Scm.Cfg.Menu
         {
             return await _thisRepository.AsQueryable()
                 .Select<CfgMenuDvo>()
-                .ToPageAsyncV2(request.page, request.limit);
+                .ToPageAsync(request.page, request.limit);
         }
 
         /// <summary>

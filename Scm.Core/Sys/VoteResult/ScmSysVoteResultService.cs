@@ -33,7 +33,7 @@ public class ScmSysVoteResultService : ApiService
         var query = await _thisRepository.AsQueryable()
             .OrderByDescending(m => m.id)
             .Select<SysVoteResultDvo>()
-            .ToPageAsyncV2(param.limit, param.page);
+            .ToPageAsync(param.limit, param.page);
         return query;
     }
 

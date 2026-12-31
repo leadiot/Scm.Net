@@ -94,7 +94,7 @@ public class ScmMsgMessageService : ApiService
 
         var result = await query.OrderByDescending(m => m.id)
             .Select<MessageDvo>()
-            .ToPageAsyncV2(param.page, param.limit);
+            .ToPageAsync(param.page, param.limit);
 
         return result;
     }

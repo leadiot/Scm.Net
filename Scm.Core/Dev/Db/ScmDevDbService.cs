@@ -39,7 +39,7 @@ namespace Com.Scm.Dev.Db
                 .WhereIF(!string.IsNullOrEmpty(request.key), a => a.namec.Contains(request.key))
                 .OrderBy(m => m.id)
                 .Select<DbDvo>()
-                .ToPageAsyncV2(request.page, request.limit);
+                .ToPageAsync(request.page, request.limit);
 
             Prepare(result.items);
             return result;

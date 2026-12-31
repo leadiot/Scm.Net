@@ -36,7 +36,7 @@ namespace Com.Scm.Res.Tag
                 .Where(a => a.app == request.app)
                 .WhereIF(!string.IsNullOrEmpty(request.key), m => m.label.Contains(request.key))
                 .Select<TagDvo>()
-                .ToPageAsyncV2(request.page, request.limit);
+                .ToPageAsync(request.page, request.limit);
         }
 
         /// <summary>

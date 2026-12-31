@@ -34,7 +34,7 @@ namespace Com.Scm.Res.Icon
                 .WhereIF(!string.IsNullOrEmpty(request.key), m => m.key.Contains(request.key))
                 .OrderBy(m => m.od)
                 .Select<IconDvo>()
-                .ToPageAsyncV2(request.page, request.limit);
+                .ToPageAsync(request.page, request.limit);
 
             await Prepare(result.items);
             return result;

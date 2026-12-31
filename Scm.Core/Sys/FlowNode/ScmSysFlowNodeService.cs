@@ -32,7 +32,7 @@ namespace Com.Scm.Sys.FlowNode
             var query = await _thisRepository.AsQueryable()
                 //.WhereIF(!string.IsNullOrEmpty(param.key), m => m.title.Contains(param.key))
                 .Select<SysFlowNodeDvo>()
-                .ToPageAsyncV2(param.page, param.limit);
+                .ToPageAsync(param.page, param.limit);
             return query;
         }
 

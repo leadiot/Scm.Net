@@ -40,7 +40,7 @@ public class ScmUrRoleConflictService : ApiService
             .WhereIF(!string.IsNullOrEmpty(param.key), m => m.remark.Contains(param.key))
             .OrderByDescending(m => m.id)
             .Select<RoleConflictDvo>()
-            .ToPageAsyncV2(param.page, param.limit);
+            .ToPageAsync(param.page, param.limit);
 
         Prepare(query.items);
         return query;

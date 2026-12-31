@@ -37,7 +37,7 @@ public class ScmAdmDicHeaderService : ApiService
             .WhereIF(!request.IsAllStatus(), a => a.row_status == request.row_status)
             .WhereIF(!string.IsNullOrEmpty(request.key), m => m.namec.Contains(request.key))
             .Select<AdmDicHeaderDvo>()
-            .ToPageAsyncV2(request.page, request.limit);
+            .ToPageAsync(request.page, request.limit);
         return query;
     }
 

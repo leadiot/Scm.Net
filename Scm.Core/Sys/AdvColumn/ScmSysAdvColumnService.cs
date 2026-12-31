@@ -36,7 +36,7 @@ public class ScmSysAdvColumnService : IApiService
         return await _thisRepository.AsQueryable()
             .WhereIF(!string.IsNullOrEmpty(param.key), m => m.namec.Contains(param.key))
             .Select<SysAdvColumnDvo>()
-            .ToPageAsyncV2(param.page, param.limit);
+            .ToPageAsync(param.page, param.limit);
     }
 
     /// <summary>

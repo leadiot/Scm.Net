@@ -38,7 +38,7 @@ public class ScmUrGroupService : ApiService
             .WhereIF(!request.IsAllStatus(), a => a.row_status == request.row_status)
             .WhereIF(!string.IsNullOrEmpty(request.key), m => m.namec.Contains(request.key))
             .Select<GroupDvo>()
-            .ToPageAsyncV2(request.page, request.limit);
+            .ToPageAsync(request.page, request.limit);
 
         Prepare(result.items);
         return result;

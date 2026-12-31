@@ -67,7 +67,7 @@ namespace Com.Scm.Ai.Doc
                 .WhereIF(param.status >= 0, m => m.status == (AiDocStatusEnum)param.status)
                 .OrderBy(m => m.id, OrderByType.Desc)
                 .Select<AiDocDvo>()
-                .ToPageAsyncV2(param.page, param.limit);
+                .ToPageAsync(param.page, param.limit);
 
             return query;
         }

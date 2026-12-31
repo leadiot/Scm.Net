@@ -30,7 +30,7 @@
         /// 次要版本
         /// TODO: （可选修改）次要版本，发布前需要修改此处，格式为 X，其中 X 是一个整数，表示次要版本号，通常在有新功能添加但保持向后兼容时增加
         /// </summary>
-        public const int MINOR = 0;
+        public const int MINOR = 1;
 
         /// <summary>
         /// 主要版本

@@ -28,27 +28,27 @@ namespace Com.Scm.Enums
         /// <summary>禁止访问</summary>
         public const string AuthForbidden = "api.state.auth.forbidden";
 
-        // ===== 通用业务 =====
+        // ===== 通用业务（common） =====
         /// <summary>无效的数据信息，更新失败</summary>
-        public const string InvalidData = "api.state.invalid_data";
+        public const string InvalidData = "api.state.common.invalid_data";
         /// <summary>无效的子项信息</summary>
-        public const string InvalidItem = "api.state.invalid_item";
+        public const string InvalidItem = "api.state.common.invalid_item";
         /// <summary>无效的上级节点</summary>
-        public const string ParentInvalid = "api.state.parent_invalid";
+        public const string ParentInvalid = "api.state.common.parent_invalid";
         /// <summary>页面已过期，请刷新后重试</summary>
-        public const string PageExpired = "api.state.page_expired";
+        public const string PageExpired = "api.state.common.page_expired";
         /// <summary>编码已存在</summary>
-        public const string DuplicateCode = "api.state.duplicate.code";
+        public const string DuplicateCode = "api.state.common.duplicate.code";
         /// <summary>名称已存在</summary>
-        public const string DuplicateName = "api.state.duplicate.name";
+        public const string DuplicateName = "api.state.common.duplicate.name";
         /// <summary>值已存在</summary>
-        public const string DuplicateValue = "api.state.duplicate.value";
+        public const string DuplicateValue = "api.state.common.duplicate.value";
         /// <summary>上传内容不能为空</summary>
-        public const string UploadEmpty = "api.state.upload.empty";
+        public const string UploadEmpty = "api.state.common.upload.empty";
         /// <summary>不支持的文件类型</summary>
-        public const string UploadTypeUnsupported = "api.state.upload.type_unsupported";
+        public const string UploadTypeUnsupported = "api.state.common.upload.type_unsupported";
         /// <summary>未知的上传类型</summary>
-        public const string UploadTypeUnknown = "api.state.upload.type_unknown";
+        public const string UploadTypeUnknown = "api.state.common.upload.type_unknown";
 
         // ===== 联合登录（oauth） =====
         /// <summary>无效的联合登录信息</summary>

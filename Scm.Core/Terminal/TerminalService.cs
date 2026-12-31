@@ -39,22 +39,22 @@ namespace Com.Scm.Terminal
                 .FirstAsync();
             if (terminalDao == null)
             {
-                throw new BusinessException("无效的终端信息！");
+                throw new BusinessException(ScmApiState.TerminalInvalid);
             }
 
             if (terminalDao.types != request.types)
             {
-                throw new BusinessException("无效的终端类型！");
+                throw new BusinessException(ScmApiState.TerminalTypeInvalid);
             }
 
             if (terminalDao.pass != request.pass)
             {
-                throw new BusinessException("无效的终端代码或口令！");
+                throw new BusinessException(ScmApiState.TerminalCodeInvalid);
             }
 
             if (terminalDao.binded == ScmBoolEnum.True && !terminalDao.IsDemo())
             {
-                throw new BusinessException("设备已经绑定到其它终端！");
+                throw new BusinessException(ScmApiState.TerminalDeviceBound);
             }
 
             GenToken(terminalDao, token);
@@ -96,7 +96,7 @@ namespace Com.Scm.Terminal
                 .FirstAsync();
             if (terminalDao == null)
             {
-                throw new UnauthorizedException("无效的终端信息！");
+                throw new UnauthorizedException(ScmApiState.TerminalInvalid);
             }
 
             if (terminalDao.access_token != request.access_token ||

@@ -103,12 +103,12 @@ namespace Com.Scm.Sys.GtdDetail
         {
             if (string.IsNullOrEmpty(model.title))
             {
-                throw new BusinessException("待办明细标题不能为空！");
+                throw new BusinessException(ScmApiState.SysGtdDetailTitleRequired);
             }
 
             if (!IsValidId(model.header_id))
             {
-                throw new BusinessException("待办明细必须归属一个待办！");
+                throw new BusinessException(ScmApiState.SysGtdDetailHeaderRequired);
             }
 
             var dao = model.Adapt<GtdDetailDao>();
@@ -129,7 +129,7 @@ namespace Com.Scm.Sys.GtdDetail
             var dao = await _thisRepository.GetByIdAsync(model.id);
             if (dao == null)
             {
-                throw new BusinessException("待办明细不存在！");
+                throw new BusinessException(ScmApiState.SysGtdDetailNotFound);
             }
 
             dao = model.Adapt(dao);
@@ -146,7 +146,7 @@ namespace Com.Scm.Sys.GtdDetail
             var dao = await _thisRepository.GetByIdAsync(model.id);
             if (dao == null)
             {
-                throw new BusinessException("待办明细不存在！");
+                throw new BusinessException(ScmApiState.SysGtdDetailNotFound);
             }
 
             dao.handle = model.handle;

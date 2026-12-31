@@ -159,22 +159,22 @@ namespace Com.Scm.Dev.Menu
         {
             if (request.DragNode == null)
             {
-                throw new BusinessException("无效的来源节点");
+                throw new BusinessException(ScmApiState.DevMenuSourceInvalid);
             }
             var dragDao = await _thisRepository.GetByIdAsync(request.DragNode.Id);
             if (dragDao == null)
             {
-                throw new BusinessException("无效的来源节点");
+                throw new BusinessException(ScmApiState.DevMenuSourceInvalid);
             }
 
             if (request.DropNode == null)
             {
-                throw new BusinessException("无效的目的节点");
+                throw new BusinessException(ScmApiState.DevMenuTargetInvalid);
             }
             var dropDao = await _thisRepository.GetByIdAsync(request.DropNode.Id);
             if (dropDao == null)
             {
-                throw new BusinessException("无效的目的节点");
+                throw new BusinessException(ScmApiState.DevMenuTargetInvalid);
             }
 
             List<ScmDevMenuDao> list;
@@ -217,7 +217,7 @@ namespace Com.Scm.Dev.Menu
             }
             else
             {
-                throw new BusinessException("无效的排序方式");
+                throw new BusinessException(ScmApiState.DevMenuSortInvalid);
             }
 
             list.Add(dragDao);

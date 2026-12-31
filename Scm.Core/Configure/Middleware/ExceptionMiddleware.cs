@@ -51,6 +51,8 @@ namespace Com.Scm.Configure.Middleware
             context.Response.StatusCode = StatusCodes.Status500InternalServerError;
             context.Response.ContentType = "application/json; charset=utf-8";
 
+            // code 已弃用：仅为兼容旧客户端保留写入
+#pragma warning disable CS0618
             var result = new ScmApiResponse
             {
                 success = false,
@@ -61,6 +63,7 @@ namespace Com.Scm.Configure.Middleware
                     ? "服务器内部错误，请稍后重试"
                     : $"[{ex.GetType().Name}] {ex.Message}"
             };
+#pragma warning restore CS0618
 
             await context.Response.WriteAsync(result.ToJsonString());
         }

@@ -1,5 +1,6 @@
 ﻿using Com.Scm.Adm.Files.Dvo;
 using Com.Scm.Config;
+using Com.Scm.Enums;
 using Com.Scm.Exceptions;
 using Com.Scm.Files;
 using Com.Scm.Filters;
@@ -82,7 +83,7 @@ public class ScmAdmFileService : IApiService
             return await ByHashAsync(request);
         }
 
-        throw new BusinessException("未知的上传类型！");
+        throw new BusinessException(ScmApiState.UploadTypeUnknown);
     }
 
     /// <summary>
@@ -96,7 +97,7 @@ public class ScmAdmFileService : IApiService
         var files = _httpContextAccessor.HttpContext?.Request.Form.Files;
         if (files.Count == 0)
         {
-            throw new BusinessException("上传文件不能为空！");
+            throw new BusinessException(ScmApiState.UploadEmpty);
         }
 
         var dstPath = _envConfig.GetDataPath(request.path);
@@ -138,7 +139,7 @@ public class ScmAdmFileService : IApiService
         var files = _httpContextAccessor.HttpContext?.Request.Form.Files;
         if (files.Count == 0)
         {
-            throw new BusinessException("上传文件不能为空！");
+            throw new BusinessException(ScmApiState.UploadEmpty);
         }
 
         foreach (var file in files)
@@ -146,7 +147,7 @@ public class ScmAdmFileService : IApiService
             var exts = Path.GetExtension(file.FileName).ToLower();
             if (!IsAcceptExts(exts))
             {
-                throw new BusinessException("不支持的文件类型！");
+                throw new BusinessException(ScmApiState.UploadTypeUnsupported);
             }
 
             var dstFile = "";
@@ -169,7 +170,7 @@ public class ScmAdmFileService : IApiService
         var files = _httpContextAccessor.HttpContext?.Request.Form.Files;
         if (files.Count == 0)
         {
-            throw new BusinessException("上传文件不能为空！");
+            throw new BusinessException(ScmApiState.UploadEmpty);
         }
 
         foreach (var file in files)
@@ -177,7 +178,7 @@ public class ScmAdmFileService : IApiService
             var exts = Path.GetExtension(file.FileName).ToLower();
             if (!IsAcceptExts(exts))
             {
-                throw new BusinessException("不支持的文件类型！");
+                throw new BusinessException(ScmApiState.UploadTypeUnsupported);
             }
 
             var dstFile = "";

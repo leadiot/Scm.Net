@@ -1,3 +1,4 @@
+using Com.Scm.Enums;
 using Com.Scm.Ai.Config;
 using Com.Scm.Ai.Doc.Dvo;
 using Com.Scm.Ai.Dvo;
@@ -5,7 +6,6 @@ using Com.Scm.Ai.Provider;
 using Com.Scm.Ai.Rag;
 using Com.Scm.Config;
 using Com.Scm.Dto;
-using Com.Scm.Enums;
 using Com.Scm.Exceptions;
 using Com.Scm.Token;
 using Com.Scm.Utils;
@@ -83,14 +83,14 @@ namespace Com.Scm.Ai.Doc
             var files = _httpContextAccessor.HttpContext?.Request.Form.Files;
             if (files == null || files.Count == 0)
             {
-                throw new BusinessException("上传文件不能为空！");
+                throw new BusinessException(ScmApiState.UploadEmpty);
             }
 
             var file = files[0];
             var ext = Path.GetExtension(file.FileName).ToLower();
             if (!AiDocReader.IsAccept(ext))
             {
-                throw new BusinessException($"不支持的文件类型：{ext}，仅支持：{string.Join("、", AiDocReader.AcceptExts)}");
+                throw new BusinessException(ScmApiState.UploadTypeUnsupported);
             }
 
             var userId = _jwtHolder.GetToken().user_id;
@@ -146,7 +146,7 @@ namespace Com.Scm.Ai.Doc
             var dao = await _sqlClient.Queryable<ScmAiDocDao>().FirstAsync(m => m.id == id);
             if (dao == null)
             {
-                throw new BusinessException("文档不存在！");
+                throw new BusinessException(ScmApiState.AiDocNotFound);
             }
 
             var userId = _jwtHolder.GetToken().user_id;
@@ -201,7 +201,7 @@ namespace Com.Scm.Ai.Doc
                 var chunks = AiTextSplitter.Split(text, _aiConfig.Rag.ChunkSize, _aiConfig.Rag.ChunkOverlap);
                 if (chunks.Count == 0)
                 {
-                    throw new BusinessException("文档内容为空，无法建立索引！");
+                    throw new BusinessException(ScmApiState.AiDocContentEmpty);
                 }
 
                 // 向量化

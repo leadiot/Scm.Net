@@ -1,4 +1,5 @@
 using Com.Scm.Dsa;
+using Com.Scm.Enums;
 using Com.Scm.Exceptions;
 using Com.Scm.Service;
 using Com.Scm.Sys.Vote;
@@ -65,7 +66,7 @@ public class ScmSysVoteHeaderService : ApiService
         var dao = await _thisRepository.GetFirstAsync(a => a.title == model.title);
         if (dao != null)
         {
-            throw new BusinessException("已存在相同名称的投票规则！");
+            throw new BusinessException(ScmApiState.SysVoteNameDuplicate);
         }
 
         dao = model.Adapt<VoteHeaderDao>();
@@ -85,7 +86,7 @@ public class ScmSysVoteHeaderService : ApiService
             .FirstAsync();
         if (dao != null)
         {
-            throw new BusinessException("已存在相同名称的投票规则！");
+            throw new BusinessException(ScmApiState.SysVoteNameDuplicate);
         }
 
         dao = await _thisRepository.GetFirstAsync(a => a.id == model.id);

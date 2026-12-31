@@ -1,5 +1,6 @@
 using Com.Scm.Dev.Uid.Dvo;
 using Com.Scm.Dsa;
+using Com.Scm.Enums;
 using Com.Scm.Exceptions;
 using Com.Scm.Service;
 using Com.Scm.Utils;
@@ -117,7 +118,7 @@ namespace Com.Scm.Dev.Uid
             var dao = await _thisRepository.GetFirstAsync(a => a.k == model.k);
             if (dao != null)
             {
-                throw new BusinessException($"已存在编码为{model.k}的！");
+                throw new BusinessException(ScmApiState.DuplicateCode);
             }
 
             return await _thisRepository.InsertAsync(model.Adapt<ScmDevUidDao>());
@@ -133,13 +134,13 @@ namespace Com.Scm.Dev.Uid
             var dao = await _thisRepository.GetFirstAsync(a => a.k == model.k && a.id != model.id);
             if (dao != null)
             {
-                throw new BusinessException($"已存在编码为{model.k}的！");
+                throw new BusinessException(ScmApiState.DuplicateCode);
             }
 
             dao = await _thisRepository.GetByIdAsync(model.id);
             if (dao == null)
             {
-                throw new BusinessException($"无效的数据信息，更新失败！");
+                throw new BusinessException(ScmApiState.InvalidData);
             }
 
             dao = model.Adapt(dao);

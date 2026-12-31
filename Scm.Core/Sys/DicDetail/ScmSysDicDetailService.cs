@@ -1,4 +1,5 @@
 using Com.Scm.Dsa;
+using Com.Scm.Enums;
 using Com.Scm.Exceptions;
 using Com.Scm.Service;
 using Com.Scm.Sys.Dic;
@@ -104,7 +105,7 @@ public class ScmSysDicDetailService : ApiService
         var isAny = await _thisRepository.IsAnyAsync(m => m.dic_header_id == model.dic_header_id && m.namec == model.namec);
         if (isAny)
         {
-            throw new BusinessException("名称不能重复~");
+            throw new BusinessException(ScmApiState.DuplicateName);
         }
         await _thisRepository.InsertReturnSnowflakeIdAsync(model.Adapt<DicDetailDao>());
     }
@@ -122,24 +123,24 @@ public class ScmSysDicDetailService : ApiService
             var tmpDao = list.Find(a => a.value == model.value && a.id != model.id);
             if (tmpDao != null)
             {
-                throw new BusinessException($"已存在值为{model.value}的子项！");
+                throw new BusinessException(ScmApiState.DuplicateValue);
             }
             tmpDao = list.Find(a => a.codec == model.codec && a.id != model.id);
             if (tmpDao != null)
             {
-                throw new BusinessException($"已存在代码为{model.codec}的子项！");
+                throw new BusinessException(ScmApiState.DuplicateCode);
             }
             tmpDao = list.Find(a => a.namec == model.namec && a.id != model.id);
             if (tmpDao != null)
             {
-                throw new BusinessException($"已存在名称为{model.namec}的子项！");
+                throw new BusinessException(ScmApiState.DuplicateName);
             }
         }
 
         var dao = await _thisRepository.GetByIdAsync(model.id);
         if (dao == null)
         {
-            throw new BusinessException("无效的子项信息！");
+            throw new BusinessException(ScmApiState.InvalidItem);
         }
         dao = model.Adapt(dao);
 

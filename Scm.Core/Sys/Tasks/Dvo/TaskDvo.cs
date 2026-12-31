@@ -9,7 +9,7 @@ namespace Com.Scm.Sys.Tasks.Dvo
     public class TaskDvo : ScmDataDvo
     {
         /// <summary>
-        /// µ¼³öÀàĞÍ
+        /// å¯¼å‡ºç±»å‹
         /// </summary>
         public TaskTypesEnum types { get; set; }
         /// <summary>
@@ -17,53 +17,57 @@ namespace Com.Scm.Sys.Tasks.Dvo
         /// </summary>
         public string codes { get; set; }
         /// <summary>
-        /// ´úÂë
+        /// ä»£ç 
         /// </summary>
         public string codec { get; set; }
         /// <summary>
-        /// Ãû³Æ
+        /// åç§°
         /// </summary>
         public string names { get; set; }
         /// <summary>
-        /// ÀàÃû
+        /// ç±»å
         /// </summary>
         public string clazz { get; set; }
         /// <summary>
-        /// ±¨ÎÄ
+        /// æŠ¥æ–‡
         /// </summary>
         public string json { get; set; }
         /// <summary>
-        /// ÎÄ¼ş
+        /// æ–‡ä»¶
         /// </summary>
         public string file { get; set; }
 
         /// <summary>
-        /// ×÷Òµ×´Ì¬
+        /// ä½œä¸šçŠ¶æ€
         /// </summary>
         public ScmHandleEnum handle { get; set; }
         /// <summary>
-        /// ×÷Òµ½á¹û
+        /// ä½œä¸šç»“æœ
         /// </summary>
         public ScmResultEnum result { get; set; }
         /// <summary>
-        /// ÌáÊ¾ĞÅÏ¢
+        /// æç¤ºä¿¡æ¯
         /// </summary>
         public string message { get; set; }
+        /// <summary>
+        /// æç¤ºçŠ¶æ€é”®ï¼ˆapi.state.*ï¼‰ï¼Œå®¢æˆ·ç«¯ä¼˜å…ˆæŒ‰æ­¤ç¿»è¯‘
+        /// </summary>
+        public string state { get; set; }
 
         /// <summary>
-        /// Ô¤¼ÆÖ´ĞĞÊ±¼ä£¨ÆğÊ¼£©
+        /// é¢„è®¡æ‰§è¡Œæ—¶é—´ï¼ˆèµ·å§‹ï¼‰
         /// </summary>
         public long need_time_f { get; set; }
         /// <summary>
-        /// Ô¤¼ÆÖ´ĞĞÊ±¼ä£¨½áÊø£©
+        /// é¢„è®¡æ‰§è¡Œæ—¶é—´ï¼ˆç»“æŸï¼‰
         /// </summary>
         public long need_time_t { get; set; }
         /// <summary>
-        /// Êµ¼ÊÖ´ĞĞÊ±¼ä£¨Êµ¼Ê£©
+        /// å®é™…æ‰§è¡Œæ—¶é—´ï¼ˆå®é™…ï¼‰
         /// </summary>
         public long exec_time_f { get; set; }
         /// <summary>
-        /// Êµ¼ÊÖ´ĞĞÊ±¼ä£¨½áÊø£©
+        /// å®é™…æ‰§è¡Œæ—¶é—´ï¼ˆç»“æŸï¼‰
         /// </summary>
         public long exec_time_t { get; set; }
     }

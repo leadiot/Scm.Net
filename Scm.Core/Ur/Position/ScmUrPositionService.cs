@@ -1,5 +1,6 @@
 using Com.Scm.Dsa;
 using Com.Scm.Dvo;
+using Com.Scm.Enums;
 using Com.Scm.Exceptions;
 using Com.Scm.Service;
 using Com.Scm.Ur.Position.Dvo;
@@ -98,7 +99,7 @@ public class ScmUrPositionService : ApiService
         var dao = await _thisRepository.GetFirstAsync(a => a.namec == model.namec);
         if (dao != null)
         {
-            throw new BusinessException("已存在相同的岗位名称：" + model.namec);
+            throw new BusinessException(ScmApiState.UrPositionNameDuplicate);
         }
 
         dao = model.Adapt<PositionDao>();

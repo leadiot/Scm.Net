@@ -1,5 +1,6 @@
 ﻿using Com.Scm.Dsa;
 using Com.Scm.Dvo;
+using Com.Scm.Enums;
 using Com.Scm.Exceptions;
 using Com.Scm.Res.Cat.Dvo;
 using Com.Scm.Service;
@@ -150,7 +151,7 @@ namespace Com.Scm.Res.Cat
                 var parent = await _thisRepository.GetByIdAsync(dao.pid);
                 if (parent == null)
                 {
-                    throw new BusinessException("无效的上级信息！");
+                    throw new BusinessException(ScmApiState.ParentInvalid);
                 }
 
                 dao.lv = parent.lv + 1;
@@ -185,7 +186,7 @@ namespace Com.Scm.Res.Cat
                 var parent = await _thisRepository.GetByIdAsync(dao.pid);
                 if (parent == null)
                 {
-                    throw new BusinessException("无效的上级信息！");
+                    throw new BusinessException(ScmApiState.ParentInvalid);
                 }
 
                 dao.lv = parent.lv + 1;

@@ -114,7 +114,7 @@ namespace Com.Scm.Sys
             var dao = await _thisRepository.GetFirstAsync(a => a.names == model.names);
             if (dao != null)
             {
-                throw new BusinessException($"已存在名称为{model.names}的主题！");
+                throw new BusinessException(ScmApiState.SysThemeNameDuplicate);
             }
 
             dao = model.Adapt<ThemeDao>();
@@ -131,13 +131,13 @@ namespace Com.Scm.Sys
             var dao = await _thisRepository.GetFirstAsync(a => a.names == model.names && a.id != model.id);
             if (dao != null)
             {
-                throw new BusinessException($"已存在名称为 {model.names} 的主题！");
+                throw new BusinessException(ScmApiState.SysThemeNameDuplicate);
             }
 
             dao = await _thisRepository.GetByIdAsync(model.id);
             if (dao == null)
             {
-                throw new BusinessException($"无效的数据信息，更新失败！");
+                throw new BusinessException(ScmApiState.InvalidData);
             }
 
             dao = model.Adapt(dao);

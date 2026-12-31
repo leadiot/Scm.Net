@@ -105,7 +105,7 @@ namespace Com.Scm.Sys.GtdHeader
         {
             if (string.IsNullOrEmpty(model.title))
             {
-                throw new BusinessException("待办标题不能为空！");
+                throw new BusinessException(ScmApiState.SysGtdTitleRequired);
             }
 
             var dao = model.Adapt<GtdHeaderDao>();
@@ -128,7 +128,7 @@ namespace Com.Scm.Sys.GtdHeader
             var dao = await _thisRepository.GetByIdAsync(model.id);
             if (dao == null)
             {
-                throw new BusinessException("待办不存在！");
+                throw new BusinessException(ScmApiState.SysGtdNotFound);
             }
 
             dao = model.Adapt(dao);
@@ -147,7 +147,7 @@ namespace Com.Scm.Sys.GtdHeader
             var dao = await _thisRepository.GetByIdAsync(model.id);
             if (dao == null)
             {
-                throw new BusinessException("待办不存在！");
+                throw new BusinessException(ScmApiState.SysGtdNotFound);
             }
 
             dao.handle = model.handle;

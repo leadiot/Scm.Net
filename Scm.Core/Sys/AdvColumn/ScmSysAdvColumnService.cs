@@ -1,4 +1,5 @@
 using Com.Scm.Dsa;
+using Com.Scm.Enums;
 using Com.Scm.Exceptions;
 using Com.Scm.Sys.Adv;
 using Com.Scm.Sys.SysAdvColumn.Dto;
@@ -77,7 +78,7 @@ public class ScmSysAdvColumnService : IApiService
             var parentDao = await _thisRepository.GetByIdAsync(model.pid);
             if (parentDao == null)
             {
-                throw new BusinessException("无效的上级栏目！");
+                throw new BusinessException(ScmApiState.ParentInvalid);
             }
             model.layer = parentDao.layer + 1;
         }
@@ -99,7 +100,7 @@ public class ScmSysAdvColumnService : IApiService
             var parentDao = await _thisRepository.GetByIdAsync(model.pid);
             if (parentDao == null)
             {
-                throw new BusinessException("无效的上级栏目！");
+                throw new BusinessException(ScmApiState.ParentInvalid);
             }
             model.layer = parentDao.layer + 1;
         }

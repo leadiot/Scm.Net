@@ -1,5 +1,5 @@
-﻿using Com.Scm.Config;
-using Com.Scm.Enums;
+﻿using Com.Scm.Enums;
+using Com.Scm.Config;
 using Com.Scm.Exceptions;
 using Com.Scm.Filters;
 using Com.Scm.Response;
@@ -111,18 +111,18 @@ namespace Com.Scm.Configure.Filters
                     if (string.IsNullOrEmpty(appkey) || string.IsNullOrEmpty(timestamp) || string.IsNullOrEmpty(signature))
                     {
                         LogUtils.Info("ApiSecurity——请求不合法");
-                        throw new BusinessException("请求不合法");
+                        throw new BusinessException(ScmApiState.RequestInvalid);
                     }
 
                     if (!TextUtils.IsNumberic(timestamp, 10, 13))
                     {
-                        throw new BusinessException("无效的时间戳");
+                        throw new BusinessException(ScmApiState.RequestTimestamp);
                     }
 
                     if (appkey != _Config.AppKey)
                     {
                         LogUtils.Info("ApiSecurity——请求不合法-k");
-                        throw new BusinessException("请求不合法-k");
+                        throw new BusinessException(ScmApiState.RequestInvalid);
                     }
 
                     //判断timespan是否有效
@@ -132,7 +132,7 @@ namespace Com.Scm.Configure.Filters
                     if (falg)
                     {
                         LogUtils.Info("ApiSecurity——请求不合法-t");
-                        throw new BusinessException("请求不合法-t");
+                        throw new BusinessException(ScmApiState.RequestInvalid);
                     }
                     //根据请求类型拼接参数
 
@@ -197,7 +197,7 @@ namespace Com.Scm.Configure.Filters
                     if (!ApiSecurityValidate(timestamp, appkey, data, signature))
                     {
                         LogUtils.Info("ApiSecurity——参数不合法-Sign");
-                        throw new BusinessException("参数不合法");
+                        throw new BusinessException(ScmApiState.RequestSign);
                     }
                     //LogUtils.Info("success");
                 }
@@ -213,7 +213,7 @@ namespace Com.Scm.Configure.Filters
                     .SelectMany(v => v.Errors)
                     .Select(e => e.ErrorMessage));
                 LogUtils.Info("错误内容：" + message);
-                throw new BusinessException("参数不能为空~");
+                throw new BusinessException(ScmApiState.RequestParamEmpty);
             }
 
             //开始计时

@@ -70,6 +70,7 @@ namespace Com.Scm.Tasks.DataIO
                 if (handler == null)
                 {
                     task.result = ScmResultEnum.Failure;
+                    task.state = ScmApiState.ExportTaskInvalid;
                     task.message = "无效的导出任务：" + task.clazz;
                     _SqlClient.Updateable(task).ExecuteCommand();
                     continue;

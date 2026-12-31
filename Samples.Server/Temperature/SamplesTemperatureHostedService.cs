@@ -144,7 +144,6 @@ namespace Com.Scm.Samples.Temperature
             var response = new ScmApiDataResponse<SamplesTemperatureResult>
             {
                 success = true,
-                code = 0,
                 message = "success",
                 data = result
             };

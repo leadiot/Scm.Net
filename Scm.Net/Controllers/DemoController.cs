@@ -1,4 +1,5 @@
 using Com.Scm.Dto;
+using Com.Scm.Enums;
 using Com.Scm.Exceptions;
 using Com.Scm.Response;
 using Microsoft.AspNetCore.Authorization;
@@ -22,7 +23,6 @@ namespace Com.Scm.Controllers
             return new ScmApiDataResponse<string>
             {
                 success = true,
-                code = 0,
                 data = "Hello, World!"
             };
         }
@@ -36,7 +36,6 @@ namespace Com.Scm.Controllers
             return new ScmApiDataResponse<DemoData>
             {
                 success = true,
-                code = 0,
                 data = new DemoData
                 {
                     id = 1,
@@ -55,7 +54,6 @@ namespace Com.Scm.Controllers
             return new ScmApiDataResponse<List<DemoData>>
             {
                 success = true,
-                code = 0,
                 data = new List<DemoData>
                 {
                     new DemoData { id = 1, name = "数据1", description = "描述1" },
@@ -84,7 +82,6 @@ namespace Com.Scm.Controllers
             return new ScmApiDataResponse<ScmPageResultDto<DemoData>>
             {
                 success = true,
-                code = 0,
                 data = new ScmPageResultDto<DemoData>
                 {
                     items = pagedData,
@@ -100,7 +97,7 @@ namespace Com.Scm.Controllers
         [HttpGet("business-error")]
         public IActionResult GetBusinessError()
         {
-            throw new BusinessException("这是一个业务逻辑错误示例");
+            throw new BusinessException(ScmApiState.DemoBusiness);
         }
 
         /// <summary>
@@ -171,7 +168,6 @@ namespace Com.Scm.Controllers
             return new ScmApiDataResponse<DemoData>
             {
                 success = true,
-                code = 0,
                 data = new DemoData
                 {
                     id = new Random().Next(1, 1000),

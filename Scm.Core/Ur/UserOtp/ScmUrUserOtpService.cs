@@ -1,4 +1,5 @@
 using Com.Scm.Dsa;
+using Com.Scm.Enums;
 using Com.Scm.Exceptions;
 using Com.Scm.Login.Otp;
 using Com.Scm.Otp.Totp;
@@ -132,11 +133,11 @@ namespace Com.Scm.Ur.UserOtp
             }
             if (string.IsNullOrEmpty(request.code))
             {
-                throw new BusinessException("输入口令不能为空！");
+                throw new BusinessException(ScmApiState.UrOtpCodeRequired);
             }
             if (!TextUtils.IsNumberic(request.code, 6))
             {
-                throw new BusinessException("无效的口令格式！");
+                throw new BusinessException(ScmApiState.UrOtpCodeInvalid);
             }
 
             var token = _jwtHolder.GetToken();

@@ -116,7 +116,7 @@ namespace Com.Scm.Msg.Chat.Friend
             var dao = await _thisRepository.GetFirstAsync(a => a.user_id == model.user_id);
             if (dao != null)
             {
-                throw new BusinessException($"已存在编码为{model.user_id}的！");
+                throw new BusinessException(ScmApiState.DuplicateCode);
             }
 
             return await _thisRepository.InsertAsync(model.Adapt<ChatFriendDao>());
@@ -132,13 +132,13 @@ namespace Com.Scm.Msg.Chat.Friend
             var dao = await _thisRepository.GetFirstAsync(a => a.user_id == model.user_id && a.id != model.id);
             if (dao != null)
             {
-                throw new BusinessException($"已存在编码为{model.user_id}的！");
+                throw new BusinessException(ScmApiState.DuplicateCode);
             }
 
             dao = await _thisRepository.GetByIdAsync(model.id);
             if (dao == null)
             {
-                throw new BusinessException($"无效的数据信息，更新失败！");
+                throw new BusinessException(ScmApiState.InvalidData);
             }
             dao = model.Adapt(dao);
             await _thisRepository.UpdateAsync(dao);

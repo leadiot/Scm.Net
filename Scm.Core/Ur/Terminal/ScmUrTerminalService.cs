@@ -147,7 +147,7 @@ namespace Com.Scm.Scm.Ur
             var dao = await _thisRepository.GetFirstAsync(a => a.namec == model.namec);
             if (dao != null)
             {
-                throw new BusinessException("已存在相同名称的终端！");
+                throw new BusinessException(ScmApiState.UrTerminalNameDuplicate);
             }
 
             model.GenIcon();
@@ -171,13 +171,13 @@ namespace Com.Scm.Scm.Ur
             var dao = await _thisRepository.GetFirstAsync(a => a.namec == model.namec && a.id != model.id);
             if (dao != null)
             {
-                throw new BusinessException("已存在相同名称的终端！");
+                throw new BusinessException(ScmApiState.UrTerminalNameDuplicate);
             }
 
             dao = await _thisRepository.GetByIdAsync(model.id);
             if (dao == null)
             {
-                throw new BusinessException("无效的终端！");
+                throw new BusinessException(ScmApiState.UrTerminalInvalid);
             }
 
             dao.names = model.namec;
@@ -225,7 +225,7 @@ namespace Com.Scm.Scm.Ur
             var dao = await _thisRepository.GetByIdAsync(id);
             if (dao == null)
             {
-                throw new BusinessException("无效的终端代码！");
+                throw new BusinessException(ScmApiState.UrTerminalCodeInvalid);
             }
 
             if (dao.IsDemo())

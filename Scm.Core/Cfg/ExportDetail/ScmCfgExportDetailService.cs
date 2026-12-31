@@ -1,6 +1,7 @@
 ﻿using Com.Scm.Cfg.Export;
 using Com.Scm.Cfg.ExportDetail.Dvo;
 using Com.Scm.Dsa;
+using Com.Scm.Enums;
 using Com.Scm.Exceptions;
 using Com.Scm.Service;
 using Com.Scm.Utils;
@@ -117,7 +118,7 @@ namespace Com.Scm.Cfg.ExportDetail
             var isAny = await _thisRepository.IsAnyAsync(m => m.export_id == model.export_id && m.namec == model.namec);
             if (isAny)
             {
-                throw new BusinessException("名称不能重复~");
+                throw new BusinessException(ScmApiState.DuplicateName);
             }
             await _thisRepository.InsertReturnSnowflakeIdAsync(model.Adapt<ExportDetailDao>());
         }
@@ -152,7 +153,7 @@ namespace Com.Scm.Cfg.ExportDetail
             var dao = await _thisRepository.GetByIdAsync(model.id);
             if (dao == null)
             {
-                throw new BusinessException("无效的子项信息！");
+                throw new BusinessException(ScmApiState.InvalidItem);
             }
             dao = CommonUtils.Adapt(model, dao);
 

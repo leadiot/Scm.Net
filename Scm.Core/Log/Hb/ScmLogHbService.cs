@@ -1,4 +1,5 @@
 ﻿using Com.Scm.Dsa;
+using Com.Scm.Enums;
 using Com.Scm.Exceptions;
 using Com.Scm.Filters;
 using Com.Scm.Log.Hb.Dvo;
@@ -116,7 +117,7 @@ namespace Com.Scm.Log.Hb
             var dao = await _thisRepository.GetByIdAsync(model.id);
             if (dao == null)
             {
-                throw new BusinessException($"无效的数据信息，更新失败！");
+                throw new BusinessException(ScmApiState.InvalidData);
             }
             dao = model.Adapt(dao);
             await _thisRepository.UpdateAsync(dao);

@@ -158,7 +158,7 @@ namespace Com.Scm.Controllers
 
             if (string.IsNullOrWhiteSpace(dao.url))
             {
-                throw new BusinessException("下载路径为空！");
+                throw new BusinessException(ScmApiState.UpgradePathEmpty);
             }
 
             if (dao.handle == ScmHandleEnum.Doing || dao.result == ScmResultEnum.Success)
@@ -190,21 +190,21 @@ namespace Com.Scm.Controllers
                 .FirstAsync(a => a.id == id);
             if (dao == null)
             {
-                throw new BusinessException("指定的版本不存在！");
+                throw new BusinessException(ScmApiState.UpgradeVersionNotFound);
             }
 
             if (dao.handle == ScmHandleEnum.Doing)
             {
-                throw new BusinessException("升级文件下载中，请稍后……");
+                throw new BusinessException(ScmApiState.UpgradeDownloading);
             }
             if (dao.result != ScmResultEnum.Success)
             {
-                throw new BusinessException("升级文件下载失败，请重新下载……");
+                throw new BusinessException(ScmApiState.UpgradeDownloadFailed);
             }
 
             if (!System.IO.File.Exists(dao.file))
             {
-                throw new BusinessException("升级文件不存在，请重新下载……");
+                throw new BusinessException(ScmApiState.UpgradeFileMissing);
             }
 
             var installPath = AppContext.BaseDirectory;
@@ -213,7 +213,7 @@ namespace Com.Scm.Controllers
             upgradeFile = System.IO.Path.Combine(installPath, upgradeFile);
             if (!System.IO.File.Exists(upgradeFile))
             {
-                throw new BusinessException("升级程序不存在，无法执行升级！");
+                throw new BusinessException(ScmApiState.UpgradeProgramMissing);
             }
 
             var launchFile = Path.Combine("dotnet Scm.Net.dll");

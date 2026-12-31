@@ -97,7 +97,7 @@ namespace Com.Scm.Msg.Comment
             var headerDao = await _headerRepository.GetFirstAsync(a => a.codec == model.codec && a.row_status == ScmRowStatusEnum.Enabled);
             if (headerDao == null)
             {
-                throw new BusinessException($"无效的评论对象！");
+                throw new BusinessException(ScmApiState.MsgCommentTargetInvalid);
             }
 
             if (IsValidId(model.rid))
@@ -105,7 +105,7 @@ namespace Com.Scm.Msg.Comment
                 var detailDao = await _detailRepository.GetByIdAsync(model.rid);
                 if (detailDao == null)
                 {
-                    throw new BusinessException($"无效的回复对象！");
+                    throw new BusinessException(ScmApiState.MsgCommentReplyInvalid);
                 }
             }
 
@@ -128,7 +128,7 @@ namespace Com.Scm.Msg.Comment
         {
             if (!IsValidId(request.id))
             {
-                throw new BusinessException($"无效的回复对象！");
+                throw new BusinessException(ScmApiState.MsgCommentReplyInvalid);
             }
 
             var dao = await _headerRepository.GetByIdAsync(request.id);
@@ -148,7 +148,7 @@ namespace Com.Scm.Msg.Comment
         {
             if (!IsValidId(request.id))
             {
-                throw new BusinessException($"无效的回复对象！");
+                throw new BusinessException(ScmApiState.MsgCommentReplyInvalid);
             }
 
             var dao = await _detailRepository.GetByIdAsync(request.id);

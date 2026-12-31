@@ -1,4 +1,5 @@
 ﻿using Com.Scm.Config;
+using Com.Scm.Enums;
 using Com.Scm.Exceptions;
 using Com.Scm.Filters;
 using Com.Scm.Helper;
@@ -163,7 +164,7 @@ namespace Com.Scm.Controllers
                     dbString = $"Server={config.Host};Port={config.Port};Database={config.Database};Uid={config.Username};Pwd={config.Password};Pooling=true;";
                     break;
                 default:
-                    throw new BusinessException("不支持的数据库类型！");
+                    throw new BusinessException(ScmApiState.DbTypeUnsupported);
             }
 
             var sqlConfig = new ConnectionConfig()

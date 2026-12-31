@@ -31,6 +31,11 @@ namespace Com.Scm.Response
         /// <summary>
         /// 返回代码：0 表示成功，非 0 为业务错误码（与 HTTP 状态码解耦）
         /// </summary>
+        /// <remarks>
+        /// 已弃用：业务结果一律以 <see cref="state"/> 判定，客户端不得再按 code 分支。
+        /// 该字段仅为兼容旧客户端而保留，后续大版本将移除；新接口不要再读取或依赖它。
+        /// </remarks>
+        [Obsolete("code 已弃用：业务结果请以 state 判定；该字段仅为兼容旧客户端保留，后续版本将移除。")]
         public int code { get { return _rc; } set { _rc = value; } }
 
         /// <summary>

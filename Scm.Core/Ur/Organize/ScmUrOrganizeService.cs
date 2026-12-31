@@ -1,4 +1,5 @@
 using Com.Scm.Dsa;
+using Com.Scm.Enums;
 using Com.Scm.Exceptions;
 using Com.Scm.Service;
 using Com.Scm.Ur.Organize.Dvo;
@@ -111,12 +112,12 @@ public class ScmUrOrganizeService : ApiService
         var organizeDao = await _thisRepository.GetFirstAsync(a => a.codec == model.codec);
         if (organizeDao != null)
         {
-            throw new BusinessException($"已存在编码为{model.codec}的组织！");
+            throw new BusinessException(ScmApiState.UrOrganizeCodeDuplicate);
         }
         organizeDao = await _thisRepository.GetFirstAsync(a => a.namec == model.namec);
         if (organizeDao != null)
         {
-            throw new BusinessException($"已存在名称为{model.codec}的组织！");
+            throw new BusinessException(ScmApiState.UrOrganizeNameDuplicate);
         }
 
         organizeDao = model.Adapt<OrganizeDao>();
@@ -135,18 +136,18 @@ public class ScmUrOrganizeService : ApiService
         var organizeDao = await _thisRepository.GetFirstAsync(a => a.codec == model.codec && a.id != model.id);
         if (organizeDao != null)
         {
-            throw new BusinessException($"已存在编码为{model.codec}的组织！");
+            throw new BusinessException(ScmApiState.UrOrganizeCodeDuplicate);
         }
         organizeDao = await _thisRepository.GetFirstAsync(a => a.namec == model.namec && a.id != model.id);
         if (organizeDao != null)
         {
-            throw new BusinessException($"已存在名称为{model.codec}的组织！");
+            throw new BusinessException(ScmApiState.UrOrganizeNameDuplicate);
         }
 
         organizeDao = await _thisRepository.GetByIdAsync(model.id);
         if (organizeDao == null)
         {
-            throw new BusinessException("无效的组织信息！");
+            throw new BusinessException(ScmApiState.UrOrganizeInvalid);
         }
 
         organizeDao = model.Adapt(organizeDao);
@@ -189,13 +190,13 @@ public class ScmUrOrganizeService : ApiService
         var dao = await _thisRepository.GetByIdAsync(request.id);
         if (dao == null)
         {
-            throw new BusinessException("无效的组织信息");
+            throw new BusinessException(ScmApiState.UrOrganizeInvalid);
         }
 
         var userDao = await _thisRepository.Change<UserDao>().GetByIdAsync(request.owner_id);
         if (userDao == null)
         {
-            throw new BusinessException("无效的人员信息");
+            throw new BusinessException(ScmApiState.UrOrganizeUserInvalid);
         }
 
         dao.owner_id = userDao.id;

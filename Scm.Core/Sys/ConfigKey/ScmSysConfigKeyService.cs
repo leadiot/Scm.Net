@@ -1,5 +1,5 @@
-﻿using Com.Scm.Dsa;
-using Com.Scm.Enums;
+﻿using Com.Scm.Enums;
+using Com.Scm.Dsa;
 using Com.Scm.Exceptions;
 using Com.Scm.Service;
 using Com.Scm.Sys.Config;
@@ -87,7 +87,7 @@ namespace Com.Scm.Sys.ConfigKey
             var isAny = await _thisRepository.IsAnyAsync(m => m.key == model.key);
             if (isAny)
             {
-                throw new BusinessException("标识不能重复~");
+                throw new BusinessException(ScmApiState.DuplicateCode);
             }
 
             var dao = await _thisRepository.GetFirstAsync(m => true, m => m.od);
@@ -106,7 +106,7 @@ namespace Com.Scm.Sys.ConfigKey
             var isAny = await _thisRepository.IsAnyAsync(m => m.key == model.key && m.id != model.id);
             if (isAny)
             {
-                throw new BusinessException("标识不能重复~");
+                throw new BusinessException(ScmApiState.DuplicateCode);
             }
 
             var dao = await _thisRepository.GetByIdAsync(model.id);

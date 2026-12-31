@@ -1,3 +1,4 @@
+using Com.Scm.Enums;
 using Com.Scm.Exceptions;
 using Com.Scm.Service;
 using Com.Scm.Ur.RoleAuth.Dvo;
@@ -65,7 +66,7 @@ public class ScmUrRoleAuthService : ApiService
         {
             if (roleConflict.Any(item => param.RoleArr.Contains(item.rolea_id.ToString()) && param.RoleArr.Contains(item.roleb_id.ToString())))
             {
-                throw new BusinessException("角色存在互斥关系，无法授权！~");
+                throw new BusinessException(ScmApiState.UrRoleAuthConflict);
             }
         }
 
@@ -84,7 +85,7 @@ public class ScmUrRoleAuthService : ApiService
 
             if (item != null && item.max_length <= adminRoleList.Count(m => m.role_id == item.id))
             {
-                throw new BusinessException("[" + item.namec + "]-已达到角色设置最大边界值！~");
+                throw new BusinessException(ScmApiState.UrUserRoleLimit);
             }
         }
 

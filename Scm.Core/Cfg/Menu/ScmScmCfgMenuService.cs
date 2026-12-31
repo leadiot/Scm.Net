@@ -1,5 +1,6 @@
 using Com.Scm.Dev;
 using Com.Scm.Dsa;
+using Com.Scm.Enums;
 using Com.Scm.Exceptions;
 using Com.Scm.Service;
 using Com.Scm.Token;
@@ -113,7 +114,7 @@ namespace Com.Scm.Cfg.Menu
             var dao = await _thisRepository.GetFirstAsync(a => a.menu_id == model.menu_id);
             if (dao != null)
             {
-                throw new BusinessException("已存在相同编码的菜单！");
+                throw new BusinessException(ScmApiState.CfgMenuCodeDuplicate);
             }
 
             dao = model.Adapt<CfgMenuDao>();
@@ -130,13 +131,13 @@ namespace Com.Scm.Cfg.Menu
             var dao = await _thisRepository.GetFirstAsync(a => a.menu_id == model.menu_id && a.id != model.id);
             if (dao != null)
             {
-                throw new BusinessException("已存在相同编码的菜单！");
+                throw new BusinessException(ScmApiState.CfgMenuCodeDuplicate);
             }
 
             dao = await _thisRepository.GetByIdAsync(model.id);
             if (dao == null)
             {
-                throw new BusinessException("无效的菜单！");
+                throw new BusinessException(ScmApiState.CfgMenuInvalid);
             }
 
             dao = model.Adapt(dao);
@@ -169,7 +170,7 @@ namespace Com.Scm.Cfg.Menu
             var menuDao = await _thisRepository.Change<ScmDevMenuDao>().GetByIdAsync(id);
             if (menuDao == null)
             {
-                throw new BusinessException("无效的菜单信息！");
+                throw new BusinessException(ScmApiState.CfgMenuInfoInvalid);
             }
 
             dao = new CfgMenuDao();

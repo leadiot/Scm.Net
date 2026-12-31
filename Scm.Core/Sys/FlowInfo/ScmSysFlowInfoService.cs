@@ -111,7 +111,7 @@ namespace Com.Scm.Sys.FlowInfo
             var dao = await _thisRepository.GetFirstAsync(a => a.title == model.title);
             if (dao != null)
             {
-                throw new BusinessException("已存在相同名称的流程！");
+                throw new BusinessException(ScmApiState.SysFlowInfoNameDuplicate);
             }
 
             dao = model.Adapt<FlowInfoDao>();
@@ -128,7 +128,7 @@ namespace Com.Scm.Sys.FlowInfo
             var dao = await _thisRepository.GetFirstAsync(a => a.title == model.title && a.id != model.id);
             if (dao != null)
             {
-                throw new BusinessException("已存在相同名称的流程！");
+                throw new BusinessException(ScmApiState.SysFlowInfoNameDuplicate);
             }
 
             dao = await _thisRepository.GetByIdAsync(model.id);

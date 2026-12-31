@@ -1,7 +1,7 @@
+using Com.Scm.Enums;
 using Com.Scm.Config;
 using Com.Scm.Dsa;
 using Com.Scm.Dvo;
-using Com.Scm.Enums;
 using Com.Scm.Exceptions;
 using Com.Scm.Service;
 using Com.Scm.Token;
@@ -219,12 +219,12 @@ namespace Com.Scm.Ur.User
             var userDao = await _thisRepository.GetFirstAsync(a => a.codec == model.codec);
             if (userDao != null)
             {
-                throw new BusinessException($"已存在编码为{model.codec}的用户！");
+                throw new BusinessException(ScmApiState.UrUserCodeDuplicate);
             }
             userDao = await _thisRepository.GetFirstAsync(a => a.namec == model.namec);
             if (userDao != null)
             {
-                throw new BusinessException($"已存在全称为{model.namec}的用户！");
+                throw new BusinessException(ScmApiState.UrUserNameDuplicate);
             }
 
             //根据角色查询互斥内容
@@ -233,7 +233,7 @@ namespace Com.Scm.Ur.User
             {
                 if (roleConflict.Any(item => model.role_list.Contains(item.rolea_id) && model.role_list.Contains(item.roleb_id)))
                 {
-                    throw new BusinessException("角色存在互斥关系，无法添加！~");
+                    throw new BusinessException(ScmApiState.UrUserRoleConflict);
                 }
             }
             //查询角色列表
@@ -253,7 +253,7 @@ namespace Com.Scm.Ur.User
 
                 if (item != null && item.max_length <= userRoleList.Count(m => m.role_id == item.id))
                 {
-                    throw new BusinessException("[" + item.namec + "]-已达到角色设置最大边界值！~");
+                    throw new BusinessException(ScmApiState.UrUserRoleLimit);
                 }
             }
 
@@ -304,17 +304,17 @@ namespace Com.Scm.Ur.User
             var userDao = await _thisRepository.GetFirstAsync(a => a.codec == model.codec && a.id != model.id);
             if (userDao != null)
             {
-                throw new BusinessException($"已存在编码为{model.codec}的用户！");
+                throw new BusinessException(ScmApiState.UrUserCodeDuplicate);
             }
             userDao = await _thisRepository.GetFirstAsync(a => a.namec == model.namec && a.id != model.id);
             if (userDao != null)
             {
-                throw new BusinessException($"已存在全称为{model.codec}的用户！");
+                throw new BusinessException(ScmApiState.UrUserNameDuplicate);
             }
             userDao = await _thisRepository.GetByIdAsync(model.id);
             if (userDao == null)
             {
-                throw new BusinessException("无效的用户信息！");
+                throw new BusinessException(ScmApiState.UrUserInvalid);
             }
 
             //根据角色查询互斥内容
@@ -323,7 +323,7 @@ namespace Com.Scm.Ur.User
             {
                 if (roleConflict.Any(item => model.role_list.Contains(item.rolea_id) && model.role_list.Contains(item.roleb_id)))
                 {
-                    throw new BusinessException("角色存在互斥关系，无法添加！~");
+                    throw new BusinessException(ScmApiState.UrUserRoleConflict);
                 }
             }
 
@@ -342,7 +342,7 @@ namespace Com.Scm.Ur.User
 
                 if (roleDao != null && roleDao.max_length <= userRoleList.Count(m => m.role_id == roleDao.id))
                 {
-                    throw new BusinessException("[" + roleDao.namec + "]-已达到角色设置最大边界值！~");
+                    throw new BusinessException(ScmApiState.UrUserRoleLimit);
                 }
             }
 
@@ -522,7 +522,7 @@ namespace Com.Scm.Ur.User
             SearchUserRequest request = ReadSearch<SearchUserRequest>(token.user_id);
             if (request == null)
             {
-                throw new BusinessException("请刷新页面后重试！");
+                throw new BusinessException(ScmApiState.PageExpired);
             }
 
             var handler = new UserExportHandler(request);

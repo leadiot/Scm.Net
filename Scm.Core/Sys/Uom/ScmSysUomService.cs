@@ -153,12 +153,12 @@ namespace Com.Scm.Sys
             var dao = await _thisRepository.GetFirstAsync(a => a.codec == model.codec);
             if (dao != null)
             {
-                throw new BusinessException("已存在相同编码的计量单位！");
+                throw new BusinessException(ScmApiState.SysUomCodeDuplicate);
             }
             dao = await _thisRepository.GetFirstAsync(a => a.namec == model.namec);
             if (dao != null)
             {
-                throw new BusinessException("已存在相同名称的计量单位！");
+                throw new BusinessException(ScmApiState.SysUomNameDuplicate);
             }
 
             dao = model.Adapt<ScmSysUomDao>();
@@ -175,18 +175,18 @@ namespace Com.Scm.Sys
             var dao = await _thisRepository.GetFirstAsync(a => a.codec == model.codec && a.id != model.id);
             if (dao != null)
             {
-                throw new BusinessException("已存在相同编码的计量单位！");
+                throw new BusinessException(ScmApiState.SysUomCodeDuplicate);
             }
             dao = await _thisRepository.GetFirstAsync(a => a.namec == model.namec && a.id != model.id);
             if (dao != null)
             {
-                throw new BusinessException("已存在相同名称的计量单位！");
+                throw new BusinessException(ScmApiState.SysUomNameDuplicate);
             }
 
             dao = await _thisRepository.GetByIdAsync(model.id);
             if (dao == null)
             {
-                throw new BusinessException("无效的计量单位！");
+                throw new BusinessException(ScmApiState.SysUomInvalid);
             }
 
             dao = model.Adapt(dao);
@@ -205,12 +205,12 @@ namespace Com.Scm.Sys
             var referDao = await _thisRepository.GetFirstAsync(a => a.id == request.refer_id && a.row_status == ScmRowStatusEnum.Enabled);
             if (referDao == null)
             {
-                throw new BusinessException("无效的参照单位！");
+                throw new BusinessException(ScmApiState.SysUomRefInvalid);
             }
             var dao = await _thisRepository.GetFirstAsync(a => a.id == request.id);
             if (dao == null)
             {
-                throw new BusinessException("无效的计量单位！");
+                throw new BusinessException(ScmApiState.SysUomInvalid);
             }
 
             dao.refer_id = request.refer_id;
@@ -230,12 +230,12 @@ namespace Com.Scm.Sys
             var dao = await _thisRepository.GetFirstAsync(a => a.id == request.basic_id);
             if (dao == null)
             {
-                throw new BusinessException("无效的参照单位！");
+                throw new BusinessException(ScmApiState.SysUomRefInvalid);
             }
             dao = await _thisRepository.GetFirstAsync(a => a.id == request.id);
             if (dao == null)
             {
-                throw new BusinessException("无效的计量单位！");
+                throw new BusinessException(ScmApiState.SysUomInvalid);
             }
 
             dao.basic_id = request.basic_id;

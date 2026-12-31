@@ -131,13 +131,13 @@ namespace Com.Scm.Dev.App
             var dao = await _thisRepository.GetFirstAsync(a => a.code == model.code);
             if (dao != null)
             {
-                throw new BusinessException($"已存在编码为{model.code}的应用！");
+                throw new BusinessException(ScmApiState.DevAppCodeDuplicate);
             }
 
             dao = await _thisRepository.GetFirstAsync(a => a.name == model.name);
             if (dao != null)
             {
-                throw new BusinessException($"已存在简称为{model.name}的应用！");
+                throw new BusinessException(ScmApiState.DevAppNameDuplicate);
             }
 
             dao = model.Adapt<ScmDevAppDao>();
@@ -154,19 +154,19 @@ namespace Com.Scm.Dev.App
             var dao = await _thisRepository.GetFirstAsync(a => a.code == model.code && a.id != model.id);
             if (dao != null)
             {
-                throw new BusinessException($"已存在编码为{model.code}的应用！");
+                throw new BusinessException(ScmApiState.DevAppCodeDuplicate);
             }
 
             dao = await _thisRepository.GetFirstAsync(a => a.name == model.name && a.id != model.id);
             if (dao != null)
             {
-                throw new BusinessException($"已存在简称为{model.name}的应用！");
+                throw new BusinessException(ScmApiState.DevAppNameDuplicate);
             }
 
             dao = await _thisRepository.GetByIdAsync(model.id);
             if (dao == null)
             {
-                throw new BusinessException($"无效的数据信息，更新失败！");
+                throw new BusinessException(ScmApiState.InvalidData);
             }
             dao = model.Adapt(dao);
             await _thisRepository.UpdateAsync(dao);

@@ -117,14 +117,14 @@ namespace Com.Scm.Ai.Chat
         {
             if (string.IsNullOrWhiteSpace(request.question))
             {
-                throw new BusinessException("问题内容不能为空！");
+                throw new BusinessException(ScmApiState.AiChatQuestionRequired);
             }
 
             // 1. 问题向量化
             var questionVector = await _aiManager.EmbedAsync(new List<string>() { request.question });
             if (questionVector.Count == 0 || questionVector[0] == null)
             {
-                throw new BusinessException("问题向量化失败！");
+                throw new BusinessException(ScmApiState.AiChatEmbeddingFailed);
             }
 
             // 2. 检索相似片段
@@ -162,7 +162,7 @@ namespace Com.Scm.Ai.Chat
                 .ToListAsync();
             if (chunkList.Count == 0)
             {
-                throw new BusinessException("知识库暂无已索引的文档，请先上传文档！");
+                throw new BusinessException(ScmApiState.AiChatNoDocument);
             }
 
             var docDict = (await _sqlClient.Queryable<ScmAiDocDao>()
@@ -235,7 +235,7 @@ namespace Com.Scm.Ai.Chat
         {
             if (request == null || request.messages == null || request.messages.Count == 0)
             {
-                throw new BusinessException("对话消息不能为空！");
+                throw new BusinessException(ScmApiState.AiChatMessageRequired);
             }
 
             var messages = new List<AiChatMessage>();

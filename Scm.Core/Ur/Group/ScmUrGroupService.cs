@@ -129,12 +129,12 @@ public class ScmUrGroupService : ApiService
         var organizeDao = await _thisRepository.GetFirstAsync(a => a.codec == model.codec);
         if (organizeDao != null)
         {
-            throw new BusinessException($"已存在编码为{model.codec}的群组！");
+            throw new BusinessException(ScmApiState.UrGroupCodeDuplicate);
         }
         organizeDao = await _thisRepository.GetFirstAsync(a => a.namec == model.namec);
         if (organizeDao != null)
         {
-            throw new BusinessException($"已存在名称为{model.codec}的群组！");
+            throw new BusinessException(ScmApiState.UrGroupNameDuplicate);
         }
 
         organizeDao = model.Adapt<GroupDao>();
@@ -153,18 +153,18 @@ public class ScmUrGroupService : ApiService
         var organizeDao = await _thisRepository.GetFirstAsync(a => a.codec == model.codec && a.id != model.id);
         if (organizeDao != null)
         {
-            throw new BusinessException($"已存在编码为{model.codec}的群组！");
+            throw new BusinessException(ScmApiState.UrGroupCodeDuplicate);
         }
         organizeDao = await _thisRepository.GetFirstAsync(a => a.namec == model.namec && a.id != model.id);
         if (organizeDao != null)
         {
-            throw new BusinessException($"已存在名称为{model.codec}的群组！");
+            throw new BusinessException(ScmApiState.UrGroupNameDuplicate);
         }
 
         organizeDao = await _thisRepository.GetByIdAsync(model.id);
         if (organizeDao == null)
         {
-            throw new BusinessException("无效的群组信息！");
+            throw new BusinessException(ScmApiState.UrGroupInvalid);
         }
 
         organizeDao = model.Adapt(organizeDao);

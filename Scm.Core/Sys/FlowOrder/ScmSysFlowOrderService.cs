@@ -131,12 +131,12 @@ namespace Com.Scm.Flow
             var dao = await _thisRepository.GetFirstAsync(a => a.codec == model.codec);
             if (dao != null)
             {
-                throw new BusinessException("已存在相同编码的单据！");
+                throw new BusinessException(ScmApiState.SysFlowOrderCodeDuplicate);
             }
             dao = await _thisRepository.GetFirstAsync(a => a.namec == model.namec);
             if (dao != null)
             {
-                throw new BusinessException("已存在相同名称的单据！");
+                throw new BusinessException(ScmApiState.SysFlowOrderNameDuplicate);
             }
 
             dao = model.Adapt<ScmFlowOrderDao>();
@@ -153,18 +153,18 @@ namespace Com.Scm.Flow
             var dao = await _thisRepository.GetFirstAsync(a => a.codec == model.codec && a.id != model.id);
             if (dao != null)
             {
-                throw new BusinessException("已存在相同编码的单据！");
+                throw new BusinessException(ScmApiState.SysFlowOrderCodeDuplicate);
             }
             dao = await _thisRepository.GetFirstAsync(a => a.namec == model.namec && a.id != model.id);
             if (dao != null)
             {
-                throw new BusinessException("已存在相同名称的单据！");
+                throw new BusinessException(ScmApiState.SysFlowOrderNameDuplicate);
             }
 
             dao = await _thisRepository.GetByIdAsync(model.id);
             if (dao == null)
             {
-                throw new BusinessException("无效的单据！");
+                throw new BusinessException(ScmApiState.SysFlowOrderInvalid);
             }
 
             dao = model.Adapt(dao);

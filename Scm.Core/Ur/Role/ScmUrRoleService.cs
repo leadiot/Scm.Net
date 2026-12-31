@@ -126,7 +126,7 @@ public class ScmUrRoleService : ApiService
         var roleDao = await _thisRepository.GetFirstAsync(a => a.namec == model.namec);
         if (roleDao != null)
         {
-            throw new BusinessException($"已存在名称为{model.namec}的角色！");
+            throw new BusinessException(ScmApiState.UrRoleNameDuplicate);
         }
 
         roleDao = model.Adapt<RoleDao>();
@@ -145,12 +145,12 @@ public class ScmUrRoleService : ApiService
         var roleDao = await _thisRepository.GetFirstAsync(a => a.namec == model.namec && a.id != model.id);
         if (roleDao != null)
         {
-            throw new BusinessException($"已存在名称为{model.namec}的角色！");
+            throw new BusinessException(ScmApiState.UrRoleNameDuplicate);
         }
         roleDao = await _thisRepository.GetByIdAsync(model.id);
         if (roleDao == null)
         {
-            throw new BusinessException("无效的角色信息！");
+            throw new BusinessException(ScmApiState.UrRoleInvalid);
         }
 
         roleDao = CommonUtils.Adapt(model, roleDao);

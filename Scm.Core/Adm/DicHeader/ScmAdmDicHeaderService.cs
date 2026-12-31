@@ -1,6 +1,7 @@
 using Com.Scm.Adm.Dic;
 using Com.Scm.Adm.DicHeader.Dvo;
 using Com.Scm.Dsa;
+using Com.Scm.Enums;
 using Com.Scm.Exceptions;
 using Com.Scm.Service;
 using Com.Scm.Utils;
@@ -80,7 +81,7 @@ public class ScmAdmDicHeaderService : ApiService
         var isAny = await _thisRepository.IsAnyAsync(m => m.types == model.types && m.codec == model.codec);
         if (isAny)
         {
-            throw new BusinessException("标识不能重复~");
+            throw new BusinessException(ScmApiState.DuplicateCode);
         }
 
         var upModel = await _thisRepository.GetFirstAsync(m => true, m => m.od);
@@ -98,7 +99,7 @@ public class ScmAdmDicHeaderService : ApiService
         var isAny = await _thisRepository.IsAnyAsync(m => m.types == model.types && m.codec == model.codec && m.id != model.id);
         if (isAny)
         {
-            throw new BusinessException("标识不能重复~");
+            throw new BusinessException(ScmApiState.DuplicateCode);
         }
 
         var dao = await _thisRepository.GetByIdAsync(model.id);

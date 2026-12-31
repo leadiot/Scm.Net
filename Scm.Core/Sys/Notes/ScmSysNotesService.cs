@@ -280,7 +280,7 @@ namespace Com.Scm.Sys.Notes
             //判断是否上传了文件内容
             if (request.file == null)
             {
-                throw new BusinessException("上传内容为空！");
+                throw new BusinessException(ScmApiState.UploadEmpty);
             }
 
             #region 保存文件

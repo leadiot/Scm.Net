@@ -115,13 +115,13 @@ namespace Com.Scm.Sys.Table
             var dao = await _thisRepository.GetFirstAsync(a => a.codec == model.codec);
             if (dao != null)
             {
-                throw new BusinessException($"已存在编码为{model.codec}的！");
+                throw new BusinessException(ScmApiState.DuplicateCode);
             }
 
             dao = await _thisRepository.GetFirstAsync(a => a.names == model.names);
             if (dao != null)
             {
-                throw new BusinessException($"已存在简称为{model.names}的！");
+                throw new BusinessException(ScmApiState.DuplicateName);
             }
 
             return await _thisRepository.InsertAsync(model.Adapt<SysTableHeaderDao>());
@@ -137,19 +137,19 @@ namespace Com.Scm.Sys.Table
             var dao = await _thisRepository.GetFirstAsync(a => a.codec == model.codec && a.id != model.id);
             if (dao != null)
             {
-                throw new BusinessException($"已存在编码为{model.codec}的！");
+                throw new BusinessException(ScmApiState.DuplicateCode);
             }
 
             dao = await _thisRepository.GetFirstAsync(a => a.names == model.names && a.id != model.id);
             if (dao != null)
             {
-                throw new BusinessException($"已存在简称为{model.names}的！");
+                throw new BusinessException(ScmApiState.DuplicateName);
             }
 
             dao = await _thisRepository.GetByIdAsync(model.id);
             if (dao == null)
             {
-                throw new BusinessException($"无效的数据信息，更新失败！");
+                throw new BusinessException(ScmApiState.InvalidData);
             }
             dao = model.Adapt(dao);
             await _thisRepository.UpdateAsync(dao);

@@ -1,5 +1,6 @@
 ﻿using Com.Scm.Dev.Sql.Dvo;
 using Com.Scm.Dsa;
+using Com.Scm.Enums;
 using Com.Scm.Exceptions;
 using Com.Scm.Service;
 using Com.Scm.Utils;
@@ -121,7 +122,7 @@ namespace Com.Scm.Dev.Sql
             {
                 if (client == null)
                 {
-                    throw new BusinessException("系统执行异常：无法建立连接！");
+                    throw new BusinessException(ScmApiState.DevSqlConnectFailed);
                 }
 
                 try
@@ -133,7 +134,7 @@ namespace Com.Scm.Dev.Sql
                 catch (Exception ex)
                 {
                     LogUtils.Error(ex);
-                    throw new BusinessException("系统执行异常：无法建立连接！");
+                    throw new BusinessException(ScmApiState.DevSqlConnectFailed);
                 }
             }
         }
@@ -168,7 +169,7 @@ namespace Com.Scm.Dev.Sql
             {
                 if (client == null)
                 {
-                    throw new BusinessException("系统执行异常：无法建立连接！");
+                    throw new BusinessException(ScmApiState.DevSqlConnectFailed);
                 }
 
                 try
@@ -179,7 +180,7 @@ namespace Com.Scm.Dev.Sql
                 catch (Exception ex)
                 {
                     LogUtils.Error(ex);
-                    throw new BusinessException("系统执行异常：无法建立连接！");
+                    throw new BusinessException(ScmApiState.DevSqlConnectFailed);
                 }
             }
         }
@@ -214,7 +215,7 @@ namespace Com.Scm.Dev.Sql
                 {
                     if (client == null)
                     {
-                        throw new BusinessException("系统执行异常：无法建立连接！");
+                        throw new BusinessException(ScmApiState.DevSqlConnectFailed);
                     }
 
                     client.Open();
@@ -224,7 +225,7 @@ namespace Com.Scm.Dev.Sql
             catch (Exception ex)
             {
                 LogUtils.Error(ex);
-                throw new BusinessException("系统执行异常：无法建立连接！");
+                throw new BusinessException(ScmApiState.DevSqlConnectFailed);
             }
 
             return result;
@@ -235,7 +236,7 @@ namespace Com.Scm.Dev.Sql
             var sql = request.sql;
             if (string.IsNullOrWhiteSpace(sql))
             {
-                throw new BusinessException("待执行语句为空！");
+                throw new BusinessException(ScmApiState.DevSqlStatementEmpty);
             }
             sql = sql.Trim().TrimEnd(';');
 

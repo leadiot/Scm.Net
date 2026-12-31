@@ -181,7 +181,7 @@ namespace Com.Scm.Ur.UserOAuth
 
             if (string.IsNullOrWhiteSpace(request.code))
             {
-                throw new BusinessException("无效的联合登录信息！");
+                throw new BusinessException(ScmApiState.OAuthInvalid);
             }
 
             OidcUserInfo oidcUser = null;
@@ -198,7 +198,7 @@ namespace Com.Scm.Ur.UserOAuth
                 var oidcResponse = await HttpUtils.PostFormObjectAsync<OidcAccessTokenResponse>(_oidcConfig.token_uri, body);
                 if (oidcResponse == null)
                 {
-                    throw new BusinessException("OIDC服务访问异常，请稍后重试！");
+                    throw new BusinessException(ScmApiState.OAuthOidcFailed);
                 }
                 if (!oidcResponse.IsSuccess())
                 {
@@ -208,7 +208,7 @@ namespace Com.Scm.Ur.UserOAuth
                 oidcUser = oidcResponse.User;
                 if (oidcUser == null)
                 {
-                    throw new BusinessException("无效的联合登录信息！");
+                    throw new BusinessException(ScmApiState.OAuthInvalid);
                 }
 
                 //var logOAuthDao = new LogOAuthDao();
@@ -238,11 +238,11 @@ namespace Com.Scm.Ur.UserOAuth
             {
                 if (userOAuthListDao.Count > 1)
                 {
-                    throw new BusinessException("联合登录已绑定多个账户，不能重复绑定！");
+                    throw new BusinessException(ScmApiState.OAuthMultiBound);
                 }
                 if (userOAuthListDao[0].user_id != token.user_id)
                 {
-                    throw new BusinessException("联合登录已绑定其它账户，不能重复绑定！");
+                    throw new BusinessException(ScmApiState.OAuthOtherBound);
                 }
 
                 return true;
@@ -309,7 +309,7 @@ namespace Com.Scm.Ur.UserOAuth
             var dao = await _thisRepository.GetByIdAsync(model.id);
             if (dao == null)
             {
-                throw new BusinessException($"无效的数据信息，更新失败！");
+                throw new BusinessException(ScmApiState.InvalidData);
             }
 
             dao = model.Adapt(dao);

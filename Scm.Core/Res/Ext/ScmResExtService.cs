@@ -1,5 +1,6 @@
 using Com.Scm.Dsa;
 using Com.Scm.Dvo;
+using Com.Scm.Enums;
 using Com.Scm.Exceptions;
 using Com.Scm.Res.App;
 using Com.Scm.Res.Ext.Dvo;
@@ -197,7 +198,7 @@ namespace Com.Scm.Res.Ext
             var value = (codec ?? "").Trim().TrimStart('.').Trim().ToLowerInvariant();
             if (string.IsNullOrEmpty(value) || value.Length > 32)
             {
-                throw new BusinessException("后缀代码必须为 1~32 位！");
+                throw new BusinessException(ScmApiState.ResExtCodeInvalid);
             }
             return value;
         }
@@ -209,7 +210,7 @@ namespace Com.Scm.Res.Ext
         {
             if (!FileKinds.Contains(kind))
             {
-                throw new BusinessException("无效的文件类型！");
+                throw new BusinessException(ScmApiState.ResExtTypeInvalid);
             }
         }
 
@@ -226,7 +227,7 @@ namespace Com.Scm.Res.Ext
             var dao = await _thisRepository.GetFirstAsync(a => a.codec == codec);
             if (dao != null)
             {
-                throw new BusinessException("已存在相同编码的后缀！");
+                throw new BusinessException(ScmApiState.ResExtCodeDuplicate);
             }
 
             model.codec = codec;
@@ -247,13 +248,13 @@ namespace Com.Scm.Res.Ext
             var dao = await _thisRepository.GetFirstAsync(a => a.codec == codec && a.id != model.id);
             if (dao != null)
             {
-                throw new BusinessException("已存在相同编码的后缀！");
+                throw new BusinessException(ScmApiState.ResExtCodeDuplicate);
             }
 
             dao = await _thisRepository.GetByIdAsync(model.id);
             if (dao == null)
             {
-                throw new BusinessException("无效的后缀！");
+                throw new BusinessException(ScmApiState.ResExtInvalid);
             }
 
             model.codec = codec;

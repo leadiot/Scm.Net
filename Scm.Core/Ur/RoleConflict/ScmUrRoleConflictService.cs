@@ -1,4 +1,5 @@
 using Com.Scm.Dsa;
+using Com.Scm.Enums;
 using Com.Scm.Exceptions;
 using Com.Scm.Service;
 using Com.Scm.Ur.RoleConflict.Dvo;
@@ -85,7 +86,7 @@ public class ScmUrRoleConflictService : ApiService
         var dao = await _thisRepository.GetFirstAsync(a => a.rolea_id == model.rolea_id && a.roleb_id == model.roleb_id);
         if (dao != null)
         {
-            throw new BusinessException("已存在相同的互斥规则！");
+            throw new BusinessException(ScmApiState.UrRoleConflictDuplicate);
         }
 
         //var roleA = await _thisRepository.GetByIdAsync(model.rolea_id);

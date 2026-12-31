@@ -1,6 +1,6 @@
-﻿using Com.Scm.Adm.Config.Dvo;
+﻿using Com.Scm.Enums;
+using Com.Scm.Adm.Config.Dvo;
 using Com.Scm.Dsa;
-using Com.Scm.Enums;
 using Com.Scm.Exceptions;
 using Com.Scm.Service;
 using Com.Scm.Token;
@@ -77,7 +77,7 @@ namespace Com.Scm.Adm.Config
             var isAny = await _thisRepository.IsAnyAsync(a => a.key == model.key && a.cat_id == model.cat_id);
             if (isAny)
             {
-                throw new BusinessException("标识不能重复~");
+                throw new BusinessException(ScmApiState.DuplicateCode);
             }
 
             if (!IsValidId(model.user_id))
@@ -113,7 +113,7 @@ namespace Com.Scm.Adm.Config
             var isAny = await _thisRepository.IsAnyAsync(a => a.key == model.key && a.cat_id == model.cat_id && a.id != model.id);
             if (isAny)
             {
-                throw new BusinessException("标识不能重复~");
+                throw new BusinessException(ScmApiState.DuplicateCode);
             }
 
             if (!IsValidId(model.user_id))

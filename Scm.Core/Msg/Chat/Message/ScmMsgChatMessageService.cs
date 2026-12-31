@@ -1,7 +1,7 @@
+using Com.Scm.Enums;
 using Com.Scm.Aiml;
 using Com.Scm.Config;
 using Com.Scm.Dsa;
-using Com.Scm.Enums;
 using Com.Scm.Exceptions;
 using Com.Scm.Hubs;
 using Com.Scm.Msg.Aiml;
@@ -251,7 +251,7 @@ namespace Com.Scm.Msg.Chat.Message
             var dao = await _headerRepository.GetByIdAsync(request.id);
             if (dao == null)
             {
-                throw new BusinessException($"无效的数据信息，更新失败！");
+                throw new BusinessException(ScmApiState.InvalidData);
             }
             dao.namec = request.namec;
             await _headerRepository.UpdateAsync(dao);

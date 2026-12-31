@@ -63,6 +63,8 @@ namespace Com.Scm.Configure.Filters
                 trace_id = httpContext.TraceIdentifier
             };
 
+            // code 已弃用但仍需写入：旧客户端据此判断失败，新客户端只看 state
+#pragma warning disable CS0618
             switch (exception)
             {
                 case BusinessException ex:
@@ -85,6 +87,7 @@ namespace Com.Scm.Configure.Filters
                         : $"[{exception.GetType().Name}] {exception.Message}";
                     break;
             }
+#pragma warning restore CS0618
 
             return result;
         }

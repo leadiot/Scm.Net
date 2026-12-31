@@ -1,5 +1,6 @@
 using Com.Scm.Dsa;
 using Com.Scm.Dvo;
+using Com.Scm.Enums;
 using Com.Scm.Exceptions;
 using Com.Scm.Res.App.Dvo;
 using Com.Scm.Res.Org;
@@ -157,12 +158,12 @@ namespace Com.Scm.Res.App
             var dao = await _thisRepository.GetFirstAsync(a => a.codec == model.codec);
             if (dao != null)
             {
-                throw new BusinessException("已存在相同编码的应用！");
+                throw new BusinessException(ScmApiState.ResAppCodeDuplicate);
             }
             dao = await _thisRepository.GetFirstAsync(a => a.namec == model.namec);
             if (dao != null)
             {
-                throw new BusinessException("已存在相同名称的应用！");
+                throw new BusinessException(ScmApiState.ResAppNameDuplicate);
             }
 
             dao = model.Adapt<ScmResAppDao>();
@@ -179,18 +180,18 @@ namespace Com.Scm.Res.App
             var dao = await _thisRepository.GetFirstAsync(a => a.codec == model.codec && a.id != model.id);
             if (dao != null)
             {
-                throw new BusinessException("已存在相同编码的应用！");
+                throw new BusinessException(ScmApiState.ResAppCodeDuplicate);
             }
             dao = await _thisRepository.GetFirstAsync(a => a.namec == model.namec && a.id != model.id);
             if (dao != null)
             {
-                throw new BusinessException("已存在相同名称的应用！");
+                throw new BusinessException(ScmApiState.ResAppNameDuplicate);
             }
 
             dao = await _thisRepository.GetByIdAsync(model.id);
             if (dao == null)
             {
-                throw new BusinessException("无效的应用！");
+                throw new BusinessException(ScmApiState.ResAppInvalid);
             }
 
             dao = model.Adapt(dao);

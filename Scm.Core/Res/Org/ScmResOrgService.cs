@@ -1,5 +1,6 @@
 using Com.Scm.Dsa;
 using Com.Scm.Dvo;
+using Com.Scm.Enums;
 using Com.Scm.Exceptions;
 using Com.Scm.Res.Org.Dvo;
 using Com.Scm.Service;
@@ -130,12 +131,12 @@ namespace Com.Scm.Res.Org
             var dao = await _thisRepository.GetFirstAsync(a => a.codec == model.codec);
             if (dao != null)
             {
-                throw new BusinessException("已存在相同编码的组织！");
+                throw new BusinessException(ScmApiState.ResOrgCodeDuplicate);
             }
             dao = await _thisRepository.GetFirstAsync(a => a.namec == model.namec);
             if (dao != null)
             {
-                throw new BusinessException("已存在相同名称的组织！");
+                throw new BusinessException(ScmApiState.ResOrgNameDuplicate);
             }
 
             dao = model.Adapt<ScmResOrgDao>();
@@ -152,18 +153,18 @@ namespace Com.Scm.Res.Org
             var dao = await _thisRepository.GetFirstAsync(a => a.codec == model.codec && a.id != model.id);
             if (dao != null)
             {
-                throw new BusinessException("已存在相同编码的组织！");
+                throw new BusinessException(ScmApiState.ResOrgCodeDuplicate);
             }
             dao = await _thisRepository.GetFirstAsync(a => a.namec == model.namec && a.id != model.id);
             if (dao != null)
             {
-                throw new BusinessException("已存在相同名称的组织！");
+                throw new BusinessException(ScmApiState.ResOrgNameDuplicate);
             }
 
             dao = await _thisRepository.GetByIdAsync(model.id);
             if (dao == null)
             {
-                throw new BusinessException("无效的组织！");
+                throw new BusinessException(ScmApiState.ResOrgInvalid);
             }
 
             dao = model.Adapt(dao);

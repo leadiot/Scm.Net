@@ -67,7 +67,7 @@ namespace Com.Scm.Sys.ConfigCat
             var isAny = await _thisRepository.IsAnyAsync(m => m.codec == model.codec);
             if (isAny)
             {
-                throw new BusinessException("标识不能重复~");
+                throw new BusinessException(ScmApiState.DuplicateCode);
             }
 
             var dao = await _thisRepository.GetFirstAsync(m => true, m => m.od);
@@ -86,7 +86,7 @@ namespace Com.Scm.Sys.ConfigCat
             var isAny = await _thisRepository.IsAnyAsync(m => m.codec == model.codec && m.id != model.id);
             if (isAny)
             {
-                throw new BusinessException("标识不能重复~");
+                throw new BusinessException(ScmApiState.DuplicateCode);
             }
 
             var dao = await _thisRepository.GetByIdAsync(model.id);

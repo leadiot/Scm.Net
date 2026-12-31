@@ -252,7 +252,7 @@ namespace Com.Scm.Msg.Chat.Group
             var dao = await _thisRepository.GetByIdAsync(model.id);
             if (dao == null)
             {
-                throw new BusinessException($"无效的数据信息，更新失败！");
+                throw new BusinessException(ScmApiState.InvalidData);
             }
             dao = model.Adapt(dao);
             await _thisRepository.UpdateAsync(dao);

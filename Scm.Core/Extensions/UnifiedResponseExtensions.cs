@@ -29,16 +29,19 @@ namespace Com.Scm.Extensions
                         .Where(e => !string.IsNullOrEmpty(e))
                         .ToList();
 
+                    // code 已弃用：仅为兼容旧客户端保留写入
+#pragma warning disable CS0618
                     var result = new ScmApiResponse
                     {
                         success = false,
                         code = (int)ResultCodeEnum.ValidationError,
-                        state = "api.state.request.invalid",
+                        state = ScmApiState.RequestInvalid,
                         message = "参数验证失败：" + string.Join("; ", errors),
                         path = context.HttpContext.Request.Path,
                         trace_id = context.HttpContext.TraceIdentifier
                     };
 
+#pragma warning restore CS0618
                     return new BadRequestObjectResult(result);
                 };
             });
@@ -65,6 +68,8 @@ namespace Com.Scm.Extensions
                     return;
                 }
 
+                // code 已弃用：仅为兼容旧客户端保留写入
+#pragma warning disable CS0618
                 var result = new ScmApiResponse
                 {
                     success = false,
@@ -72,31 +77,32 @@ namespace Com.Scm.Extensions
                     path = path,
                     trace_id = http.TraceIdentifier
                 };
+#pragma warning restore CS0618
 
                 switch (http.Response.StatusCode)
                 {
                     case StatusCodes.Status401Unauthorized:
-                        result.state = "api.state.auth.unauthorized";
+                        result.state = ScmApiState.AuthUnauthorized;
                         result.message = "未授权访问";
                         break;
 
                     case StatusCodes.Status403Forbidden:
-                        result.state = "api.state.auth.forbidden";
+                        result.state = ScmApiState.AuthForbidden;
                         result.message = "禁止访问";
                         break;
 
                     case StatusCodes.Status404NotFound:
-                        result.state = "api.state.request.notfound";
+                        result.state = ScmApiState.RequestNotFound;
                         result.message = "资源不存在";
                         break;
 
                     case StatusCodes.Status405MethodNotAllowed:
-                        result.state = "api.state.request.method";
+                        result.state = ScmApiState.RequestMethod;
                         result.message = "请求方法不允许";
                         break;
 
                     default:
-                        result.state = "api.state.request.failed";
+                        result.state = ScmApiState.RequestFailed;
                         result.message = "请求处理失败";
                         break;
                 }

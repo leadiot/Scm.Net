@@ -392,7 +392,7 @@ public class ScmMsgNoticeService : ApiService
         var sendId = _jwtHolder.GetToken().user_id;
         if (sendId == 0)
         {
-            throw new BusinessException("发件人不能为空");
+            throw new BusinessException(ScmApiState.MsgNoticeSenderRequired);
         }
 
         var isSend = request.operate == NoticeUpdateEnum.Send;
@@ -451,7 +451,7 @@ public class ScmMsgNoticeService : ApiService
         var sendId = _jwtHolder.GetToken().user_id;
         if (sendId == 0)
         {
-            throw new BusinessException("发件人不能为空");
+            throw new BusinessException(ScmApiState.MsgNoticeSenderRequired);
         }
 
         // 邮件

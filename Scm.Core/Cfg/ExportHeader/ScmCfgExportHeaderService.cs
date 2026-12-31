@@ -1,6 +1,7 @@
 ﻿using Com.Scm.Cfg.Export;
 using Com.Scm.Cfg.ExportHeader.Dvo;
 using Com.Scm.Dsa;
+using Com.Scm.Enums;
 using Com.Scm.Exceptions;
 using Com.Scm.Service;
 using Com.Scm.Ur.User;
@@ -101,7 +102,7 @@ namespace Com.Scm.Cfg.ExportHeader
             var isAny = await _thisRepository.IsAnyAsync(m => m.codec == model.codec);
             if (isAny)
             {
-                throw new BusinessException("标识不能重复~");
+                throw new BusinessException(ScmApiState.DuplicateCode);
             }
 
             return await _thisRepository.InsertAsync(model.Adapt<ExportHeaderDao>());
@@ -117,7 +118,7 @@ namespace Com.Scm.Cfg.ExportHeader
             var isAny = await _thisRepository.IsAnyAsync(m => m.codec == model.codec && m.id != model.id);
             if (isAny)
             {
-                throw new BusinessException("标识不能重复~");
+                throw new BusinessException(ScmApiState.DuplicateCode);
             }
             return await _thisRepository.UpdateAsync(model.Adapt<ExportHeaderDao>());
         }

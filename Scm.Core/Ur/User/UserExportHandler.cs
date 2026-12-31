@@ -62,6 +62,7 @@ namespace Com.Scm.Ur.User
             if (string.IsNullOrWhiteSpace(dao.json))
             {
                 dao.handle = ScmHandleEnum.Done;
+                dao.state = ScmApiState.ExportQueryEmpty;
                 dao.message = "查询条件为空！";
                 client.Updateable(dao).ExecuteCommand();
                 return;
@@ -71,6 +72,7 @@ namespace Com.Scm.Ur.User
             if (_Request == null)
             {
                 dao.handle = ScmHandleEnum.Done;
+                dao.state = ScmApiState.ExportQueryInvalid;
                 dao.message = "查询对象为空！";
                 client.Updateable(dao).ExecuteCommand();
                 return;

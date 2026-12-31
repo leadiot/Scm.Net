@@ -1,67 +1,51 @@
 import config from "@/config"
-import http from "@/utils/request"
 export default {
 	page: {
 		url: `${config.API_URL}/{TableName}/pages`,
 		name: "查询",
-		get: async function(params){
-			return await http.get(this.url,params);
-		}
+		method: "get"
 	},
 	list: {
 		url: `${config.API_URL}/{TableName}/list`,
 		name: "列表",
-		get: async function(params){
-			return await http.get(this.url + params);
-		}
+		method: "get",
+		path: true
 	},
 	view: {
 		url: `${config.API_URL}/{TableName}/view/`,
 		name: "查看",
-		get: async function(params){
-			return await http.get(this.url + params);
-		}
+		method: "get",
+		path: true
 	},
 	edit: {
 		url: `${config.API_URL}/{TableName}/edit/`,
 		name: "编辑",
-		get: async function(params){
-			return await http.get(this.url + params);
-		}
+		method: "get",
+		path: true
 	},
 	add: {
 		url: `${config.API_URL}/{TableName}`,
 		name: "新增",
-		post: async function(data){
-			return await http.post(this.url, data);
-		}
+		method: "post"
 	},
 	update: {
 		url: `${config.API_URL}/{TableName}`,
 		name: "更新",
-		put: async function(data){
-			return await http.put(this.url,data);
-		}
+		method: "put"
 	},
-	save:{
+	save: {
 		url: `${config.API_URL}/{TableName}`,
 		name: "保存",
-		put: async function (data) {
-			return await http.put(this.url, data);
-		}
+		method: "put"
 	},
 	status: {
 		url: `${config.API_URL}/{TableName}/status`,
 		name: "状态",
-		post: async function(data){
-			return await http.post(this.url, data);
-		}
+		method: "post"
 	},
 	delete: {
 		url: `${config.API_URL}/{TableName}`,
 		name: "删除",
-		delete: async function(data){
-			return await http.delete(this.url,data);
-		}
+		method: "delete"
 	}
 }

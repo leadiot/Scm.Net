@@ -298,6 +298,7 @@ export SCM__AI__PROVIDERS__0__APIKEY="..."
 9. **`multipart/form-data` 上传必须加 `[FromForm]`**。否则 `path`/`file` 等字段会绑定为 `null`。若要同时支持 URL 参数与表单绑定，可在代码中从 `HttpContext.Request.Query[...]` 读取回退值。
 10. **`Enabled` 之类的默认值往往是陷阱**。许多配置类（如 `BrokerConfig`）的 C# 默认值并非零值；总是在 `appsettings.json` 中显式设置，不要依赖 C# 默认。
 11. **后台服务没有 `HttpContext`**。Quartz 任务与 `IHostedService` 实现在使用 `SugarRepository` 之前，必须自行调用 `IJwtTokenHolder.SetToken(...)`，否则数据权限过滤会基于空令牌执行。
+12. **生成器前端模板与前端执行器强绑定**。`data/templates/foreground/api.txt` 产出「声明式接口模型」（只声明 `url`/`name`/`method`/`path`，不写请求函数），`foreground/edit.txt` 也改为无动词调用（如 `$API.{TableName}.edit(row.id)`）。请求动词由前端 `Scm.Vue` 的 `src/api/executor.js` 统一执行；给尚未升级该执行器的老前端项目出代码前，须先在目标项目补齐 `src/api/executor.js`，否则生成的模型不会被 `$API` 包装成可调用方法。
 12. **不要从请求处理器中调用 `Environment.Exit()`**。升级流程中应使用 `IHostApplicationLifetime.StopApplication()` 进行优雅关闭。
 13. **Quartz 4.x 不要再用 `Quartz.Spi` 或自定义 `IJobFactory`**。调度器由 `AddQuartz` 装配，列表查询用 `QueryJobs`/`QueryTriggers`，作业实现返回 `ValueTask` 并接收 `CancellationToken`。
 14. **CsvHelper 34 与 MailKit 5 的 API 已重写**。导出使用 `CsvWriter.Create(writer, CsvWriterOptions.Default)` + `EndRecord()`；邮件发送使用 `client.Send(new SendRequest(message))`。详见 [docs/UpgradeToNet11.md](file:///d:/workspace/Git/Scm.Net/docs/UpgradeToNet11.md)。

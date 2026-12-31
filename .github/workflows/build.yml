@@ -131,7 +131,7 @@ jobs:
   #   - 依赖框架 framework-dependent：同上四平台（带 apphost，不含运行时）
   #   - 跨平台通用 portable：any-any（纯 IL，装了 .NET 11 的任意平台均可运行）
   # 每个包内含 Scm.Web/ 及与之平级的 readme.txt、install-scm-* 安装脚本；
-  # macOS/Linux 的 apphost 与 .sh 脚本由 pack.ps1 写入 Unix 0755 执行位。
+  # macOS/Linux 的 apphost 与 .sh 脚本由 github_pack.ps1 写入 Unix 0755 执行位。
   # -------------------------------------------------------------------------
   package:
     name: 打包 (${{ matrix.label }})
@@ -173,12 +173,16 @@ jobs:
 
       # 随包分发的说明与安装脚本必须已提交到仓库；checkout 拿不到未提交文件，
       # 与其打出缺文件的包，不如在此明确失败并提示。
+      # readme.txt 在仓库根，安装脚本在 release/Scm.Net/（与 github_pack.ps1 同源）。
       - name: 校验随包文件
         shell: bash
         run: |
           set -euo pipefail
           missing=0
-          for f in readme.txt install-scm-linux.sh install-scm-macos.sh install-scm-windows.ps1; do
+          for f in readme.txt \
+                   release/Scm.Net/install-scm-linux.sh \
+                   release/Scm.Net/install-scm-macos.sh \
+                   release/Scm.Net/install-scm-windows.ps1; do
             if [ ! -f "$f" ]; then
               echo "::error::缺少随包文件 $f，请确认已提交到仓库（git add $f）"
               missing=1
@@ -219,7 +223,7 @@ jobs:
           $mode = '${{ matrix.mode }}'
           if ($mode -eq 'framework-dependent') { $params['FrameworkDependent'] = $true }
           if ($mode -eq 'portable')            { $params['Portable'] = $true }
-          ./scripts/pack.ps1 @params
+          ./scripts/github_pack.ps1 @params
 
       - name: 上传构建产物
         uses: actions/upload-artifact@v4

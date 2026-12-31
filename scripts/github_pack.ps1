@@ -8,7 +8,7 @@
       2. 按指定发布形态执行 dotnet publish（默认自包含，另支持依赖框架与跨平台通用包）；
       3. 将运行时所需的 data/ 与 init/ 目录并入发布目录；
       4. 打成 zip：顶层为升级器约定的 Scm.Web/ 应用目录，同时把仓库根目录的
-         readme.txt 与 install-scm-* 安装脚本放在与 Scm.Web 平级的位置；
+         readme.txt 与 release/Scm.Net/ 下的 install-scm-* 安装脚本放在与 Scm.Web 平级的位置；
       5. 生成 SHA256 校验文件与 ScmVerInfo 兼容的 version.json 版本清单。
 
     产物命名：<产品>-<版本>-<平台>-<架构>-<分发形式>.zip，例如
@@ -69,17 +69,17 @@
     仅含 IL dll，装了 .NET 11 运行时的任意平台均可运行。隐含依赖框架。
 
 .EXAMPLE
-    .\scripts\pack.ps1 -Runtime win-x64
+    .\scripts\github_pack.ps1 -Runtime win-x64
 
 .EXAMPLE
-    .\scripts\pack.ps1 -Runtime win-x64 -FrameworkDependent
+    .\scripts\github_pack.ps1 -Runtime win-x64 -FrameworkDependent
 
 .EXAMPLE
-    .\scripts\pack.ps1 -Runtime osx-arm64
+    .\scripts\github_pack.ps1 -Runtime osx-arm64
     # Apple Silicon Mac 自包含包
 
 .EXAMPLE
-    .\scripts\pack.ps1 -Portable -Version 11.0.1.102 `
+    .\scripts\github_pack.ps1 -Portable -Version 11.0.1.102 `
         -DownloadBaseUrl https://github.com/leadiot/Scm.Net/releases/download/v11.0.1.102
 #>
 [CmdletBinding()]
@@ -196,7 +196,7 @@ $pkgName = "$product-$version-$platform-$arch-$dist"
 # ---------------------------------------------------------------------------
 # 准备目录
 #   payload 是 zip 的内容根（其自身不出现在 zip 内），Scm.Web 是其中的应用目录，
-#   readme.txt 与 install-scm-* 放在 payload 根，从而与 Scm.Web 平级。
+#   readme.txt（仓库根）与 install-scm-*（release/Scm.Net/）放在 payload 根，从而与 Scm.Web 平级。
 # ---------------------------------------------------------------------------
 if ([string]::IsNullOrWhiteSpace($OutputDir)) { $OutputDir = Join-Path $repoRoot 'artifacts' }
 $OutputDir = [System.IO.Path]::GetFullPath($OutputDir)
@@ -294,11 +294,12 @@ if (Test-Path $rootReadme) {
     # CI 的 checkout 只能拿到已提交的文件，未提交的 readme 会被静默漏掉，故显式告警
     Write-Warning "缺少 $rootReadme：本包不含部署说明。CI 环境请确认该文件已提交到仓库（git add readme.txt）。"
 }
-# 通配收集，日后新增平台安装脚本会自动随包发布，无需改脚本
-$installScripts = @(Get-ChildItem -Path $repoRoot -Filter 'install-scm-*' -File |
+# 安装脚本随本地发布目录提交在 release/Scm.Net/；通配收集，日后新增平台脚本无需改脚本
+$installDir = Join-Path $repoRoot 'release/Scm.Net'
+$installScripts = @(Get-ChildItem -Path $installDir -Filter 'install-scm-*' -File |
     Select-Object -ExpandProperty FullName)
 if ($installScripts.Count -eq 0) {
-    Write-Warning "未找到 install-scm-* 安装脚本：本包不含安装脚本。"
+    Write-Warning "未找到 $installDir/install-scm-* 安装脚本：本包不含安装脚本。CI 环境请确认已提交到仓库（git add release/Scm.Net/install-scm-*）。"
 }
 $extraFiles += $installScripts
 foreach ($extra in $extraFiles) {

@@ -245,6 +245,9 @@ namespace Com.Scm.Configure.Startup
                 });
             }
 
+            // WebSockets：SignalR 的 WS 传输依赖该中间件显式注册，需在路由之前
+            app.UseWebSockets();
+
             app.UseRouting();
 
             // 跨域设置
@@ -293,7 +296,8 @@ namespace Com.Scm.Configure.Startup
             app.UseQuartz();
 
             app.MapControllers().RequireAuthorization();
-            app.MapHub<ScmHub>("/scmhub");
+            // Hub 与业务接口一致要求认证：令牌由 JwtBearer 的 OnMessageReceived 从 access_token 查询参数读取
+            app.MapHub<ScmHub>("/scmhub").RequireAuthorization();
 
             LogUtils.Info("正在进行启动服务...");
             var kestrelConfig = AppUtils.GetConfig<KestrelConfig>(KestrelConfig.NAME);

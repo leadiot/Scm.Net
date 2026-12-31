@@ -47,6 +47,21 @@ namespace Com.Scm
                 x.RequireHttpsMetadata = false;
                 x.SaveToken = true;
                 x.TokenValidationParameters = tokenValidationParameters;
+                // SignalR：浏览器无法为 WebSocket / SSE 设置 Authorization 头，
+                // 客户端改以 access_token 查询参数传递令牌，此处统一提取后交给 JwtBearer 校验
+                x.Events = new JwtBearerEvents
+                {
+                    OnMessageReceived = context =>
+                    {
+                        var accessToken = context.Request.Query["access_token"];
+                        if (!string.IsNullOrEmpty(accessToken)
+                            && context.HttpContext.Request.Path.StartsWithSegments("/scmhub"))
+                        {
+                            context.Token = accessToken;
+                        }
+                        return Task.CompletedTask;
+                    }
+                };
             })
             // ── 方案 2: Operator — 自定义 Handler，识别 "Operator" scheme ──
             .AddScheme<AuthenticationSchemeOptions, ScmAuthOperatorHandler>(ScmAuthOperatorHandler.SchemeName, null)

@@ -3,14 +3,16 @@
 ################################################################################
 
 # IDE相关文件
-.git/
+.atomgit/
 .gitcode/
 .gitee/
 .qoder/
+.screenhots/
 .vs/
-.vscode/
-# WorkBuddy 工作区数据（项目记忆、会话日志等本地辅助文件，不纳入版本控制）
 .workbuddy/
+
+# 文档相关
+docs/blog/
 
 # Visual Studio 项目文件
 [Bb]in/

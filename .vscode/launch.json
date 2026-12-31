@@ -1,0 +1,31 @@
+{
+    // 使用 IntelliSense 了解相关属性。
+    // 悬停以查看现有属性的描述。
+    // 欲了解更多信息，请访问: https://go.microsoft.com/fwlink/?linkid=830387
+    "version": "0.2.0",
+    "configurations": [
+        {
+            // 调试 Web 宿主：先构建 Scm.Net，再以 Development 环境启动，就绪后自动打开 /scalar
+            "name": "Scm.Net (web)",
+            "type": "coreclr",
+            "request": "launch",
+            "preLaunchTask": "build",
+            "program": "${workspaceFolder}/Scm.Net/bin/Debug/net11.0/Scm.Net.dll",
+            "cwd": "${workspaceFolder}/Scm.Net",
+            "env": {
+                "ASPNETCORE_ENVIRONMENT": "Development"
+            },
+            "console": "internalConsole",
+            "serverReadyAction": {
+                "action": "openExternally",
+                "uriFormat": "http://localhost:5000/scalar"
+            }
+        },
+        {
+            // 附加到已运行的进程（dotnet run / IIS 等）
+            "name": ".NET Core Attach",
+            "type": "coreclr",
+            "request": "attach"
+        }
+    ]
+}

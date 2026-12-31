@@ -34,6 +34,14 @@ namespace Com.Scm.Configure.Middleware
                 return false;
             }
 
+            // 业务 API 一律解析令牌并注入上下文：
+            // 否则 "/Api/NasResUpload/Upload/*" 这类路径会被静态资源规则 "/upload/" 误命中，
+            // 导致 IJwtTokenHolder 为空上下文（user_id 回退为 UserDto.SYS_ID）。
+            if (url.StartsWith("/api/", StringComparison.OrdinalIgnoreCase))
+            {
+                return false;
+            }
+
             foreach (var item in _ignoreUrl)
             {
                 if (url.Contains(item))
@@ -44,7 +52,7 @@ namespace Com.Scm.Configure.Middleware
             return false;
         }
 
-        public Task Invoke(HttpContext context)
+        public async Task Invoke(HttpContext context)
         {
             IJwtTokenHolder holder = AppUtils.GetService<IJwtTokenHolder>();
 
@@ -52,14 +60,16 @@ namespace Com.Scm.Configure.Middleware
             {
                 if (context.Request.Method.ToUpper() == "OPTIONS")
                 {
-                    return _next(context);
+                    await _next(context);
+                    return;
                 }
 
                 //过滤，不要验证token的url
                 var path = context.Request.Path.Value?.ToLower();
                 if (IsIgnoreApi(path))
                 {
-                    return _next(context);
+                    await _next(context);
+                    return;
                 }
 
                 // 统一从 Authorization 请求头读取令牌
@@ -73,14 +83,16 @@ namespace Com.Scm.Configure.Middleware
                     {
                         // App 方案：Authorization: Terminal <base64>
                         var credentials = ScmToken.GetCredentials(authHeader, ScmToken.SCHEME_TERMINAL);
-                        return HandleTerminalToken(context, holder, credentials);
+                        await HandleTerminalToken(context, holder, credentials);
+                        return;
                     }
 
                     if (string.Equals(scheme, ScmToken.SCHEME_OPERATOR, StringComparison.OrdinalIgnoreCase))
                     {
                         // Api 方案：Authorization: Operator <jwt>
                         var credentials = ScmToken.GetCredentials(authHeader, ScmToken.SCHEME_OPERATOR);
-                        return HandleOperatorToken(context, holder, credentials);
+                        await HandleOperatorToken(context, holder, credentials);
+                        return;
                     }
 
                     // Bearer 方案：Authorization: Bearer <jwt>
@@ -88,12 +100,13 @@ namespace Com.Scm.Configure.Middleware
                     if (string.Equals(scheme, ScmToken.SCHEME_BEARER, StringComparison.OrdinalIgnoreCase))
                     {
                         var credentials = ScmToken.GetCredentials(authHeader, ScmToken.SCHEME_BEARER);
-                        return HandleBearerToken(context, holder, credentials);
+                        await HandleBearerToken(context, holder, credentials);
+                        return;
                     }
                 }
 
                 holder.SetToken(new ScmToken());
-                return _next(context);
+                await _next(context);
             }
             finally
             {

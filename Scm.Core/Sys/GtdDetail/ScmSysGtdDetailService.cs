@@ -1,5 +1,6 @@
 ﻿using Com.Scm.Dsa;
 using Com.Scm.Enums;
+using Com.Scm.Exceptions;
 using Com.Scm.Service;
 using Com.Scm.Sys.Enums;
 using Com.Scm.Sys.Gtd;
@@ -12,7 +13,7 @@ namespace Com.Scm.Sys.GtdDetail
     /// <summary>
     /// 
     /// </summary>
-    [ApiExplorerSettings(GroupName = "gtd")]
+    [ApiExplorerSettings(GroupName = "scm")]
     public class ScmSysGtdDetailService : ApiService
     {
         private readonly SugarRepository<GtdDetailDao> _thisRepository;
@@ -98,11 +99,16 @@ namespace Com.Scm.Sys.GtdDetail
         /// </summary>
         /// <param name="model"></param>
         /// <returns></returns>
-        public async Task<bool> AddAsync(GtdHeaderDto model)
+        public async Task<bool> AddAsync(GtdDetailDto model)
         {
             if (string.IsNullOrEmpty(model.title))
             {
-                return false;
+                throw new BusinessException("待办明细标题不能为空！");
+            }
+
+            if (!IsValidId(model.header_id))
+            {
+                throw new BusinessException("待办明细必须归属一个待办！");
             }
 
             var dao = model.Adapt<GtdDetailDao>();
@@ -118,16 +124,16 @@ namespace Com.Scm.Sys.GtdDetail
         /// </summary>
         /// <param name="model"></param>
         /// <returns></returns>
-        public async Task UpdateAsync(GtdHeaderDto model)
+        public async Task<bool> UpdateAsync(GtdDetailDto model)
         {
             var dao = await _thisRepository.GetByIdAsync(model.id);
             if (dao == null)
             {
-                return;
+                throw new BusinessException("待办明细不存在！");
             }
 
             dao = model.Adapt(dao);
-            await _thisRepository.UpdateAsync(dao);
+            return await _thisRepository.UpdateAsync(dao);
         }
 
         /// <summary>
@@ -135,16 +141,16 @@ namespace Com.Scm.Sys.GtdDetail
         /// </summary>
         /// <param name="model"></param>
         /// <returns></returns>
-        public async Task ChangeHandleAsync(GtdHeaderDto model)
+        public async Task<bool> ChangeHandleAsync(GtdDetailDto model)
         {
             var dao = await _thisRepository.GetByIdAsync(model.id);
             if (dao == null)
             {
-                return;
+                throw new BusinessException("待办明细不存在！");
             }
 
             dao.handle = model.handle;
-            await _thisRepository.UpdateAsync(dao);
+            return await _thisRepository.UpdateAsync(dao);
         }
 
         /// <summary>

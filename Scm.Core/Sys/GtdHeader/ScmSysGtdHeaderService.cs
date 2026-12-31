@@ -1,5 +1,6 @@
 using Com.Scm.Dsa;
 using Com.Scm.Enums;
+using Com.Scm.Exceptions;
 using Com.Scm.Service;
 using Com.Scm.Sys.Enums;
 using Com.Scm.Sys.Gtd;
@@ -33,6 +34,7 @@ namespace Com.Scm.Sys.GtdHeader
         {
             var result = await _thisRepository.AsQueryable()
                 .WhereIF(!request.IsAllStatus(), a => a.row_status == request.row_status)
+                .Where(a => a.row_delete == ScmRowDeleteEnum.No)
                 .WhereIF(IsValidId(request.cat_id), a => a.cat_id == request.cat_id)
                 .WhereIF(request.handle != ScmGtdHandleEnum.None, a => a.handle == request.handle)
                 .WhereIF(!string.IsNullOrEmpty(request.key), a => a.title.Contains(request.key))
@@ -103,7 +105,7 @@ namespace Com.Scm.Sys.GtdHeader
         {
             if (string.IsNullOrEmpty(model.title))
             {
-                return false;
+                throw new BusinessException("待办标题不能为空！");
             }
 
             var dao = model.Adapt<GtdHeaderDao>();
@@ -126,7 +128,7 @@ namespace Com.Scm.Sys.GtdHeader
             var dao = await _thisRepository.GetByIdAsync(model.id);
             if (dao == null)
             {
-                return false;
+                throw new BusinessException("待办不存在！");
             }
 
             dao = model.Adapt(dao);
@@ -145,7 +147,7 @@ namespace Com.Scm.Sys.GtdHeader
             var dao = await _thisRepository.GetByIdAsync(model.id);
             if (dao == null)
             {
-                return false;
+                throw new BusinessException("待办不存在！");
             }
 
             dao.handle = model.handle;
@@ -161,10 +163,12 @@ namespace Com.Scm.Sys.GtdHeader
         [HttpPost]
         public async Task<bool> ClearAsync()
         {
-            _thisRepository.AsUpdateable()
+            var modifyTime = TimeUtils.GetUnixTime();
+            await _thisRepository.AsUpdateable()
                 .SetColumns(a => a.row_delete == ScmRowDeleteEnum.Yes)
+                .SetColumns(a => a.modify_time == modifyTime)
                 .Where(a => a.handle == ScmGtdHandleEnum.Done && a.row_delete == ScmRowDeleteEnum.No)
-                .ExecuteCommand();
+                .ExecuteCommandAsync();
             return true;
         }
 
